@@ -1,2 +1,46 @@
-# MyLifeOverview
-MyLife — personal life-overview PWA (gym, health, habits, reminders) with gamification
+# MyLife
+
+A personal "life overview" Progressive Web App for iPhone: gym logging, daily health check-ins, habits and tasks, and push reminders — wrapped in XP, levels, streaks and achievements to stay motivated.
+
+Installed from Safari via **Share → Add to Home Screen**; runs full-screen, works offline and receives web push (iOS 16.4+).
+
+## Stack
+
+- Vite + React + TypeScript, React Router, Tailwind CSS v4
+- `vite-plugin-pwa` (custom service worker in `src/sw.ts`: precache, offline navigation, push)
+- TanStack Query with an IndexedDB-persisted cache (offline-first reads, queued writes)
+- Supabase (email OTP auth, Postgres with RLS, Edge Functions + pg_cron for reminders)
+- Vitest + Testing Library, oxlint
+- Deployed on Vercel
+
+## Getting started
+
+```bash
+npm install
+cp .env.example .env.local   # fill in Supabase URL + publishable key
+npm run dev
+```
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Dev server on http://localhost:5173 |
+| `npm test` | Unit and component tests |
+| `npm run lint` | oxlint |
+| `npm run build` | Typecheck + production build (`dist/`) |
+| `npm run verify:pwa` | Checks `dist/` is an installable iOS PWA (run after build) |
+| `npm run generate-icons` | Regenerates PNG icons from `public/logo.svg` |
+
+## Supabase auth setup
+
+Login uses a typed 6-digit email code, not a magic link — an installed iOS PWA does not share storage with Safari, so a link would sign in Safari instead of the app. In the Supabase dashboard, **Authentication → Email Templates → Magic Link** must include `{{ .Token }}`.
+
+## Roadmap
+
+1. ✅ Scaffold, PWA shell, dark theme, tab bar, OTP login
+2. Database schema, habits & tasks, XP/levels engine, Today dashboard
+3. Gym: routines, live workout logging (offline), PRs, progress charts
+4. Health check-in and charts
+5. Reminders with scheduled web push
+6. Achievements, animations, data export, polish
+
+Later: finances via Danish open banking, Gmail/Calendar summary.
