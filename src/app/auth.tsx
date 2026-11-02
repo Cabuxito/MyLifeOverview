@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { disablePush } from '../lib/push'
 import { queryClient } from '../lib/queryClient'
 import { supabase } from '../lib/supabase'
 
@@ -37,6 +38,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       loading,
       signOut: async () => {
+        // Stop this device receiving the signed-out user's reminders (needs the session, so before signOut).
+        await disablePush().catch(() => {})
         await supabase.auth.signOut()
         // Cached data belongs to the signed-out user; drop it from memory and IndexedDB.
         queryClient.clear()
