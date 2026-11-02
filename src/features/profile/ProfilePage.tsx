@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { useAuth } from '../../app/auth'
 import { PageHeader } from '../../components/PageHeader'
 import { queryKeys } from '../../lib/queryKeys'
@@ -25,6 +26,22 @@ export function ProfilePage() {
             </div>
           </section>
         )}
+
+        <Link
+          to="/recordatorios"
+          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
+        >
+          <span className="text-2xl" aria-hidden="true">
+            🔔
+          </span>
+          <span className="flex-1">
+            <span className="block font-semibold">Recordatorios y notificaciones</span>
+            <span className="text-sm text-muted">Gimnasio, check-in, facturas… avisos en tu iPhone</span>
+          </span>
+          <span className="text-muted" aria-hidden="true">
+            ›
+          </span>
+        </Link>
 
         {profile && <ProfileForm key={profile.id} profile={profile} />}
 

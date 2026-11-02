@@ -40,6 +40,90 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      reminders: {
+        Row: {
+          active: boolean
+          body: string | null
+          created_at: string
+          day_of_month: number | null
+          days_of_week: number[]
+          fire_at: string | null
+          id: string
+          kind: string
+          last_fired_at: string | null
+          next_fire_at: string | null
+          time_of_day: string | null
+          timezone: string
+          title: string
+          url: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          body?: string | null
+          created_at?: string
+          day_of_month?: number | null
+          days_of_week?: number[]
+          fire_at?: string | null
+          id?: string
+          kind: string
+          last_fired_at?: string | null
+          next_fire_at?: string | null
+          time_of_day?: string | null
+          timezone?: string
+          title: string
+          url?: string
+          user_id?: string
+        }
+        Update: {
+          active?: boolean
+          body?: string | null
+          created_at?: string
+          day_of_month?: number | null
+          days_of_week?: number[]
+          fire_at?: string | null
+          id?: string
+          kind?: string
+          last_fired_at?: string | null
+          next_fire_at?: string | null
+          time_of_day?: string | null
+          timezone?: string
+          title?: string
+          url?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       routines: {
         Row: {
           archived_at: string | null

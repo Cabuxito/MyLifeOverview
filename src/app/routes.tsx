@@ -5,6 +5,7 @@ import { WorkoutPage } from '../features/gym/WorkoutPage'
 import { HabitsPage } from '../features/habits/HabitsPage'
 import { HealthPage } from '../features/health/HealthPage'
 import { ProfilePage } from '../features/profile/ProfilePage'
+import { RemindersPage } from '../features/reminders/RemindersPage'
 import { TodayPage } from '../features/today/TodayPage'
 import { Layout } from './Layout'
 
@@ -20,6 +21,7 @@ export const routes: RouteObject[] = [
       { path: 'habitos', element: <HabitsPage /> },
       { path: 'salud', element: <HealthPage /> },
       { path: 'perfil', element: <ProfilePage /> },
+      { path: 'recordatorios', element: <RemindersPage /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

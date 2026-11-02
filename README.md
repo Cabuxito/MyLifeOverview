@@ -37,6 +37,15 @@ schema (not exposed through the Data API) award and revoke rows in the `xp_event
 on that ledger keeps `profiles.xp_total` / `level` in sync. `supabase/tests/db_logic.sql` checks the
 XP rules and RLS isolation between two users and rolls everything back.
 
+## Reminders and push
+
+Postgres decides *when*: `public.reminder_next_fire` computes the next occurrence in the reminder's timezone
+(DST-safe, the 31st clamps to short months) and `pg_cron` calls the `push` Edge Function every minute via
+`pg_net`. The function claims due reminders atomically (`claim_due_reminders`) and sends encrypted web push.
+The VAPID key pair and the cron secret are generated server-side and stored in `private.app_config`; only the
+service role can read them. Push only goes to known push services. `supabase/tests/push_e2e.sql` runs the whole
+pipeline against a sink endpoint.
+
 ## Supabase auth setup
 
 Login uses a typed 6-digit email code, not a magic link — an installed iOS PWA does not share storage with Safari, so a link would sign in Safari instead of the app. In the Supabase dashboard, **Authentication → Emails**, set the body of both **Confirm signup** (first login) and **Magic Link** (later logins) to show the code:
@@ -53,7 +62,7 @@ Login uses a typed 6-digit email code, not a magic link — an installed iOS PWA
 2. ✅ Database schema, habits & tasks, XP/levels engine, Today dashboard
 3. ✅ Gym: routines, live workout logging (offline), PRs, progress charts
 4. ✅ Health check-in and charts
-5. Reminders with scheduled web push
+5. ✅ Reminders with scheduled web push
 6. Achievements, animations, data export, polish
 
 Later: finances via Danish open banking, Gmail/Calendar summary.
