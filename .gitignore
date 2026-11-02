@@ -34,3 +34,7 @@ GATES.md
 .unlazy-hook-state.json
 .claude/settings.local.json
 supabase/.temp/
+
+# Local dev stack (see local/README.md)
+local/bin/
+local/.env
