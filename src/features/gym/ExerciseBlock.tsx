@@ -28,7 +28,7 @@ export function ExerciseBlock({ workout, exercise, target, allSets, workoutsById
   const record = isPersonalRecord(workout, exercise.id, allSets, workoutsById)
 
   const defaultWeight = logged.at(-1)?.weight_kg ?? previous[nextNo - 1]?.weight_kg ?? previous.at(-1)?.weight_kg ?? 0
-  const defaultReps = target?.reps ?? previous[nextNo - 1]?.reps ?? previous.at(-1)?.reps ?? (cardio ? 20 : 10)
+  const defaultReps = target?.reps ?? logged.at(-1)?.reps ?? previous[nextNo - 1]?.reps ?? previous.at(-1)?.reps ?? (cardio ? 20 : 10)
 
   const log = (weight: number, reps: number) => {
     const set: WorkoutSet = {

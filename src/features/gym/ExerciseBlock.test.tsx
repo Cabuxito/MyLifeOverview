@@ -77,6 +77,20 @@ describe('ExerciseBlock', () => {
     expect(onSetLogged).toHaveBeenCalledWith(120, true)
   })
 
+  it('pre-fills reps from the set just logged when there is no routine target', () => {
+    render(
+      <ExerciseBlock
+        workout={current}
+        exercise={bench}
+        allSets={[set('prev', 1, 10, 70), set('prev', 2, 10, 70), set('now', 1, 8, 60)]}
+        workoutsById={byId}
+        onSetLogged={() => {}}
+      />,
+    )
+    expect(screen.getByLabelText('kg')).toHaveValue('60')
+    expect(screen.getByLabelText('reps')).toHaveValue('8')
+  })
+
   it('does not call it a record on the first ever session', async () => {
     const onSetLogged = vi.fn()
     render(<ExerciseBlock workout={current} exercise={bench} allSets={[]} workoutsById={byId} onSetLogged={onSetLogged} />)
