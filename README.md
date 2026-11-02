@@ -30,6 +30,13 @@ npm run dev
 | `npm run verify:pwa` | Checks `dist/` is an installable iOS PWA (run after build) |
 | `npm run generate-icons` | Regenerates PNG icons from `public/logo.svg` |
 
+## Database
+
+Migrations live in `supabase/migrations/`. XP is never written by the client: triggers in a `private`
+schema (not exposed through the Data API) award and revoke rows in the `xp_events` ledger, and a trigger
+on that ledger keeps `profiles.xp_total` / `level` in sync. `supabase/tests/db_logic.sql` checks the
+XP rules and RLS isolation between two users and rolls everything back.
+
 ## Supabase auth setup
 
 Login uses a typed 6-digit email code, not a magic link — an installed iOS PWA does not share storage with Safari, so a link would sign in Safari instead of the app. In the Supabase dashboard, **Authentication → Emails**, set the body of both **Confirm signup** (first login) and **Magic Link** (later logins) to show the code:
@@ -43,7 +50,7 @@ Login uses a typed 6-digit email code, not a magic link — an installed iOS PWA
 ## Roadmap
 
 1. ✅ Scaffold, PWA shell, dark theme, tab bar, OTP login
-2. Database schema, habits & tasks, XP/levels engine, Today dashboard
+2. ✅ Database schema, habits & tasks, XP/levels engine, Today dashboard
 3. Gym: routines, live workout logging (offline), PRs, progress charts
 4. Health check-in and charts
 5. Reminders with scheduled web push

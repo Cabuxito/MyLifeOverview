@@ -1,6 +1,7 @@
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { PERSIST_MAX_AGE, queryClient, queryPersister } from '../lib/queryClient'
+import './mutations'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { AuthProvider, useAuth } from './auth'
 import { routes } from './routes'
