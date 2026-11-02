@@ -1,4 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { queryKeys } from '../../lib/queryKeys'
+import { ACHIEVEMENT_XP, achievementByCode, checkAchievements } from './achievements'
 import { titleForLevel } from './levels'
 import { useProfile } from './useProfile'
 
@@ -37,6 +40,32 @@ export function XpProvider({ children }: { children: ReactNode }) {
     setToasts((t) => [...t, { id, amount, label }])
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), TOAST_MS)
   }, [])
+
+  // Whenever the XP total changes (and once on start), let the server unlock any achievements it now qualifies for.
+  const qc = useQueryClient()
+  const checking = useRef(false)
+  const xpTotal = profile?.xp_total
+  useEffect(() => {
+    if (xpTotal === undefined || checking.current || !navigator.onLine) return
+    checking.current = true
+    checkAchievements()
+      .then((codes) => {
+        for (const code of codes) {
+          const def = achievementByCode.get(code)
+          celebrate(ACHIEVEMENT_XP, def ? `${def.icon} ${def.title}` : 'Logro desbloqueado')
+        }
+        if (codes.length) {
+          void qc.invalidateQueries({ queryKey: queryKeys.achievements })
+          void qc.invalidateQueries({ queryKey: queryKeys.profile })
+        }
+      })
+      .catch(() => {
+        // Not critical: the next XP change will check again.
+      })
+      .finally(() => {
+        checking.current = false
+      })
+  }, [xpTotal, celebrate, qc])
 
   const value = useMemo(() => ({ celebrate }), [celebrate])
 

@@ -9,6 +9,7 @@ export const queryKeys = {
   workoutSets: ['workout-sets'] as const,
   healthLogs: ['health-logs'] as const,
   reminders: ['reminders'] as const,
+  achievements: ['achievements'] as const,
 }
 
 export const mutationKeys = {

@@ -420,6 +420,7 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      check_achievements: { Args: never; Returns: string[] }
       estimated_1rm: { Args: { reps: number; weight_kg: number }; Returns: number }
       level_for_xp: { Args: { xp: number }; Returns: number }
     }
