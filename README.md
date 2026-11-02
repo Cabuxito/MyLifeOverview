@@ -51,7 +51,7 @@ Login uses a typed 6-digit email code, not a magic link — an installed iOS PWA
 
 1. ✅ Scaffold, PWA shell, dark theme, tab bar, OTP login
 2. ✅ Database schema, habits & tasks, XP/levels engine, Today dashboard
-3. Gym: routines, live workout logging (offline), PRs, progress charts
+3. ✅ Gym: routines, live workout logging (offline), PRs, progress charts
 4. Health check-in and charts
 5. Reminders with scheduled web push
 6. Achievements, animations, data export, polish

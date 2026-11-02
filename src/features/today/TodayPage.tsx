@@ -1,15 +1,16 @@
-import { format } from 'date-fns'
+import { format, isSameDay } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { Link } from 'react-router'
 import { useAuth } from '../../app/auth'
 import { FlameIcon } from '../../components/icons'
 import { PageHeader } from '../../components/PageHeader'
 import { ProgressRing } from '../../components/ProgressRing'
-import { toISODate } from '../../lib/dates'
+import { isoWeekday, toISODate } from '../../lib/dates'
 import { greetingFor, nameFromEmail } from '../../lib/greeting'
 import { useNow } from '../../lib/useNow'
 import { LevelCard } from '../gamification/LevelCard'
 import { useProfile } from '../gamification/useProfile'
+import { useRoutines, useWorkouts } from '../gym/api'
 import { countsByHabit, useHabitLogs, useHabits } from '../habits/api'
 import { habitColor } from '../habits/colors'
 import { HabitCheckButton } from '../habits/HabitCheckButton'
@@ -32,6 +33,8 @@ export function TodayPage() {
   const habits = useHabits()
   const logs = useHabitLogs()
   const tasks = useTasks()
+  const workouts = useWorkouts()
+  const routines = useRoutines()
   const setDay = useSetHabitDay()
 
   const counts = countsByHabit(logs.data)
@@ -44,6 +47,9 @@ export function TodayPage() {
     .filter((s) => s.current > 1)
     .sort((a, b) => b.current - a.current)
     .slice(0, 3)
+  const trainedToday = (workouts.data ?? []).some((w) => w.ended_at && isSameDay(new Date(w.started_at), now))
+  const gymPlanned = (routines.data ?? []).some((r) => r.days_of_week.includes(isoWeekday(now)))
+  const gymTotal = trainedToday || gymPlanned ? 1 : 0
   const loading = habits.isPending || logs.isPending || tasks.isPending
 
   return (
@@ -75,6 +81,15 @@ export function TodayPage() {
             color="var(--color-cyan)"
             to="/habitos?vista=tareas"
             loading={loading}
+          />
+          <SummaryRing
+            label="Gimnasio"
+            done={trainedToday ? 1 : 0}
+            total={gymTotal}
+            color="var(--color-flame)"
+            to="/gym"
+            loading={workouts.isPending}
+            emptyLabel="Día de descanso"
           />
         </section>
 
@@ -160,8 +175,16 @@ export function TodayPage() {
   )
 }
 
-function SummaryRing(props: { label: string; done: number; total: number; color: string; to: string; loading: boolean }) {
-  const { label, done, total, color, to, loading } = props
+function SummaryRing(props: {
+  label: string
+  done: number
+  total: number
+  color: string
+  to: string
+  loading: boolean
+  emptyLabel?: string
+}) {
+  const { label, done, total, color, to, loading, emptyLabel = 'Nada hoy' } = props
   return (
     <Link to={to} className="flex items-center gap-3 rounded-3xl border border-line bg-surface p-3 active:bg-surface-2">
       <ProgressRing value={loading || total === 0 ? 0 : done / total} size={56} stroke={6} color={color} label={label}>
@@ -170,7 +193,7 @@ function SummaryRing(props: { label: string; done: number; total: number; color:
       <span>
         <span className="block font-semibold">{label}</span>
         <span className="text-xs text-muted">
-          {loading ? 'Cargando…' : total === 0 ? 'Nada hoy' : done === total ? '¡Completo!' : `${total - done} pendientes`}
+          {loading ? 'Cargando…' : total === 0 ? emptyLabel : done === total ? '¡Completo!' : `${total - done} pendientes`}
         </span>
       </span>
     </Link>

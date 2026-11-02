@@ -14,6 +14,10 @@
   --color-violet: #a78bfa;
   --color-danger: #ff5c5c;
 
+  /* Chart series: validated for the dark surface (dataviz validate_palette, OKLCH L 0.48–0.67, CVD ΔE ≥ 8). */
+  --color-chart-1: #76a619;
+  --color-chart-2: #2b8ad6;
+
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
 

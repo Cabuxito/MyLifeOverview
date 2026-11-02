@@ -16,6 +16,132 @@ export type Database = {
         Update: { code?: string; unlocked_at?: string; user_id?: string }
         Relationships: []
       }
+      exercises: {
+        Row: {
+          created_at: string
+          id: string
+          muscle_group: string
+          name: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          muscle_group: string
+          name: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          muscle_group?: string
+          name?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      routines: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          days_of_week: number[]
+          id: string
+          items: Json
+          name: string
+          sort_order: number
+          user_id: string
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          days_of_week?: number[]
+          id?: string
+          items?: Json
+          name: string
+          sort_order?: number
+          user_id?: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          days_of_week?: number[]
+          id?: string
+          items?: Json
+          name?: string
+          sort_order?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      workout_sets: {
+        Row: {
+          created_at: string
+          exercise_id: string
+          id: string
+          reps: number
+          set_no: number
+          user_id: string
+          weight_kg: number
+          workout_id: string
+        }
+        Insert: {
+          created_at?: string
+          exercise_id: string
+          id?: string
+          reps: number
+          set_no: number
+          user_id?: string
+          weight_kg?: number
+          workout_id: string
+        }
+        Update: {
+          created_at?: string
+          exercise_id?: string
+          id?: string
+          reps?: number
+          set_no?: number
+          user_id?: string
+          weight_kg?: number
+          workout_id?: string
+        }
+        Relationships: []
+      }
+      workouts: {
+        Row: {
+          created_at: string
+          ended_at: string | null
+          exercise_ids: string[]
+          id: string
+          name: string
+          notes: string | null
+          routine_id: string | null
+          started_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          ended_at?: string | null
+          exercise_ids?: string[]
+          id?: string
+          name?: string
+          notes?: string | null
+          routine_id?: string | null
+          started_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          ended_at?: string | null
+          exercise_ids?: string[]
+          id?: string
+          name?: string
+          notes?: string | null
+          routine_id?: string | null
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       habit_logs: {
         Row: { count: number; date: string; habit_id: string; id: string; updated_at: string; user_id: string }
         Insert: { count?: number; date: string; habit_id: string; id?: string; updated_at?: string; user_id?: string }
@@ -165,6 +291,7 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      estimated_1rm: { Args: { reps: number; weight_kg: number }; Returns: number }
       level_for_xp: { Args: { xp: number }; Returns: number }
     }
     Enums: { [_ in never]: never }
