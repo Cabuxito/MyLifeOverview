@@ -32,7 +32,13 @@ npm run dev
 
 ## Supabase auth setup
 
-Login uses a typed 6-digit email code, not a magic link — an installed iOS PWA does not share storage with Safari, so a link would sign in Safari instead of the app. In the Supabase dashboard, **Authentication → Email Templates → Magic Link** must include `{{ .Token }}`.
+Login uses a typed 6-digit email code, not a magic link — an installed iOS PWA does not share storage with Safari, so a link would sign in Safari instead of the app. In the Supabase dashboard, **Authentication → Emails**, set the body of both **Confirm signup** (first login) and **Magic Link** (later logins) to show the code:
+
+```html
+<h2>Tu código de MyLife</h2>
+<p style="font-size:28px;letter-spacing:6px"><b>{{ .Token }}</b></p>
+<p>Caduca en 1 hora.</p>
+```
 
 ## Roadmap
 
