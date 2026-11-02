@@ -205,6 +205,51 @@ export type Database = {
         }
         Relationships: []
       }
+      health_logs: {
+        Row: {
+          date: string
+          energy: number | null
+          id: string
+          mood: number | null
+          note: string | null
+          sleep_hours: number | null
+          sleep_quality: number | null
+          steps: number | null
+          updated_at: string
+          user_id: string
+          water_glasses: number | null
+          weight_kg: number | null
+        }
+        Insert: {
+          date: string
+          energy?: number | null
+          id?: string
+          mood?: number | null
+          note?: string | null
+          sleep_hours?: number | null
+          sleep_quality?: number | null
+          steps?: number | null
+          updated_at?: string
+          user_id?: string
+          water_glasses?: number | null
+          weight_kg?: number | null
+        }
+        Update: {
+          date?: string
+          energy?: number | null
+          id?: string
+          mood?: number | null
+          note?: string | null
+          sleep_hours?: number | null
+          sleep_quality?: number | null
+          steps?: number | null
+          updated_at?: string
+          user_id?: string
+          water_glasses?: number | null
+          weight_kg?: number | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string

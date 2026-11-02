@@ -11,6 +11,8 @@ import { useNow } from '../../lib/useNow'
 import { LevelCard } from '../gamification/LevelCard'
 import { useProfile } from '../gamification/useProfile'
 import { useRoutines, useWorkouts } from '../gym/api'
+import { useHealthLogs } from '../health/api'
+import { isCompleteCheckIn } from '../health/healthLogic'
 import { countsByHabit, useHabitLogs, useHabits } from '../habits/api'
 import { habitColor } from '../habits/colors'
 import { HabitCheckButton } from '../habits/HabitCheckButton'
@@ -35,6 +37,7 @@ export function TodayPage() {
   const tasks = useTasks()
   const workouts = useWorkouts()
   const routines = useRoutines()
+  const health = useHealthLogs()
   const setDay = useSetHabitDay()
 
   const counts = countsByHabit(logs.data)
@@ -50,6 +53,7 @@ export function TodayPage() {
   const trainedToday = (workouts.data ?? []).some((w) => w.ended_at && isSameDay(new Date(w.started_at), now))
   const gymPlanned = (routines.data ?? []).some((r) => r.days_of_week.includes(isoWeekday(now)))
   const gymTotal = trainedToday || gymPlanned ? 1 : 0
+  const checkedIn = isCompleteCheckIn(health.data?.find((l) => l.date === todayIso))
   const loading = habits.isPending || logs.isPending || tasks.isPending
 
   return (
@@ -90,6 +94,15 @@ export function TodayPage() {
             to="/gym"
             loading={workouts.isPending}
             emptyLabel="Día de descanso"
+          />
+          <SummaryRing
+            label="Salud"
+            done={checkedIn ? 1 : 0}
+            total={1}
+            color="var(--color-pink)"
+            to="/salud"
+            loading={health.isPending}
+            pendingLabel="Haz tu check-in"
           />
         </section>
 
@@ -183,8 +196,9 @@ function SummaryRing(props: {
   to: string
   loading: boolean
   emptyLabel?: string
+  pendingLabel?: string
 }) {
-  const { label, done, total, color, to, loading, emptyLabel = 'Nada hoy' } = props
+  const { label, done, total, color, to, loading, emptyLabel = 'Nada hoy', pendingLabel } = props
   return (
     <Link to={to} className="flex items-center gap-3 rounded-3xl border border-line bg-surface p-3 active:bg-surface-2">
       <ProgressRing value={loading || total === 0 ? 0 : done / total} size={56} stroke={6} color={color} label={label}>
@@ -193,7 +207,7 @@ function SummaryRing(props: {
       <span>
         <span className="block font-semibold">{label}</span>
         <span className="text-xs text-muted">
-          {loading ? 'Cargando…' : total === 0 ? emptyLabel : done === total ? '¡Completo!' : `${total - done} pendientes`}
+          {loading ? 'Cargando…' : total === 0 ? emptyLabel : done === total ? '¡Completo!' : (pendingLabel ?? `${total - done} pendientes`)}
         </span>
       </span>
     </Link>
