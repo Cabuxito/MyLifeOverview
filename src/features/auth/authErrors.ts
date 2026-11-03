@@ -1,4 +1,7 @@
-export const OTP_LENGTH = 6
+// Supabase lets the project choose an email OTP length of 6–10 digits (newer projects default to 8),
+// so the app accepts the whole range instead of assuming one.
+export const OTP_MIN_LENGTH = 6
+export const OTP_MAX_LENGTH = 10
 
 export function authErrorMessage(error: { message?: string; status?: number; code?: string }): string {
   const text = `${error.code ?? ''} ${error.message ?? ''}`.toLowerCase()

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../../lib/supabase'
-import { authErrorMessage, OTP_LENGTH } from './authErrors'
+import { authErrorMessage, OTP_MAX_LENGTH, OTP_MIN_LENGTH } from './authErrors'
 
 const RESEND_COOLDOWN_S = 60
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -45,8 +45,8 @@ export function LoginPage() {
   }
 
   const verify = async (token: string) => {
-    if (token.length !== OTP_LENGTH) {
-      setError(`El código tiene ${OTP_LENGTH} dígitos.`)
+    if (token.length < OTP_MIN_LENGTH) {
+      setError('Escribe el código completo que te llegó por email.')
       return
     }
     setBusy(true)
@@ -64,9 +64,12 @@ export function LoginPage() {
   }
 
   const onCodeChange = (value: string) => {
-    const digits = value.replace(/\D/g, '').slice(0, OTP_LENGTH)
+    const digits = value.replace(/\D/g, '').slice(0, OTP_MAX_LENGTH)
+    // The code length depends on the Supabase setting, so typing never submits on its own (a 6-digit guess cut
+    // 8-digit codes short). A whole code arriving at once — pasted or filled in by iOS — is sent right away.
+    const arrivedAtOnce = digits.length - code.length >= OTP_MIN_LENGTH
     setCode(digits)
-    if (digits.length === OTP_LENGTH && !busy) void verify(digits)
+    if (arrivedAtOnce && !busy) void verify(digits)
   }
 
   return (
@@ -98,7 +101,7 @@ export function LoginPage() {
           ) : (
             <>
               <p className="text-sm text-muted">
-                Te hemos enviado un código de {OTP_LENGTH} dígitos a <b className="text-ink">{email}</b>.
+                Te hemos enviado un código a <b className="text-ink">{email}</b>. Escríbelo y pulsa «Entrar».
               </p>
               <label className="block">
                 <span className="sr-only">Código</span>
@@ -110,7 +113,7 @@ export function LoginPage() {
                   autoFocus
                   value={code}
                   onChange={(e) => onCodeChange(e.target.value)}
-                  placeholder={'•'.repeat(OTP_LENGTH)}
+                  placeholder={'•'.repeat(OTP_MIN_LENGTH)}
                   aria-label="Código de acceso"
                   className="w-full rounded-2xl border border-line bg-surface px-4 py-3.5 text-center font-mono text-2xl tracking-[0.5em] text-ink placeholder:text-muted/40 focus:border-cyan focus:outline-none"
                 />

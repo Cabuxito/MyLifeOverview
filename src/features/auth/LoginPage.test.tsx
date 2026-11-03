@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { authErrorMessage, OTP_LENGTH } from './authErrors'
+import { authErrorMessage } from './authErrors'
 import { LoginPage } from './LoginPage'
 
 const { signInWithOtp, verifyOtp } = vi.hoisted(() => ({ signInWithOtp: vi.fn(), verifyOtp: vi.fn() }))
@@ -27,7 +27,7 @@ describe('LoginPage', () => {
     expect(signInWithOtp).not.toHaveBeenCalled()
   })
 
-  it('sends a code, then verifies it automatically once all digits are typed', async () => {
+  it('sends a code, then verifies a typed code when the user taps Entrar', async () => {
     const user = await requestCode('  Brian@Example.com ')
 
     expect(signInWithOtp).toHaveBeenCalledWith({ email: 'brian@example.com', options: { shouldCreateUser: true } })
@@ -35,16 +35,45 @@ describe('LoginPage', () => {
     expect(screen.getByRole('button', { name: /Reenviar en \d+s/ })).toBeDisabled()
 
     await user.type(codeInput, '12a3 456')
+    expect(verifyOtp).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Entrar' }))
     await waitFor(() =>
       expect(verifyOtp).toHaveBeenCalledWith({ email: 'brian@example.com', token: '123456', type: 'email' }),
     )
     expect(verifyOtp).toHaveBeenCalledTimes(1)
   })
 
+  // Regression: with an 8-digit Supabase setting the app used to submit the first 6 digits on its own.
+  it('accepts longer codes and never cuts them short while typing', async () => {
+    const user = await requestCode()
+    await user.type(await screen.findByLabelText('Código de acceso'), '12345678')
+    expect(verifyOtp).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Entrar' }))
+    await waitFor(() => expect(verifyOtp).toHaveBeenCalledWith(expect.objectContaining({ token: '12345678' })))
+    expect(verifyOtp).toHaveBeenCalledTimes(1)
+  })
+
+  it('submits a pasted or autofilled code right away', async () => {
+    const user = await requestCode()
+    await user.click(await screen.findByLabelText('Código de acceso'))
+    await user.paste('87654321')
+    await waitFor(() => expect(verifyOtp).toHaveBeenCalledWith(expect.objectContaining({ token: '87654321' })))
+    expect(verifyOtp).toHaveBeenCalledTimes(1)
+  })
+
+  it('asks for the whole code when it is too short', async () => {
+    const user = await requestCode()
+    await user.type(await screen.findByLabelText('Código de acceso'), '123')
+    await user.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('código completo')
+    expect(verifyOtp).not.toHaveBeenCalled()
+  })
+
   it('shows a Spanish error when the code is wrong', async () => {
     verifyOtp.mockResolvedValue({ error: { message: 'Token has expired or is invalid', status: 403 } })
     const user = await requestCode()
-    await user.type(await screen.findByLabelText('Código de acceso'), '0'.repeat(OTP_LENGTH))
+    await user.type(await screen.findByLabelText('Código de acceso'), '000000')
+    await user.click(screen.getByRole('button', { name: 'Entrar' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Código incorrecto o caducado')
   })
 
