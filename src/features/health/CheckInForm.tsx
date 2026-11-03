@@ -124,7 +124,7 @@ export function CheckInForm({ date, log }: CheckInFormProps) {
       <div className="space-y-3 border-t border-line pt-4">
         <NumberStepper
           label="Agua"
-          unit="vasos"
+          unit={fields.water_glasses === 1 ? 'vaso' : 'vasos'}
           value={fields.water_glasses}
           onChange={(v) => set('water_glasses', v)}
           step={1}

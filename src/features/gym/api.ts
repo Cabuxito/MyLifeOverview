@@ -170,8 +170,12 @@ export function registerGymMutations(qc: QueryClient) {
   qc.setMutationDefaults(mutationKeys.saveWorkout, {
     scope: GYM_SCOPE,
     mutationFn: async ({ id, ...patch }: WorkoutDraft) => {
-      // upsert creates the workout the first time and patches it afterwards (idempotent offline replays)
-      return unwrap(await supabase.from('workouts').upsert({ id, ...(patch as WorkoutPatch) }))
+      // Creating always carries started_at: upsert keeps offline replays idempotent. Later patches must be plain
+      // UPDATEs: an upsert proposes a full INSERT row first, and Postgres checks CHECK constraints on it before
+      // resolving the conflict, so {id, ended_at} failed "ended_at >= started_at" against the default now().
+      // The gym scope serializes mutations, so the create always lands before its patches.
+      if (patch.started_at) return unwrap(await supabase.from('workouts').upsert({ id, ...(patch as WorkoutPatch) }))
+      return unwrap(await supabase.from('workouts').update(patch as WorkoutPatch).eq('id', id))
     },
     onMutate: (draft: WorkoutDraft) =>
       updateList<Workout>(qc, queryKeys.workouts, (old) => {

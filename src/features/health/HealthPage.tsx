@@ -91,7 +91,11 @@ export function HealthPage() {
         <section className="mx-5 grid grid-cols-3 gap-2">
           <Tile label="Sueño medio" value={fmt(average(sleep), 'h')} />
           <Tile label="Ánimo medio" value={fmt(average(days.map((d) => d.log?.mood ?? null)), '/5')} />
-          <Tile label="Peso" value={change === null ? '–' : `${change > 0 ? '+' : ''}${fmt(change, 'kg')}`} />
+          {/* The change needs two weigh-ins in the range; until then show the latest weight itself. */}
+          <Tile
+            label={change === null ? 'Peso' : 'Cambio peso'}
+            value={change === null ? fmt(weights.findLast((w) => w !== null) ?? null, 'kg') : `${change > 0 ? '+' : ''}${fmt(change, 'kg')}`}
+          />
         </section>
 
         <ChartCard
