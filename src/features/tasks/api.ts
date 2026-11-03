@@ -35,6 +35,7 @@ export interface NewTask {
   title: string
   priority: TaskPriority
   due_date: string | null
+  notes?: string | null
 }
 
 export interface TaskPatch {
@@ -79,7 +80,7 @@ export function registerTaskMutations(qc: QueryClient) {
     onMutate: (task: NewTask) =>
       optimistic((old) => [
         ...old,
-        { ...task, notes: null, done_at: null, created_at: new Date().toISOString(), user_id: '' },
+        { ...task, notes: task.notes ?? null, done_at: null, created_at: new Date().toISOString(), user_id: '' },
       ]),
     onError: rollback,
     onSettled: refresh,

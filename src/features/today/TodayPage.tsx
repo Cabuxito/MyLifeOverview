@@ -9,6 +9,7 @@ import { isoWeekday, toISODate } from '../../lib/dates'
 import { greetingFor, nameFromEmail } from '../../lib/greeting'
 import { useNow } from '../../lib/useNow'
 import { MoneyTodayCard } from '../finance/MoneyTodayCard'
+import { MailTodayCard } from '../mail/MailTodayCard'
 import { LevelCard } from '../gamification/LevelCard'
 import { useProfile } from '../gamification/useProfile'
 import { useRoutines, useWorkouts } from '../gym/api'
@@ -111,6 +112,7 @@ export function TodayPage() {
         </section>
 
         <MoneyTodayCard />
+        <MailTodayCard />
 
         {!loading && (
           <>

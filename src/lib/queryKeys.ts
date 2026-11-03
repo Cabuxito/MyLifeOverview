@@ -16,6 +16,9 @@ export const queryKeys = {
   categories: ['categories'] as const,
   budgets: ['budgets'] as const,
   subscriptions: ['subscriptions'] as const,
+  mailAccounts: ['mail-accounts'] as const,
+  mailInbox: ['mail', 'inbox'] as const,
+  mailMessage: ['mail', 'message'] as const,
 }
 
 export const mutationKeys = {
@@ -39,4 +42,7 @@ export const mutationKeys = {
   saveSubscription: ['subscriptions', 'save'] as const,
   deleteSubscription: ['subscriptions', 'delete'] as const,
   subscribeTransaction: ['subscriptions', 'from-transaction'] as const,
+  mailMarkRead: ['mail', 'mark-read'] as const,
+  mailArchive: ['mail', 'archive'] as const,
+  mailDisconnect: ['mail', 'disconnect'] as const,
 }

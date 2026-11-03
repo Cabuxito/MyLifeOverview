@@ -1,7 +1,8 @@
 // Local stand-in for the hosted Supabase API on http://127.0.0.1:54321:
 //   /rest/v1/*       → PostgREST (real RLS and grants, JWT-switched roles), started as a child process
 //   /auth/v1/*       → minimal email-OTP auth compatible with supabase-js (codes shown in /dev/inbox and the console)
-//   /functions/v1/*  → not emulated (web push needs the hosted Edge Function and a real device)
+//   /functions/v1/mail → made-up Gmail / Hotmail inboxes (local/fake-mail.mjs)
+//   /functions/v1/*  → otherwise not emulated (web push needs the hosted Edge Function and a real device)
 //   npm run local:server
 import { spawn } from 'node:child_process'
 import { randomInt, randomUUID } from 'node:crypto'
@@ -9,6 +10,7 @@ import { writeFileSync } from 'node:fs'
 import http from 'node:http'
 import { join } from 'node:path'
 import pg from 'pg'
+import { handleFakeMail } from './fake-mail.mjs'
 import {
   adminConnection,
   DB_HOST,
@@ -246,6 +248,12 @@ http
       }
       if (url.pathname.startsWith('/auth/v1')) {
         return await handleAuth(req, res, url.pathname.slice('/auth/v1'.length), url.searchParams)
+      }
+      if (url.pathname === '/functions/v1/mail' && req.method === 'POST') {
+        const claims = verifyJwt(req.headers.authorization?.replace(/^Bearer\s+/i, ''), secret)
+        if (!claims?.sub) return send(res, 401, { error: 'unauthorized' })
+        const [status, body] = await handleFakeMail(db, claims.sub, await readJson(req))
+        return send(res, status, body)
       }
       if (url.pathname.startsWith('/functions/v1')) {
         return send(res, 501, { error: 'functions_not_available_locally' })

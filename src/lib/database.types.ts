@@ -263,6 +263,20 @@ export type Database = {
         }
         Relationships: []
       }
+      mail_accounts: {
+        Row: {
+          connected_at: string
+          email: string
+          id: string
+          last_error: string | null
+          provider: string
+          status: string
+          user_id: string
+        }
+        Insert: { [_ in never]: never }
+        Update: { [_ in never]: never }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           amount: number
