@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="noindex" />
+    <title>MyLife · Banco</title>
+    <!-- Landing page after the bank authorization. It opens in Safari (MitID does not work inside the app),
+         where the user is usually not signed in, so it only says what happened and how to go back. -->
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        background: #07090d;
+        color: #f2f5f9;
+        font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      main { max-width: 360px; text-align: center; }
+      .icon { font-size: 56px; }
+      h1 { font-size: 24px; margin: 12px 0 8px; }
+      p { color: #8a93a6; margin: 0 0 24px; }
+      a {
+        display: block;
+        background: #c6ff3d;
+        color: #07090d;
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: 16px;
+        padding: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="icon" id="icon" aria-hidden="true">✅</div>
+      <h1 id="title">Nordea conectado</h1>
+      <p id="text">Ya puedes cerrar esta ventana y volver a MyLife. Tus movimientos aparecerán en «Dinero».</p>
+      <a href="/dinero">Abrir MyLife</a>
+    </main>
+    <script>
+      const messages = {
+        denied: ['🙅', 'Conexión cancelada', 'No se ha dado permiso en el banco. Puedes intentarlo de nuevo desde «Dinero».'],
+        state: ['⏱️', 'El enlace ha caducado', 'Vuelve a MyLife y pulsa de nuevo «Conectar Nordea».'],
+        server: ['⚠️', 'Algo ha fallado', 'No se pudo completar la conexión. Inténtalo otra vez en unos minutos.'],
+      }
+      const error = new URLSearchParams(location.search).get('error')
+      const m = error && (messages[error] || messages.server)
+      if (m) {
+        document.getElementById('icon').textContent = m[0]
+        document.getElementById('title').textContent = m[1]
+        document.getElementById('text').textContent = m[2]
+      }
+    </script>
+  </body>
+</html>

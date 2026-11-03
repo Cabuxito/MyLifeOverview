@@ -8,8 +8,9 @@ declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<PrecacheEn
 cleanupOutdatedCaches()
 precacheAndRoute(self.__WB_MANIFEST)
 
-// SPA: every navigation is served by the cached index.html so the app opens offline.
-registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html')))
+// SPA: every navigation is served by the cached index.html so the app opens offline — except the static
+// page the bank redirect lands on.
+registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/banco-conectado/] }))
 
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') void self.skipWaiting()
