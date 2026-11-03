@@ -16,6 +16,7 @@ const { rows: users } = await db.query(
 )
 const userId = users[0].id
 
+await db.query('delete from public.subscriptions where user_id = $1', [userId])
 await db.query('delete from public.bank_connections where user_id = $1', [userId])
 const { rows: conns } = await db.query(
   `insert into public.bank_connections (user_id, aspsp_name, aspsp_country, valid_until, connected_at, last_synced_at)

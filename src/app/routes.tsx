@@ -10,6 +10,7 @@ import {
   ProfilePage,
   ProgressPage,
   RemindersPage,
+  SubscriptionsPage,
   TransactionsPage,
   WorkoutPage,
 } from './lazyPages'
@@ -28,6 +29,7 @@ export const routes: RouteObject[] = [
       { path: 'dinero', element: <FinancePage /> },
       { path: 'dinero/movimientos', element: <TransactionsPage /> },
       { path: 'dinero/presupuesto', element: <BudgetPage /> },
+      { path: 'dinero/suscripciones', element: <SubscriptionsPage /> },
       { path: 'perfil', element: <ProfilePage /> },
       { path: 'recordatorios', element: <RemindersPage /> },
       { path: '*', element: <Navigate to="/" replace /> },

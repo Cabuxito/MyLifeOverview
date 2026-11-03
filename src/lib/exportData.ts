@@ -22,6 +22,7 @@ const TABLES = [
   'categories',
   'category_rules',
   'budgets',
+  'subscriptions',
 ] as const
 
 // Shared catalogs (user_id null): export only the user's own rows.
