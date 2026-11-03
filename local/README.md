@@ -26,11 +26,15 @@ Runs MyLife against your own PostgreSQL 18 instead of the hosted Supabase projec
 ## Every day
 
 ```bash
-npm run local:db         # recreate mylife_dev and apply all migrations; writes .env.development.local
-npm run local:test-sql   # run supabase/tests/*_logic.sql locally
-npm run local:server     # API on http://127.0.0.1:54321 (keep running)
-npm run dev              # app on http://localhost:5173, talking to the local API
+npm run local:db             # recreate mylife_dev and apply all migrations; writes .env.development.local
+npm run local:seed-finance   # fake Nordea connection, 2 accounts and ~90 days of transactions for demo@mylife.test
+npm run local:test-sql       # run supabase/tests/*_logic.sql locally
+npm run local:server         # API on http://127.0.0.1:54321 (keep running)
+npm run dev                  # app on http://localhost:5173, talking to the local API
 ```
 
 Log in with any email; the 6-digit code appears in the `local:server` console and at
 http://127.0.0.1:54321/dev/inbox. Delete `.env.development.local` to point `npm run dev` back at the hosted project.
+
+Stop `local:server` before `local:db`: PostgREST keeps connections open and the dev roles cannot close them.
+Recreating the database also invalidates the browser session (new user ids), so sign in again afterwards.
