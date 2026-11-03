@@ -1,6 +1,7 @@
 import { registerHabitMutations } from '../features/habits/api'
 import { registerGymMutations } from '../features/gym/api'
 import { registerHealthMutations } from '../features/health/api'
+import { registerReminderMutations } from '../features/reminders/api'
 import { registerTaskMutations } from '../features/tasks/api'
 import { queryClient } from '../lib/queryClient'
 
@@ -9,3 +10,4 @@ registerHabitMutations(queryClient)
 registerTaskMutations(queryClient)
 registerGymMutations(queryClient)
 registerHealthMutations(queryClient)
+registerReminderMutations(queryClient)
