@@ -21,6 +21,7 @@ import { useSetHabitDay } from '../habits/useHabitActions'
 import { useTasks } from '../tasks/api'
 import { todaysTasks } from '../tasks/taskLogic'
 import { TaskRow } from '../tasks/TaskRow'
+import { phraseOfTheDay } from './motivation'
 
 const EMPTY = new Map<string, number>()
 
@@ -61,6 +62,8 @@ export function TodayPage() {
       <PageHeader eyebrow={date} title={name ? `${greetingFor(now)}, ${name}` : greetingFor(now)} />
 
       <div className="space-y-4">
+        <p className="mx-5 -mt-2 text-sm text-muted italic">“{phraseOfTheDay(now)}”</p>
+
         {profile?.main_goal && (
           <p className="mx-5 rounded-2xl border border-cyan/30 bg-cyan/5 px-4 py-3 text-sm">
             <span className="font-semibold text-cyan">Tu objetivo:</span> {profile.main_goal}

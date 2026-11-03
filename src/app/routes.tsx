@@ -1,13 +1,15 @@
 import { Navigate, type RouteObject } from 'react-router'
-import { GymPage } from '../features/gym/GymPage'
-import { ProgressPage } from '../features/gym/ProgressPage'
-import { WorkoutPage } from '../features/gym/WorkoutPage'
-import { HabitsPage } from '../features/habits/HabitsPage'
-import { HealthPage } from '../features/health/HealthPage'
-import { ProfilePage } from '../features/profile/ProfilePage'
-import { RemindersPage } from '../features/reminders/RemindersPage'
 import { TodayPage } from '../features/today/TodayPage'
 import { Layout } from './Layout'
+import {
+  GymPage,
+  HabitsPage,
+  HealthPage,
+  ProfilePage,
+  ProgressPage,
+  RemindersPage,
+  WorkoutPage,
+} from './lazyPages'
 
 export const routes: RouteObject[] = [
   {

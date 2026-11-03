@@ -63,6 +63,6 @@ Login uses a typed 6-digit email code, not a magic link — an installed iOS PWA
 3. ✅ Gym: routines, live workout logging (offline), PRs, progress charts
 4. ✅ Health check-in and charts
 5. ✅ Reminders with scheduled web push
-6. Achievements, animations, data export, polish
+6. ✅ Achievements, animations, data export, polish
 
 Later: finances via Danish open banking, Gmail/Calendar summary.

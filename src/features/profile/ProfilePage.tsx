@@ -8,6 +8,8 @@ import { supabase } from '../../lib/supabase'
 import { unwrap } from '../../lib/supabaseResult'
 import { levelProgress, titleForLevel } from '../gamification/levels'
 import { useProfile, type Profile } from '../gamification/useProfile'
+import { buildExport, saveExport } from '../../lib/exportData'
+import { AchievementsSection } from './AchievementsSection'
 
 export function ProfilePage() {
   const { session, signOut } = useAuth()
@@ -27,6 +29,8 @@ export function ProfilePage() {
           </section>
         )}
 
+        <AchievementsSection />
+
         <Link
           to="/recordatorios"
           className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
@@ -44,6 +48,8 @@ export function ProfilePage() {
         </Link>
 
         {profile && <ProfileForm key={profile.id} profile={profile} />}
+
+        <ExportSection />
 
         <section className="mx-5 rounded-3xl border border-line bg-surface p-5">
           <p className="text-sm text-muted">Sesión iniciada como</p>
@@ -118,5 +124,40 @@ function ProfileForm({ profile }: { profile: Profile }) {
         {save.isPending ? 'Guardando…' : save.isSuccess && !dirty ? 'Guardado ✓' : 'Guardar'}
       </button>
     </form>
+  )
+}
+
+function ExportSection() {
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
+
+  const run = async () => {
+    setState('busy')
+    try {
+      await saveExport(await buildExport())
+      setState('done')
+    } catch (err) {
+      // Closing the share sheet is not an error.
+      setState((err as Error)?.name === 'AbortError' ? 'idle' : 'error')
+    }
+  }
+
+  return (
+    <section className="mx-5 rounded-3xl border border-line bg-surface p-5">
+      <p className="font-semibold">Tus datos</p>
+      <p className="mt-1 text-sm text-muted">Descarga una copia completa (JSON) de hábitos, entrenos, salud, tareas y recordatorios.</p>
+      <button
+        type="button"
+        onClick={() => void run()}
+        disabled={state === 'busy'}
+        className="mt-4 w-full rounded-2xl border border-line py-3 font-medium active:bg-surface-2 disabled:opacity-50"
+      >
+        {state === 'busy' ? 'Preparando…' : state === 'done' ? 'Copia lista ✓' : 'Exportar mis datos'}
+      </button>
+      {state === 'error' && (
+        <p role="alert" className="mt-2 text-sm text-danger">
+          No se pudo exportar. Comprueba tu conexión.
+        </p>
+      )}
+    </section>
   )
 }
