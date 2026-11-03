@@ -3,6 +3,7 @@ import { es } from 'date-fns/locale'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ListSkeleton, LoadError } from '../../components/LoadStates'
+import { BankStatus } from './BankStatus'
 import { PageHeader } from '../../components/PageHeader'
 import { ProgressRing } from '../../components/ProgressRing'
 import { useNow } from '../../lib/useNow'
@@ -71,6 +72,8 @@ export function FinancePage() {
       <PageHeader title="Dinero" eyebrow={monthLabel(key)} />
 
       <div className="space-y-4 pb-4">
+        {(connection.status !== 'active' || (daysLeft !== null && daysLeft <= 7)) && <ConnectBankCard renew />}
+
         <section aria-label="Saldo" className="mx-5 rounded-3xl border border-line bg-surface p-4">
           <p className="text-xs font-semibold tracking-wider text-muted uppercase">Saldo total</p>
           <p className="mt-1 font-display text-3xl font-bold tabular-nums">{formatMoney(totalBalance)}</p>
@@ -184,17 +187,7 @@ export function FinancePage() {
           )}
         </section>
 
-        <p className="mx-5 text-center text-xs text-muted">
-          {connection.aspsp_name}
-          {connection.last_synced_at &&
-            ` · sincronizado ${formatDistanceToNow(new Date(connection.last_synced_at), { addSuffix: true, locale: es })}`}
-          {daysLeft !== null && (
-            <span className={daysLeft <= 7 ? 'font-semibold text-flame' : ''}>
-              {' '}
-              · {daysLeft === 0 ? 'el permiso caduca hoy' : `permiso válido ${daysLeft} días más`}
-            </span>
-          )}
-        </p>
+        <BankStatus connection={connection} daysLeft={daysLeft} />
       </div>
 
       <CategorySheet tx={editing} categories={data.categories} onClose={() => setEditing(null)} />

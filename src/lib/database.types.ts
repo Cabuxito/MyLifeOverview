@@ -18,6 +18,7 @@ export type Database = {
       }
       bank_accounts: {
         Row: {
+          api_uid: string | null
           balance: number | null
           balance_at: string | null
           connection_id: string
@@ -64,6 +65,7 @@ export type Database = {
           id: string
           last_error: string | null
           last_synced_at: string | null
+          renewal_reminder_id: string | null
           status: string
           user_id: string
           valid_until: string | null
