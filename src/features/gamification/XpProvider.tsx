@@ -1,0 +1,96 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { titleForLevel } from './levels'
+import { useProfile } from './useProfile'
+
+interface Toast {
+  id: number
+  amount: number
+  label?: string
+}
+
+interface XpContextValue {
+  /** Instant "+N XP" feedback; the authoritative total still comes from the server. */
+  celebrate: (amount: number, label?: string) => void
+}
+
+const XpContext = createContext<XpContextValue>({ celebrate: () => {} })
+
+const TOAST_MS = 1800
+
+export function XpProvider({ children }: { children: ReactNode }) {
+  const [toasts, setToasts] = useState<Toast[]>([])
+  const [levelUp, setLevelUp] = useState<number | null>(null)
+  const nextId = useRef(0)
+  const { data: profile } = useProfile()
+  const lastLevel = useRef<number | null>(null)
+
+  useEffect(() => {
+    if (!profile) return
+    // Only celebrate increases observed while the app is open, not the first load.
+    if (lastLevel.current !== null && profile.level > lastLevel.current) setLevelUp(profile.level)
+    lastLevel.current = profile.level
+  }, [profile])
+
+  const celebrate = useCallback((amount: number, label?: string) => {
+    if (amount <= 0) return
+    const id = nextId.current++
+    setToasts((t) => [...t, { id, amount, label }])
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), TOAST_MS)
+  }, [])
+
+  const value = useMemo(() => ({ celebrate }), [celebrate])
+
+  return (
+    <XpContext.Provider value={value}>
+      {children}
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-50 flex flex-col items-center gap-2"
+      >
+        {toasts.map((t) => (
+          <div
+            key={t.id}
+            className="animate-xp-float rounded-full border border-lime/40 bg-bg/90 px-4 py-1.5 text-sm font-bold text-lime shadow-glow-lime backdrop-blur"
+          >
+            +{t.amount} XP{t.label ? <span className="ml-1.5 font-medium text-ink">{t.label}</span> : null}
+          </div>
+        ))}
+      </div>
+      {levelUp !== null && <LevelUpOverlay level={levelUp} onClose={() => setLevelUp(null)} />}
+    </XpContext.Provider>
+  )
+}
+
+function LevelUpOverlay({ level, onClose }: { level: number; onClose: () => void }) {
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="levelup-title"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-bg/80 px-8 backdrop-blur-md"
+      onClick={onClose}
+    >
+      <div className="animate-pop-in w-full max-w-xs rounded-3xl border border-lime/40 bg-surface p-7 text-center shadow-glow-lime">
+        <p className="text-sm font-semibold tracking-widest text-muted uppercase">¡Subes de nivel!</p>
+        <p id="levelup-title" className="text-gradient font-display my-2 text-7xl font-black">
+          {level}
+        </p>
+        <p className="text-lg font-semibold">{titleForLevel(level)}</p>
+        <p className="mt-2 text-sm text-muted">Cada día cuenta. Sigue así.</p>
+        <button
+          type="button"
+          autoFocus
+          onClick={onClose}
+          className="mt-6 w-full rounded-2xl bg-lime py-3 font-semibold text-bg"
+        >
+          ¡Vamos!
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// oxlint-disable-next-line react/only-export-components -- hook lives next to its provider
+export function useXp(): XpContextValue {
+  return useContext(XpContext)
+}

@@ -1,0 +1,179 @@
+// Generated from the Supabase schema (project "mylife"). Regenerate after each migration:
+//   npx supabase gen types typescript --project-id mhpjzhwgpkbvpciwooka > src/lib/database.types.ts
+// The generic helpers at the bottom are simplified versions of the generated ones.
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: '14.18'
+  }
+  public: {
+    Tables: {
+      achievements: {
+        Row: { code: string; unlocked_at: string; user_id: string }
+        Insert: { code: string; unlocked_at?: string; user_id?: string }
+        Update: { code?: string; unlocked_at?: string; user_id?: string }
+        Relationships: []
+      }
+      habit_logs: {
+        Row: { count: number; date: string; habit_id: string; id: string; updated_at: string; user_id: string }
+        Insert: { count?: number; date: string; habit_id: string; id?: string; updated_at?: string; user_id?: string }
+        Update: {
+          count?: number
+          date?: string
+          habit_id?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'habit_logs_habit_id_fkey'
+            columns: ['habit_id']
+            isOneToOne: false
+            referencedRelation: 'habits'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      habits: {
+        Row: {
+          archived_at: string | null
+          color: string
+          created_at: string
+          days_of_week: number[]
+          icon: string
+          id: string
+          name: string
+          sort_order: number
+          target_per_day: number
+          user_id: string
+          xp_reward: number
+        }
+        Insert: {
+          archived_at?: string | null
+          color?: string
+          created_at?: string
+          days_of_week?: number[]
+          icon?: string
+          id?: string
+          name: string
+          sort_order?: number
+          target_per_day?: number
+          user_id?: string
+          xp_reward?: number
+        }
+        Update: {
+          archived_at?: string | null
+          color?: string
+          created_at?: string
+          days_of_week?: number[]
+          icon?: string
+          id?: string
+          name?: string
+          sort_order?: number
+          target_per_day?: number
+          user_id?: string
+          xp_reward?: number
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          id: string
+          level: number
+          main_goal: string | null
+          timezone: string
+          xp_total: number
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          id: string
+          level?: number
+          main_goal?: string | null
+          timezone?: string
+          xp_total?: number
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          level?: number
+          main_goal?: string | null
+          timezone?: string
+          xp_total?: number
+        }
+        Relationships: []
+      }
+      tasks: {
+        Row: {
+          created_at: string
+          done_at: string | null
+          due_date: string | null
+          id: string
+          notes: string | null
+          priority: number
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          done_at?: string | null
+          due_date?: string | null
+          id?: string
+          notes?: string | null
+          priority?: number
+          title: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          done_at?: string | null
+          due_date?: string | null
+          id?: string
+          notes?: string | null
+          priority?: number
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      xp_events: {
+        Row: { amount: number; created_at: string; id: number; source: string; source_id: string; user_id: string }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: never
+          source: string
+          source_id: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: never
+          source?: string
+          source_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: { [_ in never]: never }
+    Functions: {
+      level_for_xp: { Args: { xp: number }; Returns: number }
+    }
+    Enums: { [_ in never]: never }
+    CompositeTypes: { [_ in never]: never }
+  }
+}
+
+type PublicTables = Database['public']['Tables']
+
+export type Tables<T extends keyof PublicTables> = PublicTables[T]['Row']
+export type TablesInsert<T extends keyof PublicTables> = PublicTables[T]['Insert']
+export type TablesUpdate<T extends keyof PublicTables> = PublicTables[T]['Update']
