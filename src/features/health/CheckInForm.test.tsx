@@ -36,6 +36,23 @@ describe('CheckInForm', () => {
     expect(celebrate).not.toHaveBeenCalled()
   })
 
+  it('leaves steps alone unless edited, so a stale form never overwrites the synced count', async () => {
+    const log = {
+      id: 'x', date: '2026-11-02', weight_kg: null, sleep_hours: null, sleep_quality: null,
+      water_glasses: null, steps: 3000, mood: null, energy: null, note: null,
+    }
+    const { rerender } = render(<CheckInForm date="2026-11-02" log={log} />)
+    rerender(<CheckInForm date="2026-11-02" log={{ ...log, steps: 9000 }} />) // the Shortcut synced meanwhile
+    await userEvent.click(screen.getByRole('button', { name: 'Bien' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar check-in' }))
+    expect(save.mock.calls[0][0]).not.toHaveProperty('steps')
+
+    await userEvent.clear(screen.getByPlaceholderText('0'))
+    await userEvent.type(screen.getByPlaceholderText('0'), '4500')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar check-in' }))
+    expect(save.mock.calls[1][0]).toMatchObject({ steps: 4500 })
+  })
+
   it('blocks an impossible weight', async () => {
     render(<CheckInForm date="2026-11-02" log={undefined} />)
     await userEvent.type(screen.getByPlaceholderText('–'), '5')

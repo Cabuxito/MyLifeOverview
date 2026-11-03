@@ -46,6 +46,16 @@ The VAPID key pair and the cron secret are generated server-side and stored in `
 service role can read them. Push only goes to known push services. `supabase/tests/push_e2e.sql` runs the whole
 pipeline against a sink endpoint.
 
+## Steps from Apple Health
+
+An installed iPhone web app cannot read Apple Health, so steps arrive through an iOS Shortcut named **MyLife Pasos**:
+*Find Health Samples* (steps, today, grouped by day) → *Calculate Statistics* (sum) → *Get Contents of URL* POSTing
+`{ "p_token", "p_steps" }` to `/rest/v1/rpc/ingest_steps` with the publishable key in the `apikey` header. The token is
+generated in the app (**Salud → Pasos hoy → Conectar**); only its SHA-256 is stored, in `private.steps_tokens`.
+`ingest_steps` writes `health_logs.steps` for today in the user's timezone. The **Actualizar** button runs the Shortcut via
+`shortcuts://run-shortcut`; iOS only lets Shortcuts read Health while the iPhone is unlocked, so scheduled automations can miss
+a run. `supabase/tests/steps_logic.sql` covers the token, the ingest and RLS.
+
 ## Supabase auth setup
 
 Login uses a typed 6-digit email code, not a magic link — an installed iOS PWA does not share storage with Safari, so a link would sign in Safari instead of the app. In the Supabase dashboard, **Authentication → Emails**, set the body of both **Confirm signup** (first login) and **Magic Link** (later logins) to show the code:

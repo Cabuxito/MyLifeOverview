@@ -660,14 +660,17 @@ export type Database = {
     Functions: {
       check_achievements: { Args: never; Returns: string[] }
       estimated_1rm: { Args: { reps: number; weight_kg: number }; Returns: number }
+      ingest_steps: { Args: { p_steps: number; p_token: string }; Returns: Json }
       level_for_xp: { Args: { xp: number }; Returns: number }
       merchant_key: { Args: { p_counterparty: string; p_description: string }; Returns: string }
       normalize_bank_text: { Args: { p_text: string }; Returns: string }
       refresh_my_subscriptions: { Args: never; Returns: undefined }
+      rotate_steps_token: { Args: never; Returns: string }
       set_transaction_category: {
         Args: { p_apply_to_merchant: boolean; p_category: string; p_transaction: string }
         Returns: number
       }
+      steps_sync_status: { Args: never; Returns: Json }
       strip_bank_noise: { Args: { p_text: string }; Returns: string }
       subscribe_transaction: { Args: { p_cycle?: string; p_transaction: string }; Returns: string }
     }
