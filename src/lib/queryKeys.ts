@@ -3,6 +3,10 @@ export const queryKeys = {
   habits: ['habits'] as const,
   habitLogs: ['habit-logs'] as const,
   tasks: ['tasks'] as const,
+  exercises: ['exercises'] as const,
+  routines: ['routines'] as const,
+  workouts: ['workouts'] as const,
+  workoutSets: ['workout-sets'] as const,
 }
 
 export const mutationKeys = {
@@ -11,4 +15,10 @@ export const mutationKeys = {
   addTask: ['tasks', 'add'] as const,
   updateTask: ['tasks', 'update'] as const,
   deleteTask: ['tasks', 'delete'] as const,
+  addExercise: ['exercises', 'add'] as const,
+  saveRoutine: ['routines', 'save'] as const,
+  saveWorkout: ['workouts', 'save'] as const,
+  deleteWorkout: ['workouts', 'delete'] as const,
+  saveSet: ['workout-sets', 'save'] as const,
+  deleteSet: ['workout-sets', 'delete'] as const,
 }
