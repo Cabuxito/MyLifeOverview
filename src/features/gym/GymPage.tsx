@@ -142,6 +142,19 @@ export function GymPage() {
           </section>
         )}
 
+        <Link to="/gym/guia" className="mx-5 flex items-center gap-4 rounded-3xl border border-line bg-surface p-4">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-cyan/15 text-xl" aria-hidden="true">
+            📖
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Guía de ejercicios</span>
+            <span className="text-xs text-muted">Los mejores para cada músculo y cómo se hacen</span>
+          </span>
+          <span className="text-muted" aria-hidden="true">
+            ›
+          </span>
+        </Link>
+
         <section className="mx-5 rounded-3xl border border-line bg-surface p-4">
           <h2 className="text-xs font-semibold tracking-wider text-muted uppercase">Historial</h2>
           {stats.finished.length === 0 ? (

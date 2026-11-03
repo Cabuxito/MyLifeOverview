@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { BottomSheet } from '../../components/BottomSheet'
+import { findGuide } from './exerciseGuide'
+import { ExerciseHowTo } from './ExerciseHowTo'
 import { useDeleteSet, useSaveSet, type Exercise, type RoutineItem, type Workout, type WorkoutSet } from './api'
 import { formatKg, isPersonalRecord, lastSessionSets } from './gymLogic'
 
@@ -26,6 +29,8 @@ export function ExerciseBlock({ workout, exercise, target, allSets, workoutsById
   const previous = lastSessionSets(exercise.id, workout, allSets, workoutsById)
   const nextNo = (logged.at(-1)?.set_no ?? 0) + 1
   const record = isPersonalRecord(workout, exercise.id, allSets, workoutsById)
+  const guide = findGuide(exercise.name)
+  const [howToOpen, setHowToOpen] = useState(false)
 
   const defaultWeight = logged.at(-1)?.weight_kg ?? previous[nextNo - 1]?.weight_kg ?? previous.at(-1)?.weight_kg ?? 0
   const defaultReps = target?.reps ?? logged.at(-1)?.reps ?? previous[nextNo - 1]?.reps ?? previous.at(-1)?.reps ?? (cardio ? 20 : 10)
@@ -68,12 +73,29 @@ export function ExerciseBlock({ workout, exercise, target, allSets, workoutsById
             {prevLabel ? <>Última vez {prevLabel}</> : !targetLabel && 'Primera vez: marca tu referencia'}
           </p>
         </div>
-        {onRemove && logged.length === 0 && (
-          <button type="button" onClick={onRemove} className="shrink-0 text-xs font-medium text-muted">
-            Quitar
-          </button>
-        )}
+        <div className="flex shrink-0 items-center gap-3">
+          {guide && (
+            <button
+              type="button"
+              onClick={() => setHowToOpen(true)}
+              className="text-xs font-medium text-cyan"
+              aria-label={`Cómo se hace ${exercise.name}`}
+            >
+              Cómo se hace
+            </button>
+          )}
+          {onRemove && logged.length === 0 && (
+            <button type="button" onClick={onRemove} className="text-xs font-medium text-muted">
+              Quitar
+            </button>
+          )}
+        </div>
       </header>
+      {guide && (
+        <BottomSheet open={howToOpen} title={exercise.name} onClose={() => setHowToOpen(false)}>
+          {howToOpen && <ExerciseHowTo exercise={guide} />}
+        </BottomSheet>
+      )}
 
       {logged.length > 0 && (
         <ol className="mt-3 space-y-1.5">
