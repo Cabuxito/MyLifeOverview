@@ -1,3 +1,4 @@
+import { defaultShouldDehydrateQuery } from '@tanstack/react-query'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { PERSIST_MAX_AGE, queryClient, queryPersister } from '../lib/queryClient'
@@ -23,7 +24,12 @@ export default function App() {
   return (
     <PersistQueryClientProvider
       client={queryClient}
-      persistOptions={{ persister: queryPersister, maxAge: PERSIST_MAX_AGE }}
+      persistOptions={{
+        persister: queryPersister,
+        maxAge: PERSIST_MAX_AGE,
+        // queries marked `meta: { persist: false }` (mail bodies) stay in memory only
+        dehydrateOptions: { shouldDehydrateQuery: (q) => defaultShouldDehydrateQuery(q) && q.meta?.persist !== false },
+      }}
       // Writes made offline (e.g. sets logged in the gym) are replayed once the cache is restored.
       onSuccess={() => void queryClient.resumePausedMutations()}
     >

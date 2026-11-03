@@ -23,6 +23,8 @@ const TABLES = [
   'category_rules',
   'budgets',
   'subscriptions',
+  // which mailboxes are connected; messages and tokens are never stored where the app can read them
+  'mail_accounts',
 ] as const
 
 // Shared catalogs (user_id null): export only the user's own rows.

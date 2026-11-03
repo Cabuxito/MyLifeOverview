@@ -47,6 +47,22 @@ export function ProfilePage() {
           </span>
         </Link>
 
+        <Link
+          to="/correo"
+          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
+        >
+          <span className="text-2xl" aria-hidden="true">
+            📬
+          </span>
+          <span className="flex-1">
+            <span className="block font-semibold">Correo</span>
+            <span className="text-sm text-muted">Gmail y Hotmail en una bandeja, con no leídos en «Hoy»</span>
+          </span>
+          <span className="text-muted" aria-hidden="true">
+            ›
+          </span>
+        </Link>
+
         {profile && <ProfileForm key={profile.id} profile={profile} />}
 
         <ExportSection />

@@ -2,6 +2,7 @@ import { registerFinanceMutations } from '../features/finance/api'
 import { registerHabitMutations } from '../features/habits/api'
 import { registerGymMutations } from '../features/gym/api'
 import { registerHealthMutations } from '../features/health/api'
+import { registerMailMutations } from '../features/mail/api'
 import { registerReminderMutations } from '../features/reminders/api'
 import { registerTaskMutations } from '../features/tasks/api'
 import { queryClient } from '../lib/queryClient'
@@ -13,3 +14,4 @@ registerGymMutations(queryClient)
 registerHealthMutations(queryClient)
 registerReminderMutations(queryClient)
 registerFinanceMutations(queryClient)
+registerMailMutations(queryClient)
