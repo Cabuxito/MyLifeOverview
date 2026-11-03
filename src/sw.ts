@@ -9,9 +9,11 @@ cleanupOutdatedCaches()
 precacheAndRoute(self.__WB_MANIFEST)
 
 // SPA: every navigation is served by the cached index.html so the app opens offline — except the static
-// pages the bank and mail redirects land on.
+// pages the bank and mail redirects land on and the public privacy policy.
 registerRoute(
-  new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/banco-conectado/, /^\/correo-conectado/] }),
+  new NavigationRoute(createHandlerBoundToURL('/index.html'), {
+    denylist: [/^\/banco-conectado/, /^\/correo-conectado/, /^\/privacidad/],
+  }),
 )
 
 self.addEventListener('message', (event) => {
