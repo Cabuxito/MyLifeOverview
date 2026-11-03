@@ -12,4 +12,7 @@ export const TransactionsPage = lazy(() =>
   import('../features/finance/TransactionsPage').then((m) => ({ default: m.TransactionsPage })),
 )
 export const BudgetPage = lazy(() => import('../features/finance/BudgetPage').then((m) => ({ default: m.BudgetPage })))
+export const SubscriptionsPage = lazy(() =>
+  import('../features/finance/SubscriptionsPage').then((m) => ({ default: m.SubscriptionsPage })),
+)
 export const RemindersPage =lazy(() => import('../features/reminders/RemindersPage').then((m) => ({ default: m.RemindersPage })))

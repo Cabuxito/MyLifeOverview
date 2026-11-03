@@ -15,6 +15,7 @@ export const queryKeys = {
   transactions: ['transactions'] as const,
   categories: ['categories'] as const,
   budgets: ['budgets'] as const,
+  subscriptions: ['subscriptions'] as const,
 }
 
 export const mutationKeys = {
@@ -35,4 +36,7 @@ export const mutationKeys = {
   setTransactionCategory: ['transactions', 'set-category'] as const,
   saveBudget: ['budgets', 'save'] as const,
   deleteBudget: ['budgets', 'delete'] as const,
+  saveSubscription: ['subscriptions', 'save'] as const,
+  deleteSubscription: ['subscriptions', 'delete'] as const,
+  subscribeTransaction: ['subscriptions', 'from-transaction'] as const,
 }

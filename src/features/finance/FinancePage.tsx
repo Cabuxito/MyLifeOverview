@@ -20,6 +20,7 @@ import {
 } from './financeLogic'
 import { dayLabel, monthLabel } from './financeFormat'
 import { BudgetBar } from './financeUi'
+import { SubscriptionsCard } from './SubscriptionsCard'
 import { TransactionRow } from './TransactionRow'
 import { useFinanceData } from './useFinanceData'
 
@@ -132,6 +133,8 @@ export function FinancePage() {
             {data.budgets.length ? 'Editar presupuesto' : 'Crear presupuesto'}
           </Link>
         </p>
+
+        <SubscriptionsCard now={now} />
 
         <section className="mx-5 rounded-3xl border border-line bg-surface p-4">
           <h2 className="mb-2 text-sm font-semibold tracking-wide text-muted uppercase">Gasto por categoría</h2>

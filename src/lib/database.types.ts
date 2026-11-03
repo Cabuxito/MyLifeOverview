@@ -263,6 +263,43 @@ export type Database = {
         }
         Relationships: []
       }
+      subscriptions: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          cycle: string
+          id: string
+          last_charge_date: string | null
+          merchant_key: string | null
+          name: string
+          next_charge_date: string
+          remind_days_before: number | null
+          reminded_for: string | null
+          reminder_id: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          currency?: string
+          cycle?: string
+          id?: string
+          name: string
+          next_charge_date: string
+          remind_days_before?: number | null
+          status?: string
+        }
+        Update: {
+          amount?: number
+          cycle?: string
+          name?: string
+          next_charge_date?: string
+          remind_days_before?: number | null
+          status?: string
+        }
+        Relationships: []
+      }
       routines: {
         Row: {
           archived_at: string | null
@@ -612,11 +649,13 @@ export type Database = {
       level_for_xp: { Args: { xp: number }; Returns: number }
       merchant_key: { Args: { p_counterparty: string; p_description: string }; Returns: string }
       normalize_bank_text: { Args: { p_text: string }; Returns: string }
+      refresh_my_subscriptions: { Args: never; Returns: undefined }
       set_transaction_category: {
         Args: { p_apply_to_merchant: boolean; p_category: string; p_transaction: string }
         Returns: number
       }
       strip_bank_noise: { Args: { p_text: string }; Returns: string }
+      subscribe_transaction: { Args: { p_cycle?: string; p_transaction: string }; Returns: string }
     }
     Enums: { [_ in never]: never }
     CompositeTypes: { [_ in never]: never }

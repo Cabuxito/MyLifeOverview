@@ -4,8 +4,11 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CategorySheet } from './CategorySheet'
 import type { FinanceCategory, FinanceTransaction } from './financeLogic'
 
-const { setCategory } = vi.hoisted(() => ({ setCategory: vi.fn() }))
-vi.mock('./api', () => ({ useSetTransactionCategory: () => ({ mutate: setCategory }) }))
+const { setCategory, subscribe } = vi.hoisted(() => ({ setCategory: vi.fn(), subscribe: vi.fn() }))
+vi.mock('./api', () => ({
+  useSetTransactionCategory: () => ({ mutate: setCategory }),
+  useSubscribeTransaction: () => ({ mutate: subscribe }),
+}))
 
 beforeAll(() => {
   // jsdom has no <dialog> modal support
@@ -64,5 +67,20 @@ describe('CategorySheet', () => {
     await userEvent.click(screen.getByRole('checkbox'))
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
     expect(setCategory).not.toHaveBeenCalled()
+  })
+
+  it('turns a charge into a monthly subscription', async () => {
+    subscribe.mockReset()
+    const onClose = vi.fn()
+    render(<CategorySheet tx={tx} categories={categories} onClose={onClose} />)
+    await userEvent.click(screen.getByRole('button', { name: /Es una suscripción/ }))
+    expect(subscribe).toHaveBeenCalledWith({ transactionId: 't1', cycle: 'monthly' })
+    expect(setCategory).not.toHaveBeenCalled()
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('does not offer it for money coming in', () => {
+    render(<CategorySheet tx={{ ...tx, amount: 25000 }} categories={categories} onClose={() => {}} />)
+    expect(screen.queryByRole('button', { name: /Es una suscripción/ })).not.toBeInTheDocument()
   })
 })

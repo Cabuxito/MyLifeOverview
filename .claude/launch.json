@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--", "--port", "5173", "--strictPort"],
       "port": 5173
+    },
+    {
+      "name": "mylife-local-api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "local:server"],
+      "port": 54321
     }
   ]
 }
