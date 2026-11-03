@@ -19,6 +19,7 @@ export const queryKeys = {
   mailAccounts: ['mail-accounts'] as const,
   mailInbox: ['mail', 'inbox'] as const,
   mailMessage: ['mail', 'message'] as const,
+  stepsSync: ['steps-sync'] as const,
 }
 
 export const mutationKeys = {

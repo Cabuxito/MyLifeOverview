@@ -9,6 +9,7 @@ import { useNow } from '../../lib/useNow'
 import { useHealthLogs } from './api'
 import { CheckInForm } from './CheckInForm'
 import { average, checkInStreak, daysInRange, movingAverage, weightChange } from './healthLogic'
+import { StepsCard } from './StepsCard'
 
 const RANGES = [7, 30, 90] as const
 const fmtDay = (iso: string) => format(fromISODate(iso), 'd MMM', { locale: es })
@@ -39,6 +40,7 @@ export function HealthPage() {
   const days = daysInRange(logs.data, todayIso, range)
   const weights = days.map((d) => d.log?.weight_kg ?? null)
   const sleep = days.map((d) => d.log?.sleep_hours ?? null)
+  const steps = days.map((d) => d.log?.steps ?? null)
   const trend = movingAverage(weights, 7)
   const change = weightChange(weights)
   const streak = checkInStreak(logs.data, todayIso)
@@ -50,6 +52,8 @@ export function HealthPage() {
       <PageHeader title="Salud" eyebrow={streak > 1 ? `🔥 ${streak} días seguidos haciendo check-in` : undefined} />
 
       <div className="space-y-4">
+        <StepsCard />
+
         <div className="mx-5 flex items-center justify-between rounded-2xl bg-surface p-1">
           <button
             type="button"
@@ -108,6 +112,14 @@ export function HealthPage() {
             { key: 'peso', label: 'Peso', color: 'var(--color-chart-2)' },
             { key: 'media', label: 'Media 7 días', color: 'var(--color-chart-1)' },
           ]}
+        />
+        <ChartCard
+          title="Pasos"
+          unit="pasos"
+          formatX={fmtDay}
+          empty="Tus pasos aparecerán aquí cuando el Atajo los envíe."
+          data={steps.some((s) => s !== null) ? days.map((d, i) => ({ label: d.date, pasos: steps[i] })) : []}
+          series={[{ key: 'pasos', label: 'Pasos', color: 'var(--color-chart-1)' }]}
         />
         <ChartCard
           title="Horas de sueño"

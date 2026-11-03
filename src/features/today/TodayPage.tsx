@@ -15,6 +15,7 @@ import { useProfile } from '../gamification/useProfile'
 import { useRoutines, useWorkouts } from '../gym/api'
 import { useHealthLogs } from '../health/api'
 import { isCompleteCheckIn } from '../health/healthLogic'
+import { StepsCard } from '../health/StepsCard'
 import { countsByHabit, useHabitLogs, useHabits } from '../habits/api'
 import { habitColor } from '../habits/colors'
 import { HabitCheckButton } from '../habits/HabitCheckButton'
@@ -111,6 +112,7 @@ export function TodayPage() {
           />
         </section>
 
+        <StepsCard />
         <MoneyTodayCard />
         <MailTodayCard />
 

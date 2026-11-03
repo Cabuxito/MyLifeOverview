@@ -65,6 +65,7 @@ export function CheckInForm({ date, log }: CheckInFormProps) {
   const save = useSaveCheckIn()
   const { celebrate } = useXp()
   const [fields, setFields] = useState<CheckInFields>(() => fromLog(log))
+  const [initialSteps] = useState(log?.steps ?? null)
   const [weightText, setWeightText] = useState(log?.weight_kg != null ? String(log.weight_kg).replace('.', ',') : '')
   const [saved, setSaved] = useState(false)
   const set = <K extends keyof CheckInFields>(key: K, value: CheckInFields[K]) => {
@@ -80,7 +81,9 @@ export function CheckInForm({ date, log }: CheckInFormProps) {
     e.preventDefault()
     if (weightInvalid) return
     const wasComplete = isCompleteCheckIn(log)
-    save.mutate({ date, ...fields, weight_kg: weight, note: fields.note?.trim() || null })
+    // steps are usually synced by the iOS Shortcut while this form is open; send them only when edited here
+    const { steps, ...rest } = fields
+    save.mutate({ date, ...rest, ...(steps !== initialSteps && { steps }), weight_kg: weight, note: fields.note?.trim() || null })
     if (complete && !wasComplete) celebrate(10, 'Check-in completo')
     setSaved(true)
   }
