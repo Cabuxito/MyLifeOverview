@@ -4,6 +4,7 @@ import { Layout } from './Layout'
 import {
   BudgetPage,
   FinancePage,
+  GuidePage,
   GymPage,
   HabitsPage,
   HealthPage,
@@ -25,6 +26,7 @@ export const routes: RouteObject[] = [
       { path: 'gym', element: <GymPage /> },
       { path: 'gym/entreno/:id', element: <WorkoutPage /> },
       { path: 'gym/progreso', element: <ProgressPage /> },
+      { path: 'gym/guia', element: <GuidePage /> },
       { path: 'habitos', element: <HabitsPage /> },
       { path: 'salud', element: <HealthPage /> },
       { path: 'dinero', element: <FinancePage /> },
