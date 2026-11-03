@@ -7,6 +7,8 @@
 //   POST { action: "sync" }       + user JWT → refresh now (user present, at most every 10 minutes)
 //   POST { action: "disconnect" } + user JWT → ends the bank session, keeps the history
 //   POST { action: "cron" }       + x-cron-secret → background sync of every active connection (pg_cron, 4×/day)
+//   POST { action: "check" }      + x-cron-secret → signs a request to Enable Banking and reports the application
+//                                                   and the Nordea DK entry (a health check, no user data)
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import * as x509 from 'npm:@peculiar/x509@1.14.3'
@@ -331,6 +333,24 @@ async function cronSync(cfg: Config): Promise<Response> {
   return json(summary)
 }
 
+// Proves the key, certificate and application id fit together before a user tries to connect.
+async function check(cfg: Config): Promise<Response> {
+  if (!configured(cfg)) return json({ ok: false, error: 'bank_not_configured' })
+  try {
+    const app = await eb<Record<string, unknown>>(cfg, '/application')
+    const { aspsps } = await eb<{ aspsps: AspspInfo[] }>(cfg, `/aspsps?country=${ASPSP.country}`)
+    const bank = aspsps.find((a) => a.name === ASPSP.name)
+    return json({
+      ok: true,
+      application: { name: app.name, active: app.active, environment: app.environment, countries: app.countries },
+      aspsp: bank ? { name: bank.name, country: bank.country, maximum_consent_days: (bank.maximum_consent_validity ?? 0) / 86400 } : null,
+    })
+  } catch (err) {
+    if (err instanceof EbError) return json({ ok: false, status: err.status, error: err.code })
+    throw err
+  }
+}
+
 async function disconnect(cfg: Config, userId: string): Promise<Response> {
   const { data, error } = await admin.rpc('bank_session_for_user', { p_user: userId })
   if (error) throw error
@@ -354,9 +374,10 @@ Deno.serve(async (req) => {
     if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
 
     const body = (await req.json().catch(() => ({}))) as { action?: string; app_id?: unknown }
-    if (body.action === 'setup' || body.action === 'cron') {
+    if (body.action === 'setup' || body.action === 'cron' || body.action === 'check') {
       if (!safeEqual(req.headers.get('x-cron-secret') ?? '', cfg.cron_secret)) return json({ error: 'unauthorized' }, 401)
-      return body.action === 'setup' ? await setup(cfg, body.app_id) : await cronSync(cfg)
+      if (body.action === 'setup') return await setup(cfg, body.app_id)
+      return body.action === 'check' ? await check(cfg) : await cronSync(cfg)
     }
 
     const userId = await userFrom(req)
