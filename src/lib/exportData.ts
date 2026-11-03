@@ -16,15 +16,23 @@ const TABLES = [
   'reminders',
   'achievements',
   'xp_events',
+  'bank_connections',
+  'bank_accounts',
+  'transactions',
+  'categories',
+  'category_rules',
+  'budgets',
 ] as const
+
+// Shared catalogs (user_id null): export only the user's own rows.
+const SHARED_CATALOGS = new Set<string>(['exercises', 'categories', 'category_rules'])
 
 export async function buildExport(): Promise<Blob> {
   const data: Record<string, unknown[]> = {}
   for (const table of TABLES) {
     data[table] = await fetchAllPages<unknown>((from, to) => {
       const query = supabase.from(table).select('*')
-      // The exercise catalog is shared; export only the user's own exercises.
-      return (table === 'exercises' ? query.not('user_id', 'is', null) : query).range(from, to)
+      return (SHARED_CATALOGS.has(table) ? query.not('user_id', 'is', null) : query).range(from, to)
     })
   }
   const payload = { app: 'MyLife', format: 1, exported_at: new Date().toISOString(), data }

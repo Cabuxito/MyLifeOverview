@@ -22,8 +22,21 @@ async function run(client, label, sql) {
 
 const server = new pg.Client(adminConnection(env, 'postgres'))
 await server.connect()
-await server.query(`select pg_terminate_backend(pid) from pg_stat_activity where datname = $1 and pid <> pg_backend_pid()`, [DB_NAME])
-await server.query(`drop database if exists ${DB_NAME}`)
+try {
+  // only our own sessions can be closed; PostgREST connects as another role
+  await server.query(
+    `select pg_terminate_backend(pid) from pg_stat_activity
+      where datname = $1 and pid <> pg_backend_pid() and usename = current_user`,
+    [DB_NAME],
+  )
+  await server.query(`drop database if exists ${DB_NAME}`)
+} catch (err) {
+  if (err.code === '55006' || err.code === '42501') {
+    console.error(`La base ${DB_NAME} está en uso. Para el servidor local (npm run local:server) y vuelve a ejecutar npm run local:db.`)
+    process.exit(1)
+  }
+  throw err
+}
 await server.query(`create database ${DB_NAME}`)
 await server.end()
 console.log(`Base de datos ${DB_NAME} recreada.`)

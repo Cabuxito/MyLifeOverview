@@ -13,7 +13,7 @@ describe('TabBar', () => {
     )
     const links = screen.getAllByRole('link')
     expect(links.map((l) => l.textContent)).toEqual(TABS.map((t) => t.label))
-    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/', '/gym', '/habitos', '/salud', '/perfil'])
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/', '/gym', '/habitos', '/salud', '/dinero', '/perfil'])
   })
 
   it('marks only the current section as active', () => {

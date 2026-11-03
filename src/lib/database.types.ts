@@ -16,6 +16,143 @@ export type Database = {
         Update: { code?: string; unlocked_at?: string; user_id?: string }
         Relationships: []
       }
+      bank_accounts: {
+        Row: {
+          balance: number | null
+          balance_at: string | null
+          connection_id: string
+          created_at: string
+          currency: string
+          external_uid: string
+          iban_last4: string | null
+          id: string
+          name: string | null
+          user_id: string
+        }
+        Insert: {
+          balance?: number | null
+          balance_at?: string | null
+          connection_id: string
+          created_at?: string
+          currency?: string
+          external_uid: string
+          iban_last4?: string | null
+          id?: string
+          name?: string | null
+          user_id: string
+        }
+        Update: {
+          balance?: number | null
+          balance_at?: string | null
+          connection_id?: string
+          created_at?: string
+          currency?: string
+          external_uid?: string
+          iban_last4?: string | null
+          id?: string
+          name?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bank_connections: {
+        Row: {
+          aspsp_country: string
+          aspsp_name: string
+          connected_at: string
+          created_at: string
+          id: string
+          last_error: string | null
+          last_synced_at: string | null
+          status: string
+          user_id: string
+          valid_until: string | null
+        }
+        Insert: {
+          aspsp_country: string
+          aspsp_name: string
+          connected_at?: string
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          last_synced_at?: string | null
+          status?: string
+          user_id: string
+          valid_until?: string | null
+        }
+        Update: {
+          aspsp_country?: string
+          aspsp_name?: string
+          connected_at?: string
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          last_synced_at?: string | null
+          status?: string
+          user_id?: string
+          valid_until?: string | null
+        }
+        Relationships: []
+      }
+      budgets: {
+        Row: { category_id: string; created_at: string; id: string; monthly_amount: number; user_id: string }
+        Insert: { category_id: string; created_at?: string; id?: string; monthly_amount: number; user_id?: string }
+        Update: { category_id?: string; created_at?: string; id?: string; monthly_amount?: number; user_id?: string }
+        Relationships: []
+      }
+      categories: {
+        Row: {
+          code: string | null
+          created_at: string
+          icon: string
+          id: string
+          kind: string
+          name: string
+          sort_order: number
+          user_id: string | null
+        }
+        Insert: {
+          code?: string | null
+          created_at?: string
+          icon?: string
+          id?: string
+          kind?: string
+          name: string
+          sort_order?: number
+          user_id?: string | null
+        }
+        Update: {
+          code?: string | null
+          created_at?: string
+          icon?: string
+          id?: string
+          kind?: string
+          name?: string
+          sort_order?: number
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      category_rules: {
+        Row: { category_id: string; created_at: string; id: string; pattern: string; priority: number; user_id: string | null }
+        Insert: {
+          category_id: string
+          created_at?: string
+          id?: string
+          pattern: string
+          priority?: number
+          user_id?: string | null
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          id?: string
+          pattern?: string
+          priority?: number
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       exercises: {
         Row: {
           created_at: string
@@ -397,6 +534,54 @@ export type Database = {
         }
         Relationships: []
       }
+      transactions: {
+        Row: {
+          account_id: string
+          amount: number
+          booking_date: string
+          category_id: string | null
+          category_source: string
+          counterparty: string | null
+          created_at: string
+          currency: string
+          description: string | null
+          external_id: string
+          id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          account_id: string
+          amount: number
+          booking_date: string
+          category_id?: string | null
+          category_source?: string
+          counterparty?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          external_id: string
+          id?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string
+          amount?: number
+          booking_date?: string
+          category_id?: string | null
+          category_source?: string
+          counterparty?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          external_id?: string
+          id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       xp_events: {
         Row: { amount: number; created_at: string; id: number; source: string; source_id: string; user_id: string }
         Insert: {
@@ -423,6 +608,13 @@ export type Database = {
       check_achievements: { Args: never; Returns: string[] }
       estimated_1rm: { Args: { reps: number; weight_kg: number }; Returns: number }
       level_for_xp: { Args: { xp: number }; Returns: number }
+      merchant_key: { Args: { p_counterparty: string; p_description: string }; Returns: string }
+      normalize_bank_text: { Args: { p_text: string }; Returns: string }
+      set_transaction_category: {
+        Args: { p_apply_to_merchant: boolean; p_category: string; p_transaction: string }
+        Returns: number
+      }
+      strip_bank_noise: { Args: { p_text: string }; Returns: string }
     }
     Enums: { [_ in never]: never }
     CompositeTypes: { [_ in never]: never }

@@ -2,12 +2,15 @@ import { Navigate, type RouteObject } from 'react-router'
 import { TodayPage } from '../features/today/TodayPage'
 import { Layout } from './Layout'
 import {
+  BudgetPage,
+  FinancePage,
   GymPage,
   HabitsPage,
   HealthPage,
   ProfilePage,
   ProgressPage,
   RemindersPage,
+  TransactionsPage,
   WorkoutPage,
 } from './lazyPages'
 
@@ -22,6 +25,9 @@ export const routes: RouteObject[] = [
       { path: 'gym/progreso', element: <ProgressPage /> },
       { path: 'habitos', element: <HabitsPage /> },
       { path: 'salud', element: <HealthPage /> },
+      { path: 'dinero', element: <FinancePage /> },
+      { path: 'dinero/movimientos', element: <TransactionsPage /> },
+      { path: 'dinero/presupuesto', element: <BudgetPage /> },
       { path: 'perfil', element: <ProfilePage /> },
       { path: 'recordatorios', element: <RemindersPage /> },
       { path: '*', element: <Navigate to="/" replace /> },

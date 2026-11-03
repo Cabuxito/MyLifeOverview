@@ -7,14 +7,14 @@ export function TabBar() {
       aria-label="Navegación principal"
       className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-bg/85 backdrop-blur-xl"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-5">
+      <ul className="mx-auto grid max-w-lg grid-cols-6">
         {TABS.map(({ to, label, Icon }) => (
           <li key={to}>
             <NavLink
               to={to}
               end={to === '/'}
               className={({ isActive }) =>
-                `flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] font-medium transition-colors ${
+                `flex flex-col items-center gap-1 pt-2.5 pb-2 text-[10.5px] font-medium transition-colors ${
                   isActive ? 'text-lime' : 'text-muted active:text-ink'
                 }`
               }

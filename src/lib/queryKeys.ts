@@ -10,6 +10,11 @@ export const queryKeys = {
   healthLogs: ['health-logs'] as const,
   reminders: ['reminders'] as const,
   achievements: ['achievements'] as const,
+  bankConnections: ['bank-connections'] as const,
+  bankAccounts: ['bank-accounts'] as const,
+  transactions: ['transactions'] as const,
+  categories: ['categories'] as const,
+  budgets: ['budgets'] as const,
 }
 
 export const mutationKeys = {
@@ -27,4 +32,7 @@ export const mutationKeys = {
   saveCheckIn: ['health-logs', 'save'] as const,
   saveReminder: ['reminders', 'save'] as const,
   deleteReminder: ['reminders', 'delete'] as const,
+  setTransactionCategory: ['transactions', 'set-category'] as const,
+  saveBudget: ['budgets', 'save'] as const,
+  deleteBudget: ['budgets', 'delete'] as const,
 }

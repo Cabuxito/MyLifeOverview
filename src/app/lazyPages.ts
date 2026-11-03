@@ -7,4 +7,9 @@ export const ProgressPage = lazy(() => import('../features/gym/ProgressPage').th
 export const HabitsPage = lazy(() => import('../features/habits/HabitsPage').then((m) => ({ default: m.HabitsPage })))
 export const HealthPage = lazy(() => import('../features/health/HealthPage').then((m) => ({ default: m.HealthPage })))
 export const ProfilePage = lazy(() => import('../features/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })))
-export const RemindersPage = lazy(() => import('../features/reminders/RemindersPage').then((m) => ({ default: m.RemindersPage })))
+export const FinancePage = lazy(() => import('../features/finance/FinancePage').then((m) => ({ default: m.FinancePage })))
+export const TransactionsPage = lazy(() =>
+  import('../features/finance/TransactionsPage').then((m) => ({ default: m.TransactionsPage })),
+)
+export const BudgetPage = lazy(() => import('../features/finance/BudgetPage').then((m) => ({ default: m.BudgetPage })))
+export const RemindersPage =lazy(() => import('../features/reminders/RemindersPage').then((m) => ({ default: m.RemindersPage })))

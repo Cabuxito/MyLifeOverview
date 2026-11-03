@@ -26,6 +26,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { code: 'level_5', icon: '⭐', title: 'Nivel 5', description: 'Llega al nivel 5.' },
   { code: 'level_10', icon: '🌟', title: 'Nivel 10', description: 'Llega al nivel 10.' },
   { code: 'level_25', icon: '👑', title: 'Leyenda', description: 'Llega al nivel 25.' },
+  { code: 'bank_connected', icon: '🏦', title: 'Cuentas claras', description: 'Conecta tu banco.' },
+  { code: 'budget_3', icon: '🎯', title: 'Mes bajo control', description: '3 meses dentro del presupuesto.' },
 ]
 
 export const ACHIEVEMENT_XP = 50

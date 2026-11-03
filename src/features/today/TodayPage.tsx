@@ -8,6 +8,7 @@ import { ProgressRing } from '../../components/ProgressRing'
 import { isoWeekday, toISODate } from '../../lib/dates'
 import { greetingFor, nameFromEmail } from '../../lib/greeting'
 import { useNow } from '../../lib/useNow'
+import { MoneyTodayCard } from '../finance/MoneyTodayCard'
 import { LevelCard } from '../gamification/LevelCard'
 import { useProfile } from '../gamification/useProfile'
 import { useRoutines, useWorkouts } from '../gym/api'
@@ -108,6 +109,8 @@ export function TodayPage() {
             pendingLabel="Haz tu check-in"
           />
         </section>
+
+        <MoneyTodayCard />
 
         {!loading && (
           <>

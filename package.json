@@ -15,7 +15,8 @@
     "verify:pwa": "node scripts/verify-pwa-build.mjs",
     "local:db": "node local/db-reset.mjs",
     "local:server": "node local/server.mjs",
-    "local:test-sql": "node local/test-sql.mjs"
+    "local:test-sql": "node local/test-sql.mjs",
+    "local:seed-finance": "node local/seed-finance.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

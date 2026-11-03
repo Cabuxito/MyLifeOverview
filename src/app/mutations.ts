@@ -1,3 +1,4 @@
+import { registerFinanceMutations } from '../features/finance/api'
 import { registerHabitMutations } from '../features/habits/api'
 import { registerGymMutations } from '../features/gym/api'
 import { registerHealthMutations } from '../features/health/api'
@@ -11,3 +12,4 @@ registerTaskMutations(queryClient)
 registerGymMutations(queryClient)
 registerHealthMutations(queryClient)
 registerReminderMutations(queryClient)
+registerFinanceMutations(queryClient)
