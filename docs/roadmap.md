@@ -34,4 +34,4 @@ lo aprueba, y el merge solo con "Mergealo".
 
 - [x] 1 Resumen semanal — PR #18 (en producción)
 - [x] 2 Captura rápida (Siri / Atajos) — PR #19 (en producción)
-- [ ] 3 Metas de ahorro — PR abierto, migración pendiente de aplicar
+- [ ] 3 Metas de ahorro — PR #20, migración aplicada en Supabase (20261105211807), falta el merge
