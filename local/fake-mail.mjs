@@ -65,16 +65,8 @@ export async function handleFakeMail(db, userId, body) {
     case 'connect': {
       if (body.provider !== 'google' && body.provider !== 'microsoft') return [400, { error: 'invalid_provider' }]
       const email = body.provider === 'google' ? 'demo.mylife@gmail.com' : 'demo.mylife@hotmail.com'
-      const { rows } = await db.query(
-        `insert into public.mail_accounts (user_id, provider, email) values ($1, $2, $3)
-         on conflict (user_id, provider, email) do update set status = 'active', last_error = null returning id`,
-        [userId, body.provider, email],
-      )
-      await db.query(
-        `insert into private.mail_tokens (account_id, refresh_token) values ($1, 'local-fake')
-         on conflict (account_id) do nothing`,
-        [rows[0].id],
-      )
+      // same path as the real OAuth callback, so the tokens end up in Vault like in production
+      await db.query(`select public.mail_save_account($1, $2, $3, 'local-fake', null, null)`, [userId, body.provider, email])
       return [200, { url: `${APP}/correo-conectado.html?ok=1&provider=${body.provider}` }]
     }
     case 'inbox': {

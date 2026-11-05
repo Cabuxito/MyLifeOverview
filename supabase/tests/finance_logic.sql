@@ -20,6 +20,8 @@ declare
   src text;
   failed boolean;
 begin
+  -- throwaway users even where sign-ups are closed (see private.guard_signup)
+  perform set_config('mylife.allow_signup', 'on', true);
   insert into auth.users (id, email, aud, role) values
     (a, 'a@test.invalid', 'authenticated', 'authenticated'),
     (b, 'b@test.invalid', 'authenticated', 'authenticated');
@@ -31,7 +33,7 @@ begin
   insert into public.bank_connections (user_id, aspsp_name, aspsp_country, connected_at)
   values (a, 'Nordea', 'DK', now() - interval '70 days') returning id into conn_a;
   insert into public.bank_connections (user_id, aspsp_name, aspsp_country) values (b, 'Nordea', 'DK') returning id into conn_b;
-  insert into private.bank_sessions (connection_id, session_id) values (conn_a, 'secret-session-a');
+  insert into private.bank_sessions (connection_id, session_secret) values (conn_a, private.secret_write(null, 'secret-session-a'));
   insert into public.bank_accounts (user_id, connection_id, external_uid, name, balance)
   values (a, conn_a, 'acc-a', 'Lønkonto', 12000) returning id into acc_a;
   insert into public.bank_accounts (user_id, connection_id, external_uid, name) values (b, conn_b, 'acc-b', 'Konto')

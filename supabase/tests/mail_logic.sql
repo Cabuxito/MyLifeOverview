@@ -9,7 +9,10 @@ declare
   n int;
   t record;
   failed boolean;
+  secrets uuid[];
 begin
+  -- throwaway users even where sign-ups are closed (see private.guard_signup)
+  perform set_config('mylife.allow_signup', 'on', true);
   insert into auth.users (id, email, aud, role) values
     (a, 'a@test.invalid', 'authenticated', 'authenticated'),
     (b, 'b@test.invalid', 'authenticated', 'authenticated');
@@ -37,7 +40,13 @@ begin
   assert again = gmail, 'reconnect reuses the account';
   select * into t from public.mail_accounts where id = gmail;
   assert t.status = 'active' and t.last_error is null, 'reconnect reactivates';
-  assert (select refresh_token from private.mail_tokens where account_id = gmail) = 'g-refresh-3', 'new refresh token';
+  assert (select private.secret_read(refresh_secret) from private.mail_tokens where account_id = gmail) = 'g-refresh-3',
+    'new refresh token';
+  assert (select count(*) from vault.secrets s join private.mail_tokens tk on s.id in (tk.refresh_secret, tk.access_secret)
+           where tk.account_id = gmail) = 2, 'reconnect updates the Vault secrets in place';
+  assert not exists (select 1 from information_schema.columns
+                      where table_schema = 'private' and table_name = 'mail_tokens' and column_name like '%_token'),
+    'no plain-text token columns';
 
   -- ── as user a ──
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
@@ -96,9 +105,12 @@ begin
   assert n = 0, 'b cannot see a''s accounts';
   execute 'reset role';
 
-  -- disconnect forgets the account and its tokens
+  -- disconnect forgets the account and its tokens, Vault secrets included
+  select array[tk.refresh_secret, tk.access_secret] into secrets from private.mail_tokens tk where tk.account_id = outlook;
+  assert cardinality(secrets) = 2 and secrets[1] is not null, 'outlook has Vault secrets';
   perform public.mail_forget(outlook);
   assert not exists (select 1 from private.mail_tokens where account_id = outlook), 'tokens deleted with the account';
+  assert not exists (select 1 from vault.secrets s where s.id = any (secrets)), 'Vault secrets deleted with the account';
   select count(*) into n from public.mail_accounts where user_id = a;
   assert n = 1, 'one account left';
 

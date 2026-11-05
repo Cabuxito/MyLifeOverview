@@ -12,6 +12,8 @@ declare
   shopping uuid;
   failed boolean;
 begin
+  -- throwaway users even where sign-ups are closed (see private.guard_signup)
+  perform set_config('mylife.allow_signup', 'on', true);
   insert into auth.users (id, email, aud, role) values
     (a, 'a@test.invalid', 'authenticated', 'authenticated'),
     (b, 'b@test.invalid', 'authenticated', 'authenticated');
@@ -23,7 +25,7 @@ begin
       {"external_uid":"hash-save","api_uid":"uid-2","name":"Opsparing","iban_last4":"9930","currency":"DKK"}]');
   select count(*) into n from public.bank_accounts where connection_id = conn;
   assert n = 2, format('two accounts stored, got %s', n);
-  assert (select session_id from private.bank_sessions where connection_id = conn) = 'session-1', 'session stored';
+  assert (select private.secret_read(session_secret) from private.bank_sessions where connection_id = conn) = 'session-1', 'session stored';
   select id into acc from public.bank_accounts where external_uid = 'hash-main';
 
   -- the same account can belong to another user too (joint account), without touching a's row
@@ -72,7 +74,9 @@ begin
   conn2 := public.bank_save_session(a, 'Nordea', 'DK', 'session-2', now() + interval '180 days',
     '[{"external_uid":"hash-main","api_uid":"uid-1b","name":null,"currency":"DKK"}]');
   assert conn2 = conn, 'renewal reuses the connection';
-  assert (select session_id from private.bank_sessions where connection_id = conn) = 'session-2', 'session replaced';
+  assert (select private.secret_read(session_secret) from private.bank_sessions where connection_id = conn) = 'session-2',
+    'session replaced';
+  assert (select s.session_id from public.bank_sync_targets(a) s) = 'session-2', 'sync targets get the decrypted session';
   assert (select name from public.bank_accounts where id = acc) = 'Lønkonto', 'name kept when the bank omits it';
   assert (select api_uid from public.bank_accounts where id = acc) = 'uid-1b', 'new uid';
   assert (select api_uid from public.bank_accounts where external_uid = 'hash-save' and user_id = a) is null,
@@ -94,8 +98,10 @@ begin
   select count(*) into n from public.bank_sync_targets(a);
   assert n = 0, 'expired connections are not synced';
 
-  -- disconnect forgets the session
+  -- disconnect forgets the session, Vault secret included
+  res := jsonb_build_object('secret', (select session_secret from private.bank_sessions where connection_id = conn));
   perform public.bank_revoke(conn);
+  assert not exists (select 1 from vault.secrets where id = (res ->> 'secret')::uuid), 'Vault secret deleted';
   assert not exists (select 1 from private.bank_sessions where connection_id = conn), 'session deleted';
   assert (select status from public.bank_connections where id = conn) = 'revoked', 'revoked';
 
