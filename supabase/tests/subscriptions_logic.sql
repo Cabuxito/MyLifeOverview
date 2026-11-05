@@ -19,6 +19,8 @@ declare
   s record;
   failed boolean;
 begin
+  -- throwaway users even where sign-ups are closed (see private.guard_signup)
+  perform set_config('mylife.allow_signup', 'on', true);
   insert into auth.users (id, email, aud, role) values
     (a, 'a@test.invalid', 'authenticated', 'authenticated'),
     (b, 'b@test.invalid', 'authenticated', 'authenticated');
