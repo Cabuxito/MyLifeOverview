@@ -21,6 +21,7 @@ export const queryKeys = {
   mailMessage: ['mail', 'message'] as const,
   stepsSync: ['steps-sync'] as const,
   weeklySummary: ['weekly-summary'] as const,
+  captureToken: ['capture-token'] as const,
 }
 
 export const mutationKeys = {

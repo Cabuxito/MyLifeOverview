@@ -21,3 +21,4 @@ export const RemindersPage =lazy(() => import('../features/reminders/RemindersPa
 export const WeeklySummaryPage = lazy(() =>
   import('../features/summary/WeeklySummaryPage').then((m) => ({ default: m.WeeklySummaryPage })),
 )
+export const SiriPage = lazy(() => import('../features/capture/SiriPage').then((m) => ({ default: m.SiriPage })))

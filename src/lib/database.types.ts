@@ -658,13 +658,17 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      capture: { Args: { p_text: string }; Returns: Json }
+      capture_token_status: { Args: never; Returns: Json }
       check_achievements: { Args: never; Returns: string[] }
       estimated_1rm: { Args: { reps: number; weight_kg: number }; Returns: number }
       ingest_steps: { Args: { p_steps: number; p_token: string }; Returns: Json }
       level_for_xp: { Args: { xp: number }; Returns: number }
       merchant_key: { Args: { p_counterparty: string; p_description: string }; Returns: string }
       normalize_bank_text: { Args: { p_text: string }; Returns: string }
+      quick_capture: { Args: { p_text: string; p_token: string }; Returns: Json }
       refresh_my_subscriptions: { Args: never; Returns: undefined }
+      rotate_capture_token: { Args: never; Returns: string }
       rotate_steps_token: { Args: never; Returns: string }
       set_transaction_category: {
         Args: { p_apply_to_merchant: boolean; p_category: string; p_transaction: string }
