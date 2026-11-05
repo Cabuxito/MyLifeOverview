@@ -14,6 +14,7 @@ import {
   RemindersPage,
   SubscriptionsPage,
   TransactionsPage,
+  WeeklySummaryPage,
   WorkoutPage,
 } from './lazyPages'
 
@@ -36,6 +37,7 @@ export const routes: RouteObject[] = [
       { path: 'correo', element: <MailPage /> },
       { path: 'perfil', element: <ProfilePage /> },
       { path: 'recordatorios', element: <RemindersPage /> },
+      { path: 'resumen', element: <WeeklySummaryPage /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

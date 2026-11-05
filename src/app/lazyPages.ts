@@ -18,3 +18,6 @@ export const SubscriptionsPage = lazy(() =>
 )
 export const MailPage = lazy(() => import('../features/mail/MailPage').then((m) => ({ default: m.MailPage })))
 export const RemindersPage =lazy(() => import('../features/reminders/RemindersPage').then((m) => ({ default: m.RemindersPage })))
+export const WeeklySummaryPage = lazy(() =>
+  import('../features/summary/WeeklySummaryPage').then((m) => ({ default: m.WeeklySummaryPage })),
+)
