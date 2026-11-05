@@ -8,6 +8,7 @@ import { ProgressRing } from '../../components/ProgressRing'
 import { isoWeekday, toISODate } from '../../lib/dates'
 import { greetingFor, nameFromEmail } from '../../lib/greeting'
 import { useNow } from '../../lib/useNow'
+import { QuickCaptureCard } from '../capture/QuickCaptureCard'
 import { MoneyTodayCard } from '../finance/MoneyTodayCard'
 import { MailTodayCard } from '../mail/MailTodayCard'
 import { LevelCard } from '../gamification/LevelCard'
@@ -74,6 +75,8 @@ export function TodayPage() {
         )}
 
         <LevelCard />
+
+        <QuickCaptureCard />
 
         <section aria-label="Resumen de hoy" className="mx-5 grid grid-cols-2 gap-3">
           <SummaryRing

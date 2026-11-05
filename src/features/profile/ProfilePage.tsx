@@ -48,6 +48,22 @@ export function ProfilePage() {
         </Link>
 
         <Link
+          to="/siri"
+          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
+        >
+          <span className="text-2xl" aria-hidden="true">
+            🎙️
+          </span>
+          <span className="flex-1">
+            <span className="block font-semibold">Siri y Atajos</span>
+            <span className="text-sm text-muted">«Oye Siri, apunta en MyLife»: tareas, agua, peso, hábitos…</span>
+          </span>
+          <span className="text-muted" aria-hidden="true">
+            ›
+          </span>
+        </Link>
+
+        <Link
           to="/correo"
           className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
         >
