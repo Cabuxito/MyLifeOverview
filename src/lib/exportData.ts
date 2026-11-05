@@ -23,6 +23,8 @@ const TABLES = [
   'category_rules',
   'budgets',
   'subscriptions',
+  'savings_goals',
+  'savings_contributions',
   // which mailboxes are connected; messages and tokens are never stored where the app can read them
   'mail_accounts',
 ] as const
