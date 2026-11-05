@@ -32,4 +32,4 @@ lo aprueba, y el merge solo con "Mergealo".
 
 ## Estado
 
-- [ ] 1 Resumen semanal — PR abierto (migración pendiente de aplicar)
+- [ ] 1 Resumen semanal — PR #18, migración aplicada en Supabase (20261105185716), falta el merge
