@@ -263,6 +263,47 @@ export type Database = {
         }
         Relationships: []
       }
+      documents: {
+        Row: {
+          created_at: string
+          expires_on: string | null
+          file_name: string | null
+          file_path: string | null
+          file_size: number | null
+          file_type: string | null
+          id: string
+          kind: string
+          name: string
+          notes: string | null
+          remind_days_before: number | null
+          reminder_id: string | null
+          user_id: string
+        }
+        Insert: {
+          expires_on?: string | null
+          file_name?: string | null
+          file_path?: string | null
+          file_size?: number | null
+          file_type?: string | null
+          id?: string
+          kind?: string
+          name: string
+          notes?: string | null
+          remind_days_before?: number | null
+        }
+        Update: {
+          expires_on?: string | null
+          file_name?: string | null
+          file_path?: string | null
+          file_size?: number | null
+          file_type?: string | null
+          kind?: string
+          name?: string
+          notes?: string | null
+          remind_days_before?: number | null
+        }
+        Relationships: []
+      }
       people: {
         Row: {
           birth_day: number | null

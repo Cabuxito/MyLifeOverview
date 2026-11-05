@@ -3,6 +3,7 @@
 //   /auth/v1/*       → minimal email-OTP auth compatible with supabase-js (codes shown in /dev/inbox and the console)
 //   /functions/v1/mail → made-up Gmail / Hotmail inboxes (local/fake-mail.mjs)
 //   /functions/v1/*  → otherwise not emulated (web push needs the hosted Edge Function and a real device)
+//   /storage/v1/*    → files on disk under local/storage-data (local/fake-storage.mjs)
 //   npm run local:server
 import { spawn } from 'node:child_process'
 import { randomInt, randomUUID } from 'node:crypto'
@@ -11,6 +12,7 @@ import http from 'node:http'
 import { join } from 'node:path'
 import pg from 'pg'
 import { handleFakeMail } from './fake-mail.mjs'
+import { handleStorage } from './fake-storage.mjs'
 import {
   adminConnection,
   DB_HOST,
@@ -257,6 +259,10 @@ http
       }
       if (url.pathname.startsWith('/functions/v1')) {
         return send(res, 501, { error: 'functions_not_available_locally' })
+      }
+      if (url.pathname.startsWith('/storage/v1')) {
+        const path = url.pathname.slice('/storage/v1'.length)
+        return await handleStorage({ req, res, url, path, db, secret, send, cors: CORS })
       }
       if (url.pathname === '/dev/inbox') return inboxPage(res)
       return send(res, 404, { message: 'not found' })

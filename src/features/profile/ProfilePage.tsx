@@ -64,6 +64,22 @@ export function ProfilePage() {
         </Link>
 
         <Link
+          to="/documentos"
+          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
+        >
+          <span className="text-2xl" aria-hidden="true">
+            🗂️
+          </span>
+          <span className="flex-1">
+            <span className="block font-semibold">Documentos</span>
+            <span className="text-sm text-muted">Pasaporte, carné, seguros… con aviso antes de que caduquen</span>
+          </span>
+          <span className="text-muted" aria-hidden="true">
+            ›
+          </span>
+        </Link>
+
+        <Link
           to="/siri"
           className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
         >

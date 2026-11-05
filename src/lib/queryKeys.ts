@@ -26,6 +26,8 @@ export const queryKeys = {
   savingsContributions: ['savings-contributions'] as const,
   people: ['people'] as const,
   peopleContacts: ['people-contacts'] as const,
+  documents: ['documents'] as const,
+  documentUrl: ['documents', 'signed-url'] as const,
 }
 
 export const mutationKeys = {
