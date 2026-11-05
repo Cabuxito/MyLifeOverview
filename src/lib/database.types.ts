@@ -263,6 +263,67 @@ export type Database = {
         }
         Relationships: []
       }
+      savings_goals: {
+        Row: {
+          account_id: string | null
+          achieved_at: string | null
+          archived_at: string | null
+          created_at: string
+          icon: string
+          id: string
+          name: string
+          start_balance: number
+          target_amount: number
+          target_date: string | null
+          user_id: string
+        }
+        Insert: {
+          account_id?: string | null
+          icon?: string
+          id?: string
+          name: string
+          start_balance?: number
+          target_amount: number
+          target_date?: string | null
+        }
+        Update: {
+          account_id?: string | null
+          archived_at?: string | null
+          icon?: string
+          name?: string
+          start_balance?: number
+          target_amount?: number
+          target_date?: string | null
+        }
+        Relationships: []
+      }
+      savings_contributions: {
+        Row: {
+          amount: number
+          created_at: string
+          date: string
+          goal_id: string
+          id: string
+          note: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          date?: string
+          goal_id: string
+          id?: string
+          note?: string | null
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          date?: string
+          goal_id?: string
+          note?: string | null
+        }
+        Relationships: []
+      }
       mail_accounts: {
         Row: {
           connected_at: string

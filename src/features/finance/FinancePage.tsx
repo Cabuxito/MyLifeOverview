@@ -20,6 +20,7 @@ import {
 } from './financeLogic'
 import { dayLabel, monthLabel } from './financeFormat'
 import { BudgetBar } from './financeUi'
+import { SavingsGoalsCard } from './SavingsGoalsCard'
 import { SubscriptionsCard } from './SubscriptionsCard'
 import { TransactionRow } from './TransactionRow'
 import { useFinanceData } from './useFinanceData'
@@ -52,7 +53,10 @@ export function FinancePage() {
     return (
       <>
         <PageHeader title="Dinero" />
-        <ConnectBankCard />
+        <div className="space-y-4">
+          <ConnectBankCard />
+          <SavingsGoalsCard />
+        </div>
       </>
     )
   }
@@ -133,6 +137,8 @@ export function FinancePage() {
             {data.budgets.length ? 'Editar presupuesto' : 'Crear presupuesto'}
           </Link>
         </p>
+
+        <SavingsGoalsCard />
 
         <SubscriptionsCard now={now} />
 

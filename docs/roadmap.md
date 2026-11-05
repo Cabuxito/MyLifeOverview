@@ -33,4 +33,5 @@ lo aprueba, y el merge solo con "Mergealo".
 ## Estado
 
 - [x] 1 Resumen semanal — PR #18 (en producción)
-- [ ] 2 Captura rápida (Siri / Atajos) — PR #19, migración aplicada en Supabase (20261105202355), falta el merge
+- [x] 2 Captura rápida (Siri / Atajos) — PR #19 (en producción)
+- [ ] 3 Metas de ahorro — PR abierto, migración pendiente de aplicar

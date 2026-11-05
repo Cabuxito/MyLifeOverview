@@ -22,6 +22,8 @@ export const queryKeys = {
   stepsSync: ['steps-sync'] as const,
   weeklySummary: ['weekly-summary'] as const,
   captureToken: ['capture-token'] as const,
+  savingsGoals: ['savings-goals'] as const,
+  savingsContributions: ['savings-contributions'] as const,
 }
 
 export const mutationKeys = {
