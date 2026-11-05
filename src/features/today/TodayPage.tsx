@@ -112,6 +112,18 @@ export function TodayPage() {
           />
         </section>
 
+        <Link
+          to="/resumen"
+          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface px-4 py-3 active:bg-surface-2"
+        >
+          <span className="text-2xl" aria-hidden="true">📊</span>
+          <span className="flex-1">
+            <span className="block font-semibold">Tu semana</span>
+            <span className="text-xs text-muted">Hábitos, entrenos, sueño, gasto y XP de un vistazo</span>
+          </span>
+          <span className="text-muted" aria-hidden="true">›</span>
+        </Link>
+
         <StepsCard />
         <MoneyTodayCard />
         <MailTodayCard />

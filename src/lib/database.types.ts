@@ -673,6 +673,7 @@ export type Database = {
       steps_sync_status: { Args: never; Returns: Json }
       strip_bank_noise: { Args: { p_text: string }; Returns: string }
       subscribe_transaction: { Args: { p_cycle?: string; p_transaction: string }; Returns: string }
+      weekly_summary: { Args: { p_days?: number; p_week_start?: string }; Returns: Json }
     }
     Enums: { [_ in never]: never }
     CompositeTypes: { [_ in never]: never }

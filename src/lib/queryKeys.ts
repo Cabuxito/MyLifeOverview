@@ -20,6 +20,7 @@ export const queryKeys = {
   mailInbox: ['mail', 'inbox'] as const,
   mailMessage: ['mail', 'message'] as const,
   stepsSync: ['steps-sync'] as const,
+  weeklySummary: ['weekly-summary'] as const,
 }
 
 export const mutationKeys = {
