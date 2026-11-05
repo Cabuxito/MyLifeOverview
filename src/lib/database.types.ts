@@ -263,6 +263,72 @@ export type Database = {
         }
         Relationships: []
       }
+      people: {
+        Row: {
+          birth_day: number | null
+          birth_month: number | null
+          birth_year: number | null
+          circle: string
+          contact_every_days: number | null
+          created_at: string
+          icon: string
+          id: string
+          name: string
+          notes: string | null
+          user_id: string
+        }
+        Insert: {
+          birth_day?: number | null
+          birth_month?: number | null
+          birth_year?: number | null
+          circle?: string
+          contact_every_days?: number | null
+          created_at?: string
+          icon?: string
+          id?: string
+          name: string
+          notes?: string | null
+          user_id?: string
+        }
+        Update: {
+          birth_day?: number | null
+          birth_month?: number | null
+          birth_year?: number | null
+          circle?: string
+          contact_every_days?: number | null
+          icon?: string
+          name?: string
+          notes?: string | null
+        }
+        Relationships: []
+      }
+      people_contacts: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          kind: string
+          note: string | null
+          person_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          person_id: string
+          user_id?: string
+        }
+        Update: {
+          date?: string
+          kind?: string
+          note?: string | null
+          person_id?: string
+        }
+        Relationships: []
+      }
       savings_goals: {
         Row: {
           account_id: string | null
