@@ -10,6 +10,7 @@ import { greetingFor, nameFromEmail } from '../../lib/greeting'
 import { useNow } from '../../lib/useNow'
 import { QuickCaptureCard } from '../capture/QuickCaptureCard'
 import { MoneyTodayCard } from '../finance/MoneyTodayCard'
+import { PeopleTodayCard } from '../people/PeopleTodayCard'
 import { MailTodayCard } from '../mail/MailTodayCard'
 import { LevelCard } from '../gamification/LevelCard'
 import { useProfile } from '../gamification/useProfile'
@@ -126,6 +127,8 @@ export function TodayPage() {
           </span>
           <span className="text-muted" aria-hidden="true">›</span>
         </Link>
+
+        <PeopleTodayCard />
 
         <StepsCard />
         <MoneyTodayCard />

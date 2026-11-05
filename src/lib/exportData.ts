@@ -25,6 +25,8 @@ const TABLES = [
   'subscriptions',
   'savings_goals',
   'savings_contributions',
+  'people',
+  'people_contacts',
   // which mailboxes are connected; messages and tokens are never stored where the app can read them
   'mail_accounts',
 ] as const

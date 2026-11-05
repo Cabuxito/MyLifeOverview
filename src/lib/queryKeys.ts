@@ -24,6 +24,8 @@ export const queryKeys = {
   captureToken: ['capture-token'] as const,
   savingsGoals: ['savings-goals'] as const,
   savingsContributions: ['savings-contributions'] as const,
+  people: ['people'] as const,
+  peopleContacts: ['people-contacts'] as const,
 }
 
 export const mutationKeys = {
