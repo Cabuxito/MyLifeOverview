@@ -16,7 +16,7 @@ lo aprueba, y el merge solo con "Mergealo".
 | 6 | **Búsqueda global** | Una caja que busca en tareas, hábitos, movimientos, suscripciones, correos, entrenos y documentos. | No (o un RPC de solo lectura) |
 | 7 | **Correlaciones** | "Duermes 40 min más los días que entrenas", "los viernes gastas el doble"… calculadas con tus datos de las últimas semanas, en el resumen semanal y en Perfil. | No |
 | 8 | **El tiempo (DMI) en Hoy** | Previsión de hoy y mañana con los datos abiertos de DMI. Hay que abrir la CSP a su API. | No |
-| 9 | **Bloqueo con Face ID** | Passkey (WebAuthn) que se pide al abrir la app instalada; opción en Perfil. | Sí: la clave pública |
+| 9 | **Bloqueo con Face ID** | Passkey (WebAuthn) que se pide al abrir la app instalada; opción en Perfil. | No: la clave pública se queda en el dispositivo |
 | 10 | **Más Apple Health por Atajos** | Ampliar el Atajo de pasos: sueño, pulso en reposo, HRV, calorías activas, peso y entrenos del Watch. | Sí: columnas en `health_logs` |
 | 11 | **Proteína y comidas** | Registro sencillo de comidas y proteína, escáner de código de barras con Open Food Facts. Requiere permitir la cámara en `Permissions-Policy`. | Sí: `meals` |
 
@@ -39,4 +39,5 @@ lo aprueba, y el merge solo con "Mergealo".
 - [x] 5 Documentos y vencimientos — PR #22 (en producción)
 - [x] 6 Búsqueda global — PR #23 (en producción)
 - [x] 7 Correlaciones — PR #24 (en producción)
-- [ ] 8 El tiempo (DMI) en Hoy — PR abierto (sin migración; amplía la CSP)
+- [x] 8 El tiempo (DMI) en Hoy — PR #25 (en producción)
+- [ ] 9 Bloqueo con Face ID — PR abierto (sin migración; la passkey y su clave pública se guardan solo en el dispositivo)

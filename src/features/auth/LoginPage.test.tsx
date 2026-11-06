@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { noteSignedInWithCode, wasSignedInWithCode } from '../lock/lockStore'
 import { authErrorMessage } from './authErrors'
 import { LoginPage } from './LoginPage'
 
@@ -75,6 +76,17 @@ describe('LoginPage', () => {
     await user.type(await screen.findByLabelText('Código de acceso'), '000000')
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Código incorrecto o caducado')
+    expect(wasSignedInWithCode()).toBe(false) // a failed code must not open the app unlocked later
+  })
+
+  // The Face ID lock skips its prompt right after a code login, never after a restored session.
+  it('notes a successful code login for the Face ID lock', async () => {
+    noteSignedInWithCode(false)
+    const user = await requestCode()
+    await user.type(await screen.findByLabelText('Código de acceso'), '123456')
+    await user.click(screen.getByRole('button', { name: 'Entrar' }))
+    await waitFor(() => expect(verifyOtp).toHaveBeenCalled())
+    expect(wasSignedInWithCode()).toBe(true)
   })
 
   it('stays on the email step when Supabase refuses to send', async () => {
