@@ -23,6 +23,8 @@ vi.mock('../reminders/api', () => ({
   useReminders: () => ({ data: api.reminders, isPending: false, isError: false }),
   useSaveReminder: () => ({ mutate: api.save }),
 }))
+// the insights card has its own test (InsightsPage.test.tsx)
+vi.mock('../insights/useInsights', () => ({ useInsights: () => ({ insights: [], isPending: false }) }))
 
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
