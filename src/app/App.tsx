@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from './auth'
 import { routes } from './routes'
 import { ConfigMissingScreen, SplashScreen } from './StatusScreens'
 import { LoginPage } from '../features/auth/LoginPage'
+import { AppLock } from '../features/lock/AppLock'
 
 const router = createBrowserRouter(routes)
 
@@ -15,7 +16,11 @@ function AuthGate() {
   const { session, loading } = useAuth()
   if (loading) return <SplashScreen />
   if (!session) return <LoginPage />
-  return <RouterProvider router={router} />
+  return (
+    <AppLock key={session.user.id} userId={session.user.id} email={session.user.email}>
+      <RouterProvider router={router} />
+    </AppLock>
+  )
 }
 
 export default function App() {

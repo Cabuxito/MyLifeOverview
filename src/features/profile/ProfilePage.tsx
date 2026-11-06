@@ -9,6 +9,7 @@ import { unwrap } from '../../lib/supabaseResult'
 import { levelProgress, titleForLevel } from '../gamification/levels'
 import { useProfile, type Profile } from '../gamification/useProfile'
 import { buildExport, saveExport } from '../../lib/exportData'
+import { LockSettingsCard } from '../lock/LockSettingsCard'
 import { AchievementsSection } from './AchievementsSection'
 
 export function ProfilePage() {
@@ -128,6 +129,8 @@ export function ProfilePage() {
         </Link>
 
         {profile && <ProfileForm key={profile.id} profile={profile} />}
+
+        <LockSettingsCard />
 
         <ExportSection />
 
