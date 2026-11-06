@@ -40,4 +40,6 @@ lo aprueba, y el merge solo con "Mergealo".
 - [x] 6 Búsqueda global — PR #23 (en producción)
 - [x] 7 Correlaciones — PR #24 (en producción)
 - [x] 8 El tiempo (DMI) en Hoy — PR #25 (en producción)
-- [ ] 9 Bloqueo con Face ID — PR abierto (sin migración; la passkey y su clave pública se guardan solo en el dispositivo)
+- [x] 9 Bloqueo con Face ID — PR #26 (en producción; sin migración, la passkey y su clave pública se guardan solo en el dispositivo)
+- [ ] 10 Más Apple Health por Atajos — aplazado: sin Apple Watch el iPhone no registra sueño, pulso, HRV ni minutos de ejercicio
+- [ ] 11 Proteína y comidas — PR abierto (migración `meals` + `profiles.protein_goal_g`; CSP a Open Food Facts y cámara para el propio sitio)

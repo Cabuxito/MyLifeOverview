@@ -227,7 +227,7 @@ function ExportSection() {
   return (
     <section className="mx-5 rounded-3xl border border-line bg-surface p-5">
       <p className="font-semibold">Tus datos</p>
-      <p className="mt-1 text-sm text-muted">Descarga una copia completa (JSON) de hábitos, entrenos, salud, tareas, recordatorios y finanzas.</p>
+      <p className="mt-1 text-sm text-muted">Descarga una copia completa (JSON) de hábitos, entrenos, salud, comidas, tareas, recordatorios y finanzas.</p>
       <button
         type="button"
         onClick={() => void run()}

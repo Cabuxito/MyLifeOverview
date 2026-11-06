@@ -304,6 +304,63 @@ export type Database = {
         }
         Relationships: []
       }
+      meals: {
+        Row: {
+          amount_g: number | null
+          barcode: string | null
+          brand: string | null
+          carbs_100g: number | null
+          carbs_g: number | null
+          created_at: string
+          date: string
+          fat_100g: number | null
+          fat_g: number | null
+          id: string
+          kcal: number | null
+          kcal_100g: number | null
+          name: string
+          protein_100g: number | null
+          protein_g: number
+          slot: string
+          user_id: string
+        }
+        Insert: {
+          amount_g?: number | null
+          barcode?: string | null
+          brand?: string | null
+          carbs_100g?: number | null
+          carbs_g?: number | null
+          created_at?: string
+          date: string
+          fat_100g?: number | null
+          fat_g?: number | null
+          id?: string
+          kcal?: number | null
+          kcal_100g?: number | null
+          name: string
+          protein_100g?: number | null
+          protein_g?: number
+          slot: string
+          user_id?: string
+        }
+        Update: {
+          amount_g?: number | null
+          barcode?: string | null
+          brand?: string | null
+          carbs_100g?: number | null
+          carbs_g?: number | null
+          date?: string
+          fat_100g?: number | null
+          fat_g?: number | null
+          kcal?: number | null
+          kcal_100g?: number | null
+          name?: string
+          protein_100g?: number | null
+          protein_g?: number
+          slot?: string
+        }
+        Relationships: []
+      }
       people: {
         Row: {
           birth_day: number | null
@@ -699,6 +756,7 @@ export type Database = {
           id: string
           level: number
           main_goal: string | null
+          protein_goal_g: number | null
           timezone: string
           xp_total: number
         }
@@ -708,6 +766,7 @@ export type Database = {
           id: string
           level?: number
           main_goal?: string | null
+          protein_goal_g?: number | null
           timezone?: string
           xp_total?: number
         }
@@ -717,6 +776,7 @@ export type Database = {
           id?: string
           level?: number
           main_goal?: string | null
+          protein_goal_g?: number | null
           timezone?: string
           xp_total?: number
         }

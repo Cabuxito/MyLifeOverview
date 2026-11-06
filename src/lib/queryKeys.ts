@@ -29,6 +29,7 @@ export const queryKeys = {
   documents: ['documents'] as const,
   documentUrl: ['documents', 'signed-url'] as const,
   weather: ['weather'] as const,
+  meals: ['meals'] as const,
 }
 
 export const mutationKeys = {
@@ -55,4 +56,7 @@ export const mutationKeys = {
   mailMarkRead: ['mail', 'mark-read'] as const,
   mailArchive: ['mail', 'archive'] as const,
   mailDisconnect: ['mail', 'disconnect'] as const,
+  addMeal: ['meals', 'add'] as const,
+  updateMeal: ['meals', 'update'] as const,
+  deleteMeal: ['meals', 'delete'] as const,
 }

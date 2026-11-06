@@ -13,6 +13,7 @@ const TABLES = [
   'workout_sets',
   'exercises',
   'health_logs',
+  'meals',
   'reminders',
   'achievements',
   'xp_events',
