@@ -5,6 +5,7 @@ import { isoWeekday, shiftISODate, toISODate } from '../../lib/dates'
 import { useNow } from '../../lib/useNow'
 import { formatMoney } from '../finance/financeLogic'
 import { deviceTimezone, useReminders, useSaveReminder } from '../reminders/api'
+import { InsightsCard } from '../insights/InsightsPage'
 import { useWeeklySummary } from './api'
 import {
   delta,
@@ -78,6 +79,8 @@ export function WeeklySummaryPage() {
         ) : (
           <SummaryCards s={s} p={p} />
         )}
+
+        <InsightsCard />
 
         <NotifyCard />
       </div>

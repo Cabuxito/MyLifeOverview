@@ -48,6 +48,22 @@ export function ProfilePage() {
         </Link>
 
         <Link
+          to="/descubrimientos"
+          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
+        >
+          <span className="text-2xl" aria-hidden="true">
+            💡
+          </span>
+          <span className="flex-1">
+            <span className="block font-semibold">Descubrimientos</span>
+            <span className="text-sm text-muted">Qué relación hay entre tu sueño, entrenos, hábitos y gastos</span>
+          </span>
+          <span className="text-muted" aria-hidden="true">
+            ›
+          </span>
+        </Link>
+
+        <Link
           to="/personas"
           className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
         >

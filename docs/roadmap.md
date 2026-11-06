@@ -37,4 +37,5 @@ lo aprueba, y el merge solo con "Mergealo".
 - [x] 3 Metas de ahorro — PR #20 (en producción)
 - [x] 4 Personas y cumpleaños — PR #21 (en producción)
 - [x] 5 Documentos y vencimientos — PR #22 (en producción)
-- [ ] 6 Búsqueda global — PR abierto (sin migración)
+- [x] 6 Búsqueda global — PR #23 (en producción)
+- [ ] 7 Correlaciones — PR abierto (sin migración)
