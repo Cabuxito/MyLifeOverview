@@ -28,6 +28,7 @@ export const queryKeys = {
   peopleContacts: ['people-contacts'] as const,
   documents: ['documents'] as const,
   documentUrl: ['documents', 'signed-url'] as const,
+  weather: ['weather'] as const,
 }
 
 export const mutationKeys = {
