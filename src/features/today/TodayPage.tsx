@@ -27,6 +27,7 @@ import { useSetHabitDay } from '../habits/useHabitActions'
 import { useTasks } from '../tasks/api'
 import { todaysTasks } from '../tasks/taskLogic'
 import { TaskRow } from '../tasks/TaskRow'
+import { WeatherCard } from '../weather/WeatherCard'
 import { phraseOfTheDay } from './motivation'
 
 const EMPTY = new Map<string, number>()
@@ -87,6 +88,8 @@ export function TodayPage() {
         <LevelCard />
 
         <QuickCaptureCard />
+
+        <WeatherCard />
 
         <section aria-label="Resumen de hoy" className="mx-5 grid grid-cols-2 gap-3">
           <SummaryRing
