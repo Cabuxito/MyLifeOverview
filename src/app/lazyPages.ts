@@ -25,3 +25,4 @@ export const SiriPage = lazy(() => import('../features/capture/SiriPage').then((
 export const SavingsPage = lazy(() => import('../features/finance/SavingsPage').then((m) => ({ default: m.SavingsPage })))
 export const PeoplePage = lazy(() => import('../features/people/PeoplePage').then((m) => ({ default: m.PeoplePage })))
 export const DocumentsPage = lazy(() => import('../features/documents/DocumentsPage').then((m) => ({ default: m.DocumentsPage })))
+export const SearchPage = lazy(() => import('../features/search/SearchPage').then((m) => ({ default: m.SearchPage })))
