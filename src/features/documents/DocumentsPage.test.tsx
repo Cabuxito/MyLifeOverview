@@ -105,6 +105,8 @@ describe('DocumentsPage', () => {
     await userEvent.click(within(attention).getByRole('button', { name: /DNI/ }))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByText('Caduca en 15 días (20/11/2026)')).toBeInTheDocument()
+    // no reminder row: the 30-day lead time had already passed when it was saved
+    expect(within(dialog).getByText(/El aviso de 1 mes antes ya había pasado/)).toBeInTheDocument()
     expect(within(dialog).getByRole('link', { name: 'Abrir' })).toHaveAttribute('href', 'https://files.test/u/dni/dni.pdf?token=t')
   })
 

@@ -2,7 +2,7 @@ import { format, isSameDay } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { Link } from 'react-router'
 import { useAuth } from '../../app/auth'
-import { FlameIcon } from '../../components/icons'
+import { FlameIcon, SearchIcon } from '../../components/icons'
 import { PageHeader } from '../../components/PageHeader'
 import { ProgressRing } from '../../components/ProgressRing'
 import { isoWeekday, toISODate } from '../../lib/dates'
@@ -65,7 +65,15 @@ export function TodayPage() {
 
   return (
     <>
-      <PageHeader eyebrow={date} title={name ? `${greetingFor(now)}, ${name}` : greetingFor(now)} />
+      <PageHeader
+        eyebrow={date}
+        title={name ? `${greetingFor(now)}, ${name}` : greetingFor(now)}
+        action={
+          <Link to="/buscar" aria-label="Buscar" className="mb-1 rounded-full border border-line bg-surface p-2.5 text-muted active:bg-surface-2">
+            <SearchIcon className="h-5 w-5" />
+          </Link>
+        }
+      />
 
       <div className="space-y-4">
         <p className="mx-5 -mt-2 text-sm text-muted italic">“{phraseOfTheDay(now)}”</p>

@@ -53,7 +53,13 @@ function DocumentDetail({ doc, onClose }: { doc: DocumentRow; onClose: () => voi
         <p className={STATE_CLASS[e.state]}>{e.text}</p>
         {doc.expires_on && (
           <p className="text-xs text-muted">
-            {doc.remind_days_before ? `Aviso al móvil ${remind?.label.toLowerCase()}, a las 10:00.` : 'Sin aviso al móvil.'}
+            {!doc.remind_days_before
+              ? 'Sin aviso al móvil.'
+              : doc.reminder_id
+                ? `Aviso al móvil ${remind?.label.toLowerCase()}, a las 10:00.`
+                : e.state === 'expired'
+                  ? 'Ya caducó: no queda ningún aviso pendiente.'
+                  : `El aviso de ${remind?.label.toLowerCase()} ya había pasado al guardarlo, así que no llegará notificación.`}
           </p>
         )}
         {doc.notes && <p className="rounded-2xl bg-bg p-3 whitespace-pre-line">{doc.notes}</p>}

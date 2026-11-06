@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { ListSkeleton, LoadError } from '../../components/LoadStates'
 import { PageHeader } from '../../components/PageHeader'
 import { useNow } from '../../lib/useNow'
@@ -11,8 +11,11 @@ import { useFinanceData } from './useFinanceData'
 
 export function TransactionsPage() {
   const current = monthKey(useNow())
-  const [month, setMonth] = useState(current)
-  const [query, setQuery] = useState('')
+  // ?q=<text>&mes=YYYY-MM: opened from the global search
+  const [params] = useSearchParams()
+  const linkedMonth = params.get('mes')
+  const [month, setMonth] = useState(linkedMonth && /^\d{4}-\d{2}$/.test(linkedMonth) && linkedMonth <= current ? linkedMonth : current)
+  const [query, setQuery] = useState(params.get('q') ?? '')
   const [category, setCategory] = useState('')
   const [editing, setEditing] = useState<FinanceTransaction | null>(null)
   const data = useFinanceData()
