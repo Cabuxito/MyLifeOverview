@@ -41,3 +41,6 @@ local/.env
 
 # public Enable Banking certificate handed to the control panel (regenerable with the bank setup action)
 local/*.pem
+
+# files uploaded to the local Storage stand-in
+local/storage-data/

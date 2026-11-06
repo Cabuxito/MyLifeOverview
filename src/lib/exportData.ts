@@ -27,6 +27,8 @@ const TABLES = [
   'savings_contributions',
   'people',
   'people_contacts',
+  // document details; the attached files stay in private Storage and are opened from the app
+  'documents',
   // which mailboxes are connected; messages and tokens are never stored where the app can read them
   'mail_accounts',
 ] as const

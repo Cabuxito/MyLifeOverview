@@ -3,6 +3,7 @@ import { TodayPage } from '../features/today/TodayPage'
 import { Layout } from './Layout'
 import {
   BudgetPage,
+  DocumentsPage,
   FinancePage,
   GuidePage,
   GymPage,
@@ -44,6 +45,7 @@ export const routes: RouteObject[] = [
       { path: 'resumen', element: <WeeklySummaryPage /> },
       { path: 'siri', element: <SiriPage /> },
       { path: 'personas', element: <PeoplePage /> },
+      { path: 'documentos', element: <DocumentsPage /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

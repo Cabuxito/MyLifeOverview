@@ -9,6 +9,7 @@ import { isoWeekday, toISODate } from '../../lib/dates'
 import { greetingFor, nameFromEmail } from '../../lib/greeting'
 import { useNow } from '../../lib/useNow'
 import { QuickCaptureCard } from '../capture/QuickCaptureCard'
+import { DocumentsTodayCard } from '../documents/DocumentsTodayCard'
 import { MoneyTodayCard } from '../finance/MoneyTodayCard'
 import { PeopleTodayCard } from '../people/PeopleTodayCard'
 import { MailTodayCard } from '../mail/MailTodayCard'
@@ -129,6 +130,7 @@ export function TodayPage() {
         </Link>
 
         <PeopleTodayCard />
+        <DocumentsTodayCard />
 
         <StepsCard />
         <MoneyTodayCard />

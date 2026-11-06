@@ -35,4 +35,5 @@ lo aprueba, y el merge solo con "Mergealo".
 - [x] 1 Resumen semanal — PR #18 (en producción)
 - [x] 2 Captura rápida (Siri / Atajos) — PR #19 (en producción)
 - [x] 3 Metas de ahorro — PR #20 (en producción)
-- [ ] 4 Personas y cumpleaños — PR #21, migración aplicada en Supabase (20261105215355), falta el merge
+- [x] 4 Personas y cumpleaños — PR #21 (en producción)
+- [ ] 5 Documentos y vencimientos — PR #22, migración aplicada en Supabase (20261106003258), falta el merge
