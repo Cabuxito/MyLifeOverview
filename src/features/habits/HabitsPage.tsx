@@ -34,7 +34,7 @@ export function HabitsPage() {
   return (
     <>
       <PageHeader
-        title={view === 'tasks' ? 'Tareas' : 'Hábitos'}
+        title={view === 'tasks' ? 'Encargos' : 'Misiones diarias'}
         action={
           view === 'habits' && (
             <button
@@ -48,8 +48,8 @@ export function HabitsPage() {
         }
       />
       <div role="tablist" aria-label="Vista" className="mx-5 mb-4 flex gap-1 rounded-2xl bg-surface p-1">
-        {tab('habits', 'Hábitos')}
-        {tab('tasks', 'Tareas')}
+        {tab('habits', 'Diarias')}
+        {tab('tasks', 'Encargos')}
       </div>
 
       {view === 'tasks' ? (

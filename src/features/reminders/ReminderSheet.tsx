@@ -20,11 +20,11 @@ const KINDS: Array<[ReminderKind, string]> = [
 ]
 
 const DESTINATIONS: Array<[string, string]> = [
-  ['/', 'Hoy'],
-  ['/gym', 'Gimnasio'],
-  ['/habitos', 'Hábitos'],
-  ['/habitos?vista=tareas', 'Tareas'],
-  ['/salud', 'Salud'],
+  ['/', 'Base'],
+  ['/gym', 'Forja'],
+  ['/habitos', 'Misiones diarias'],
+  ['/habitos?vista=tareas', 'Encargos'],
+  ['/salud', 'Vitalidad'],
   [WEEKLY_SUMMARY_URL, 'Resumen semanal'],
 ]
 

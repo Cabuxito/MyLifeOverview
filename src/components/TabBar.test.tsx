@@ -16,7 +16,7 @@ describe('TabBar', () => {
     expect(links.map((l) => l.getAttribute('href'))).toEqual(['/', '/gym', '/habitos', '/salud', '/dinero', '/perfil'])
     // the centre action sits in the middle of the bar
     expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      'Hoy', 'Gym', 'Hábitos', 'Centro', 'Salud', 'Dinero', 'Perfil',
+      'Base', 'Forja', 'Misiones', 'Centro', 'Vitalidad', 'Tesoro', 'Estado',
     ])
   })
 
@@ -26,7 +26,7 @@ describe('TabBar', () => {
         <TabBar center={null} />
       </MemoryRouter>,
     )
-    expect(screen.getByRole('link', { name: 'Gym' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('link', { name: 'Hoy' })).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('link', { name: 'Forja' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Base' })).not.toHaveAttribute('aria-current')
   })
 })

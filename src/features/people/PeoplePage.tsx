@@ -38,7 +38,7 @@ export function PeoplePage() {
       <header className="flex items-end justify-between gap-4 px-5 pt-6 pb-4">
         <div>
           <Link to="/perfil" className="text-xs font-semibold tracking-wider text-muted uppercase">
-            ‹ Perfil
+            ‹ Estado
           </Link>
           <h1 className="font-display text-3xl font-bold tracking-tight">Personas</h1>
         </div>

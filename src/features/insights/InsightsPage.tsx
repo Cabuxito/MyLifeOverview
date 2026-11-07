@@ -53,7 +53,7 @@ export function InsightsPage() {
     <>
       <header className="px-5 pt-6 pb-4">
         <Link to="/perfil" className="text-xs font-semibold tracking-wider text-muted uppercase">
-          ‹ Perfil
+          ‹ Estado
         </Link>
         <h1 className="font-display text-3xl font-bold tracking-tight">Descubrimientos</h1>
       </header>

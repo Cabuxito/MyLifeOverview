@@ -45,7 +45,7 @@ export function WeeklySummaryPage() {
     <>
       <header className="px-5 pt-6 pb-4">
         <Link to="/" className="text-xs font-semibold tracking-wider text-muted uppercase">
-          ‹ Hoy
+          ‹ Base
         </Link>
         <h1 className="font-display text-3xl font-bold tracking-tight">{weekTitle(weekStart, todayIso)}</h1>
       </header>
@@ -120,14 +120,14 @@ function SummaryCards({ s, p }: { s: WeeklySummary; p: WeeklySummary | undefined
       </div>
 
       {s.gym.workouts > 0 && (
-        <Card title="Gimnasio" to="/gym/progreso">
+        <Card title="Forja" to="/gym/progreso">
           <Row label="Volumen" value={`${formatWhole(s.gym.volume_kg)} kg`} d={delta(s.gym.volume_kg, p?.gym.volume_kg, { percent: true })} good="up" />
           <Row label="Series" value={formatWhole(s.gym.sets)} />
           <Row label="Récords" value={s.gym.prs ? `🏆 ${s.gym.prs}` : '0'} />
         </Card>
       )}
 
-      <Card title="Salud" to="/salud">
+      <Card title="Vitalidad" to="/salud">
         <Row label="Ánimo medio" value={h.mood_avg == null ? '—' : `${formatDecimal(h.mood_avg)} / 5`}
           d={delta(h.mood_avg, p?.health.mood_avg, { decimals: true })} good="up" />
         <Row label="Energía media" value={h.energy_avg == null ? '—' : `${formatDecimal(h.energy_avg)} / 5`}
@@ -144,7 +144,7 @@ function SummaryCards({ s, p }: { s: WeeklySummary; p: WeeklySummary | undefined
       </Card>
 
       {s.money.connected && (
-        <Card title="Dinero" to="/dinero/movimientos">
+        <Card title="Tesoro" to="/dinero/movimientos">
           <Row label="Gastado" value={formatMoney(s.money.spent, { whole: true })}
             d={delta(s.money.spent, p?.money.spent, { percent: true })} good="down" />
           <Row label="Ingresos" value={formatMoney(s.money.income, { whole: true })} />

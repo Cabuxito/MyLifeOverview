@@ -300,7 +300,7 @@ function GoalForm({ goal, onDone }: { goal: SavingsGoal | null; onDone: () => vo
             Saldo de una cuenta
           </button>
         </div>
-        {accountList.length === 0 && <p className="mt-1 text-xs text-muted">Conecta tu banco en «Dinero» para usar el saldo de una cuenta.</p>}
+        {accountList.length === 0 && <p className="mt-1 text-xs text-muted">Conecta tu banco en «Tesoro» para usar el saldo de una cuenta.</p>}
       </fieldset>
 
       {accountId !== null && (

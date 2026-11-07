@@ -47,7 +47,7 @@ export function GymPage() {
   if (routines.isPending || workouts.isPending || sets.isPending) {
     return (
       <>
-        <PageHeader title="Gimnasio" />
+        <PageHeader title="Forja" />
         <ListSkeleton />
       </>
     )
@@ -55,7 +55,7 @@ export function GymPage() {
   if (routines.isError || workouts.isError || sets.isError) {
     return (
       <>
-        <PageHeader title="Gimnasio" />
+        <PageHeader title="Forja" />
         <LoadError onRetry={() => void Promise.all([routines.refetch(), workouts.refetch(), sets.refetch()])} />
       </>
     )
@@ -70,7 +70,7 @@ export function GymPage() {
   return (
     <>
       <PageHeader
-        title="Gimnasio"
+        title="Forja"
         action={
           <Link to="/gym/progreso" className="rounded-full border border-line px-4 py-2 text-sm font-semibold">
             Progreso

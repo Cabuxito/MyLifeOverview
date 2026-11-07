@@ -39,7 +39,7 @@ export function WorkoutPage() {
       <div className="mx-5 mt-10 text-center">
         <p className="font-semibold">Este entreno no existe o se borró.</p>
         <Link to="/gym" className="mt-3 inline-block font-semibold text-cyan">
-          Volver al gimnasio
+          Volver a la forja
         </Link>
       </div>
     )
@@ -103,7 +103,7 @@ function WorkoutView({ workout, workouts, sets, exercises, routine }: WorkoutVie
       <header className="flex items-end justify-between gap-3 px-5 pt-6 pb-4">
         <div className="min-w-0">
           <Link to="/gym" className="text-xs font-semibold tracking-wider text-muted uppercase">
-            ‹ Gimnasio
+            ‹ Forja
           </Link>
           <h1 className="font-display truncate text-3xl font-bold tracking-tight">{workout.name}</h1>
           <p className="text-sm text-muted">

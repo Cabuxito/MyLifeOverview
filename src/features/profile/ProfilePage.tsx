@@ -18,7 +18,7 @@ export function ProfilePage() {
 
   return (
     <>
-      <PageHeader title="Perfil" />
+      <PageHeader title="Estado" />
       <div className="space-y-4">
         {profile && (
           <section className="system-window mx-5 flex items-center gap-4 rounded-3xl p-5">
@@ -121,7 +121,7 @@ export function ProfilePage() {
           </span>
           <span className="flex-1">
             <span className="block font-semibold">Correo</span>
-            <span className="text-sm text-muted">Gmail y Hotmail en una bandeja, con no leídos en «Hoy»</span>
+            <span className="text-sm text-muted">Gmail y Hotmail en una bandeja, con no leídos en «Base»</span>
           </span>
           <span className="text-muted" aria-hidden="true">
             ›

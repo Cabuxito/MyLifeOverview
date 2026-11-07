@@ -34,7 +34,7 @@ export function FinancePage() {
   if (data.isPending) {
     return (
       <>
-        <PageHeader title="Dinero" />
+        <PageHeader title="Tesoro" />
         <ListSkeleton />
       </>
     )
@@ -42,7 +42,7 @@ export function FinancePage() {
   if (data.isError) {
     return (
       <>
-        <PageHeader title="Dinero" />
+        <PageHeader title="Tesoro" />
         <LoadError onRetry={data.refetch} />
       </>
     )
@@ -52,7 +52,7 @@ export function FinancePage() {
   if (!connection) {
     return (
       <>
-        <PageHeader title="Dinero" />
+        <PageHeader title="Tesoro" />
         <div className="space-y-4">
           <ConnectBankCard />
           <SavingsGoalsCard />
@@ -74,7 +74,7 @@ export function FinancePage() {
 
   return (
     <>
-      <PageHeader title="Dinero" eyebrow={monthLabel(key)} />
+      <PageHeader title="Tesoro" eyebrow={monthLabel(key)} />
 
       <div className="space-y-4 pb-4">
         {(connection.status !== 'active' || (daysLeft !== null && daysLeft <= 7)) && <ConnectBankCard renew />}
