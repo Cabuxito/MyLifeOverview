@@ -5,6 +5,7 @@ import {
   byCode,
   damageByStat,
   daysLeftInWeek,
+  newHit,
   upcomingUnlocks,
   type BossProgress,
   type GameCatalog,
@@ -32,9 +33,9 @@ const catalog: GameCatalog = {
   ],
   items: [],
   bosses: [
-    { code: 'a', name: 'A', icon: '🦥', tier: 1, min_level: 1, max_hp: 250, loot_rarity: 'common', xp_reward: 50 },
-    { code: 'b', name: 'B', icon: '🐌', tier: 1, min_level: 1, max_hp: 250, loot_rarity: 'common', xp_reward: 50 },
-    { code: 'c', name: 'C', icon: '🧟', tier: 3, min_level: 6, max_hp: 600, loot_rarity: 'rare', xp_reward: 150 },
+    { code: 'a', name: 'A', icon: '🦥', tier: 1, min_level: 1, max_hp: 250, loot_rarity: 'common', xp_reward: 50, weak_stat: 'fuerza', weak_bonus_pct: 50 },
+    { code: 'b', name: 'B', icon: '🐌', tier: 1, min_level: 1, max_hp: 250, loot_rarity: 'common', xp_reward: 50, weak_stat: 'fuerza', weak_bonus_pct: 50 },
+    { code: 'c', name: 'C', icon: '🧟', tier: 3, min_level: 6, max_hp: 600, loot_rarity: 'rare', xp_reward: 150, weak_stat: 'fuerza', weak_bonus_pct: 50 },
   ],
   cosmetics: [
     { code: 'avatar_mage', kind: 'avatar', name: 'Mago', value: '🧙', min_level: 1 },
@@ -51,6 +52,25 @@ describe('bossState', () => {
   it('is claimable once defeated, until claimed; overkill stays at 0', () => {
     expect(bossState(progress(300))).toEqual({ hpLeft: 0, hpRatio: 0, defeated: true, claimable: true })
     expect(bossState(progress(250, '2026-11-05T10:00:00Z')).claimable).toBe(false)
+  })
+})
+
+describe('newHit', () => {
+  const snap = (id: string, damage: number) => ({ id, damage, max_hp: 250 })
+
+  it('reports the new damage between two readings of the same boss', () => {
+    expect(newHit(snap('w1', 63), snap('w1', 79))).toEqual({ damage: 16, defeated: false })
+  })
+
+  it('flags the hit that brings the boss down, only once', () => {
+    expect(newHit(snap('w1', 240), snap('w1', 262))).toEqual({ damage: 22, defeated: true })
+    expect(newHit(snap('w1', 262), snap('w1', 280))).toEqual({ damage: 18, defeated: false })
+  })
+
+  it('stays quiet on the first reading, a new week and undone actions', () => {
+    expect(newHit(null, snap('w1', 63))).toBeNull()
+    expect(newHit(snap('w1', 200), snap('w2', 10))).toBeNull()
+    expect(newHit(snap('w1', 63), snap('w1', 53))).toBeNull()
   })
 })
 

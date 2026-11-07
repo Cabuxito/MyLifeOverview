@@ -58,17 +58,23 @@ begin
   assert dmg = 10, format('backfilled habit hit = 10, got %s', dmg);
   assert public.ensure_week_boss() = enc, 'one encounter per week';
 
-  -- Finished workout: +50 XP, fuerza L1 + wooden sword 5% -> round(52.5) = 53
+  -- Tier 1 rotates by week number; pin the Sofa Sloth (weak to fuerza, +50%) so the numbers below are fixed.
+  -- The backfilled habit (disciplina) is not a weakness of either tier-1 boss, so it stays 10.
+  execute 'reset role';
+  update public.boss_encounters set boss_code = 'sofa_sloth' where id = enc;
+  execute 'set local role authenticated';
+
+  -- Finished workout vs the Sloth: +50 XP, fuerza L1 + wooden sword 5% + weakness 50% -> round(77.5) = 78
   insert into public.workouts (name, started_at) values ('Pecho', now() - interval '1 hour') returning id into w;
   insert into public.workout_sets (workout_id, exercise_id, set_no, reps, weight_kg) values (w, bench, 1, 8, 80);
   update public.workouts set ended_at = now() where id = w;
   select damage into dmg from public.boss_progress;
-  assert dmg = 63, format('workout hit 53 on top of 10, got %s', dmg);
+  assert dmg = 88, format('workout hit 78 (weakness) on top of 10, got %s', dmg);
 
   -- Un-checking the habit removes its XP and its hit
   delete from public.habit_logs where habit_id = h;
   select damage into dmg from public.boss_progress;
-  assert dmg = 53, format('undone habit undoes its hit, got %s', dmg);
+  assert dmg = 78, format('undone habit undoes its hit, got %s', dmg);
 
   failed := false;
   begin
@@ -97,7 +103,7 @@ begin
     insert into public.tasks (title, priority, done_at) values ('Tarea ' || i, 3, now());
   end loop;
   select damage into dmg from public.boss_progress;
-  assert dmg = 53 + 6 * 15 + 8 * 16, format('tasks hit with growing enfoque bonus, got %s', dmg);
+  assert dmg = 78 + 6 * 15 + 8 * 16, format('tasks hit with growing enfoque bonus, got %s', dmg);
 
   select xp_total into xp from public.profiles;
   item := public.claim_boss_loot(enc);
@@ -108,7 +114,7 @@ begin
   assert (select loot_item_code from public.boss_encounters where id = enc) = item, 'loot recorded on the encounter';
   assert (select xp_total from public.profiles) = xp + 50, 'tier-1 boss gives 50 XP';
   select damage into dmg from public.boss_progress;
-  assert dmg = 53 + 6 * 15 + 8 * 16, 'boss XP does not hit the boss';
+  assert dmg = 78 + 6 * 15 + 8 * 16, 'boss XP does not hit the boss';
 
   failed := false;
   begin
@@ -121,7 +127,7 @@ begin
   select array_agg(c) into codes from public.check_achievements() c;
   assert 'first_boss' = any (codes), format('first_boss unlocked, got %s', codes);
   select damage into dmg from public.boss_progress where id = enc;
-  assert dmg = 53 + 6 * 15 + 8 * 16, 'achievement XP does not hit the boss';
+  assert dmg = 78 + 6 * 15 + 8 * 16, 'achievement XP does not hit the boss';
 
   -- Clients cannot grant themselves items, hits or bosses
   failed := false;

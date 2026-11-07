@@ -37,6 +37,7 @@ export function HeroTodayCard() {
   const avatar = byCode(catalog.data.cosmetics, hero.data.avatar_code)
   const aura = byCode(catalog.data.cosmetics, hero.data.aura_code)
   const state = bossState(current)
+  const weakness = byCode(catalog.data.stats, boss.weak_stat)
   const days = daysLeftInWeek(current.week_start, todayIso)
 
   return (
@@ -56,7 +57,7 @@ export function HeroTodayCard() {
               ? '¡Derrotado! Reclama tu botín 🎁'
               : state.defeated
                 ? 'Derrotado esta semana ✓'
-                : `${state.hpLeft} PV · ${days === 1 ? 'último día' : `${days} días`}`}
+                : `${state.hpLeft} PV · ${days === 1 ? 'último día' : `${days} días`} · débil a ${weakness.icon}`}
           </p>
         </div>
       </div>

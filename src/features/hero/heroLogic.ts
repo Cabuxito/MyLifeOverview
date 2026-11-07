@@ -63,6 +63,21 @@ export function bossState(progress: BossProgress): BossState {
   return { hpLeft, hpRatio: hpLeft / progress.max_hp, defeated, claimable: defeated && progress.claimed_at === null }
 }
 
+export interface BossSnapshot {
+  id: string
+  damage: number
+  max_hp: number
+}
+
+/**
+ * New damage on this week's boss between two server readings, or null when there is nothing to announce:
+ * first reading, a new week's boss, or damage that went down (an action was undone).
+ */
+export function newHit(prev: BossSnapshot | null, current: BossSnapshot): { damage: number; defeated: boolean } | null {
+  if (!prev || prev.id !== current.id || current.damage <= prev.damage) return null
+  return { damage: current.damage - prev.damage, defeated: prev.damage < prev.max_hp && current.damage >= current.max_hp }
+}
+
 /** Days left to fight, counting today; the week runs Monday (week_start) to Sunday. */
 export function daysLeftInWeek(weekStartIso: string, todayIso: string): number {
   const day = 24 * 60 * 60 * 1000

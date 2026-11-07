@@ -13,6 +13,7 @@ interface BossCardProps {
 export function BossCard({ catalog, bosses, todayIso, claiming, onClaim }: BossCardProps) {
   const { current, encounters, hits } = bosses
   const boss = byCode(catalog.bosses, current.boss_code)
+  const weakness = byCode(catalog.stats, boss.weak_stat)
   const state = bossState(current)
   const days = daysLeftInWeek(current.week_start, todayIso)
   // A boss beaten late on Sunday can still be claimed the next week.
@@ -34,7 +35,12 @@ export function BossCard({ catalog, bosses, todayIso, claiming, onClaim }: BossC
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-display text-xl leading-tight font-bold">{boss.name}</p>
-          <p className="mt-0.5 text-sm text-muted">
+          <p className="mt-0.5 text-sm">
+            <span className="font-semibold text-pink">
+              Débil a {weakness.icon} {weakness.name} (+{boss.weak_bonus_pct}%)
+            </span>
+          </p>
+          <p className="text-sm text-muted">
             {state.defeated
               ? '¡Derrotado!'
               : days === 1
