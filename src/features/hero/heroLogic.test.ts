@@ -1,14 +1,21 @@
 import { describe, expect, it } from 'vitest'
+import heroSql from '../../../supabase/migrations/20261107004610_hero.sql?raw'
 import {
   auraColor,
+  bossImage,
   bossState,
   byCode,
   damageByStat,
   daysLeftInWeek,
+  hunterRank,
+  newHit,
+  rankForTier,
   upcomingUnlocks,
   type BossProgress,
   type GameCatalog,
 } from './heroLogic'
+
+const bossFiles = import.meta.glob('/public/hero/bosses/*.webp')
 
 const progress = (damage: number, claimed_at: string | null = null): BossProgress => ({
   id: 'e1',
@@ -32,9 +39,9 @@ const catalog: GameCatalog = {
   ],
   items: [],
   bosses: [
-    { code: 'a', name: 'A', icon: '🦥', tier: 1, min_level: 1, max_hp: 250, loot_rarity: 'common', xp_reward: 50 },
-    { code: 'b', name: 'B', icon: '🐌', tier: 1, min_level: 1, max_hp: 250, loot_rarity: 'common', xp_reward: 50 },
-    { code: 'c', name: 'C', icon: '🧟', tier: 3, min_level: 6, max_hp: 600, loot_rarity: 'rare', xp_reward: 150 },
+    { code: 'a', name: 'A', icon: '🦥', tier: 1, min_level: 1, max_hp: 250, loot_rarity: 'common', xp_reward: 50, weak_stat: 'fuerza', weak_bonus_pct: 50 },
+    { code: 'b', name: 'B', icon: '🐌', tier: 1, min_level: 1, max_hp: 250, loot_rarity: 'common', xp_reward: 50, weak_stat: 'fuerza', weak_bonus_pct: 50 },
+    { code: 'c', name: 'C', icon: '🧟', tier: 3, min_level: 6, max_hp: 600, loot_rarity: 'rare', xp_reward: 150, weak_stat: 'fuerza', weak_bonus_pct: 50 },
   ],
   cosmetics: [
     { code: 'avatar_mage', kind: 'avatar', name: 'Mago', value: '🧙', min_level: 1 },
@@ -51,6 +58,25 @@ describe('bossState', () => {
   it('is claimable once defeated, until claimed; overkill stays at 0', () => {
     expect(bossState(progress(300))).toEqual({ hpLeft: 0, hpRatio: 0, defeated: true, claimable: true })
     expect(bossState(progress(250, '2026-11-05T10:00:00Z')).claimable).toBe(false)
+  })
+})
+
+describe('newHit', () => {
+  const snap = (id: string, damage: number) => ({ id, damage, max_hp: 250 })
+
+  it('reports the new damage between two readings of the same boss', () => {
+    expect(newHit(snap('w1', 63), snap('w1', 79))).toEqual({ damage: 16, defeated: false })
+  })
+
+  it('flags the hit that brings the boss down, only once', () => {
+    expect(newHit(snap('w1', 240), snap('w1', 262))).toEqual({ damage: 22, defeated: true })
+    expect(newHit(snap('w1', 262), snap('w1', 280))).toEqual({ damage: 18, defeated: false })
+  })
+
+  it('stays quiet on the first reading, a new week and undone actions', () => {
+    expect(newHit(null, snap('w1', 63))).toBeNull()
+    expect(newHit(snap('w1', 200), snap('w2', 10))).toBeNull()
+    expect(newHit(snap('w1', 63), snap('w1', 53))).toBeNull()
   })
 })
 
@@ -85,12 +111,35 @@ describe('upcomingUnlocks', () => {
       { level: 3, icon: '🧝', label: 'Aspecto: Elfo' },
       { level: 5, icon: '🎭', label: 'Elige tu clase' },
       { level: 5, icon: '✨', label: 'Aura rosa' },
-      { level: 6, icon: '⚔️', label: 'Jefes de rango 3: botín raro' },
+      { level: 6, icon: '⚔️', label: 'Portales de rango C: botín raro' },
     ])
   })
 
   it('is empty once everything is unlocked', () => {
     expect(upcomingUnlocks(6, catalog)).toEqual([])
+  })
+})
+
+describe('ranks', () => {
+  it('maps boss tiers to portal ranks E…S and fails past S', () => {
+    expect([1, 2, 3, 4, 5, 6].map(rankForTier)).toEqual(['E', 'D', 'C', 'B', 'A', 'S'])
+    expect(() => rankForTier(7)).toThrow('No rank for boss tier 7')
+  })
+
+  it('ranks the hunter by the hardest portal their level opens', () => {
+    expect(hunterRank(1, catalog.bosses)).toBe('E')
+    expect(hunterRank(5, catalog.bosses)).toBe('E')
+    expect(hunterRank(6, catalog.bosses)).toBe('C')
+  })
+})
+
+describe('boss art', () => {
+  it('ships one image per boss of the catalog migration', () => {
+    const block = heroSql.slice(heroSql.indexOf('insert into public.game_bosses'), heroSql.indexOf('insert into public.game_cosmetics'))
+    const codes = [...block.matchAll(/\(\s*'([a-z_]+)'/g)].map((m) => m[1])
+    expect(codes).toHaveLength(12)
+    const shipped = Object.keys(bossFiles).map((path) => path.replace('/public', ''))
+    for (const code of codes) expect(shipped, code).toContain(bossImage(code))
   })
 })
 

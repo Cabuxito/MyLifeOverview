@@ -44,7 +44,7 @@ export const routes: RouteObject[] = [
       { path: 'dinero/suscripciones', element: <SubscriptionsPage /> },
       { path: 'dinero/metas', element: <SavingsPage /> },
       { path: 'correo', element: <MailPage /> },
-      { path: 'heroe', element: <HeroPage /> },
+      { path: 'cazador', element: <HeroPage /> },
       { path: 'perfil', element: <ProfilePage /> },
       { path: 'recordatorios', element: <RemindersPage /> },
       { path: 'resumen', element: <WeeklySummaryPage /> },

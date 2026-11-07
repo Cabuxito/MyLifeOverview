@@ -932,6 +932,8 @@ export type Database = {
           min_level: number
           name: string
           tier: number
+          weak_bonus_pct: number
+          weak_stat: string
           xp_reward: number
         }
         Insert: never

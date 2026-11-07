@@ -19,8 +19,8 @@ export function EquipmentCard({ catalog, hero, level, owned, saving, onEquip }: 
   const ownedSet = new Set(owned)
 
   return (
-    <section aria-label="Equipo" className="mx-5 rounded-3xl border border-line bg-surface p-5">
-      <h2 className="text-sm font-semibold tracking-wide text-muted uppercase">Equipo</h2>
+    <section aria-label="Equipo" className="system-window mx-5 rounded-3xl p-5">
+      <h2 className="text-xs font-bold tracking-[0.2em] text-system uppercase">Equipo</h2>
       <ul className="mt-3 grid grid-cols-3 gap-3">
         {catalog.slots.map((slot) => {
           const code = slot.code as SlotCode
@@ -113,7 +113,7 @@ function EquipList({ catalog, items, equipped, saving, onPick }: EquipListProps)
               type="button"
               disabled={saving}
               onClick={() => onPick(isOn ? null : i.code)}
-              className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left ${isOn ? 'bg-surface-2 ring-2 ring-lime' : 'bg-bg'}`}
+              className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left ${isOn ? 'bg-surface-2 ring-2 ring-system' : 'bg-bg'}`}
             >
               <span className="text-3xl" aria-hidden="true">
                 {i.icon}

@@ -7,6 +7,7 @@ import { useProfile } from './useProfile'
 
 interface Toast {
   id: number
+  kind: 'xp' | 'hit'
   amount: number
   label?: string
 }
@@ -14,9 +15,11 @@ interface Toast {
 interface XpContextValue {
   /** Instant "+N XP" feedback; the authoritative total still comes from the server. */
   celebrate: (amount: number, label?: string) => void
+  /** "⚔️ −N" when the server reports new damage on this week's boss. */
+  announceHit: (damage: number, label: string) => void
 }
 
-const XpContext = createContext<XpContextValue>({ celebrate: () => {} })
+const XpContext = createContext<XpContextValue>({ celebrate: () => {}, announceHit: () => {} })
 
 const TOAST_MS = 1800
 
@@ -34,12 +37,20 @@ export function XpProvider({ children }: { children: ReactNode }) {
     lastLevel.current = profile.level
   }, [profile])
 
-  const celebrate = useCallback((amount: number, label?: string) => {
-    if (amount <= 0) return
+  const show = useCallback((toast: Omit<Toast, 'id'>) => {
     const id = nextId.current++
-    setToasts((t) => [...t, { id, amount, label }])
+    setToasts((t) => [...t, { ...toast, id }])
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), TOAST_MS)
   }, [])
+
+  const celebrate = useCallback(
+    (amount: number, label?: string) => {
+      if (amount > 0) show({ kind: 'xp', amount, label })
+    },
+    [show],
+  )
+
+  const announceHit = useCallback((damage: number, label: string) => show({ kind: 'hit', amount: damage, label }), [show])
 
   // Whenever the XP total changes (and once on start), let the server unlock any achievements it now qualifies for.
   const qc = useQueryClient()
@@ -74,7 +85,7 @@ export function XpProvider({ children }: { children: ReactNode }) {
     void qc.invalidateQueries({ queryKey: queryKeys.heroBosses })
   }, [xpTotal, qc])
 
-  const value = useMemo(() => ({ celebrate }), [celebrate])
+  const value = useMemo(() => ({ celebrate, announceHit }), [celebrate, announceHit])
 
   return (
     <XpContext.Provider value={value}>
@@ -83,14 +94,24 @@ export function XpProvider({ children }: { children: ReactNode }) {
         aria-live="polite"
         className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-50 flex flex-col items-center gap-2"
       >
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            className="animate-xp-float rounded-full border border-lime/40 bg-bg/90 px-4 py-1.5 text-sm font-bold text-lime shadow-glow-lime backdrop-blur"
-          >
-            +{t.amount} XP{t.label ? <span className="ml-1.5 font-medium text-ink">{t.label}</span> : null}
-          </div>
-        ))}
+        {toasts.map((t) =>
+          t.kind === 'xp' ? (
+            <div
+              key={t.id}
+              className="animate-xp-float rounded-full border border-lime/40 bg-bg/90 px-4 py-1.5 text-sm font-bold text-lime shadow-glow-lime backdrop-blur"
+            >
+              +{t.amount} XP{t.label ? <span className="ml-1.5 font-medium text-ink">{t.label}</span> : null}
+            </div>
+          ) : (
+            <div
+              key={t.id}
+              className="animate-xp-float rounded-full border border-system/60 bg-bg/90 px-4 py-1.5 text-sm font-bold text-system shadow-glow-system backdrop-blur"
+            >
+              ⚔️ −{t.amount}
+              <span className="ml-1.5 font-medium text-ink">{t.label}</span>
+            </div>
+          ),
+        )}
       </div>
       {levelUp !== null && <LevelUpOverlay level={levelUp} onClose={() => setLevelUp(null)} />}
     </XpContext.Provider>
@@ -106,8 +127,9 @@ function LevelUpOverlay({ level, onClose }: { level: number; onClose: () => void
       className="fixed inset-0 z-[60] flex items-center justify-center bg-bg/80 px-8 backdrop-blur-md"
       onClick={onClose}
     >
-      <div className="animate-pop-in w-full max-w-xs rounded-3xl border border-lime/40 bg-surface p-7 text-center shadow-glow-lime">
-        <p className="text-sm font-semibold tracking-widest text-muted uppercase">¡Subes de nivel!</p>
+      <div className="system-window animate-system-open w-full max-w-xs rounded-2xl p-7 text-center">
+        <p className="text-xs font-bold tracking-[0.25em] text-system uppercase">[ Sistema ]</p>
+        <p className="mt-1 text-sm font-semibold tracking-widest text-muted uppercase">¡Has subido de nivel!</p>
         <p id="levelup-title" className="text-gradient font-display my-2 text-7xl font-black">
           {level}
         </p>
@@ -117,7 +139,7 @@ function LevelUpOverlay({ level, onClose }: { level: number; onClose: () => void
           type="button"
           autoFocus
           onClick={onClose}
-          className="mt-6 w-full rounded-2xl bg-lime py-3 font-semibold text-bg"
+          className="mt-6 w-full rounded-xl bg-system py-3 font-semibold text-bg"
         >
           ¡Vamos!
         </button>

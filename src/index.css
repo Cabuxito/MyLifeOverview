@@ -13,6 +13,8 @@
   --color-flame: #ff9f1c;
   --color-violet: #a78bfa;
   --color-danger: #ff5c5c;
+  /* Hunter mode: the blue of the "System" windows */
+  --color-system: #4da3ff;
 
   /* Chart series: validated for the dark surface (dataviz validate_palette, OKLCH L 0.48–0.67, CVD ΔE ≥ 8). */
   --color-chart-1: #76a619;
@@ -23,6 +25,7 @@
 
   --shadow-glow-lime: 0 0 24px -6px rgb(198 255 61 / 0.55);
   --shadow-glow-cyan: 0 0 24px -6px rgb(61 224 255 / 0.55);
+  --shadow-glow-system: 0 0 28px -6px rgb(77 163 255 / 0.7);
 }
 
 @layer base {
@@ -71,6 +74,91 @@
 @keyframes sheet-up {
   from { transform: translateY(100%); }
   to { transform: translateY(0); }
+}
+
+/* ── Hunter mode ── */
+@keyframes boss-idle {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-5px) scale(1.025); }
+}
+
+@keyframes boss-hit {
+  0%, 100% { transform: translateX(0); filter: brightness(1); }
+  15% { transform: translateX(-7px) rotate(-1.5deg); filter: brightness(2.2) saturate(1.6); }
+  35% { transform: translateX(6px) rotate(1deg); filter: brightness(1.5); }
+  55% { transform: translateX(-4px); }
+  75% { transform: translateX(2px); }
+}
+
+@keyframes slash {
+  0% { opacity: 0; transform: rotate(-35deg) scaleX(0); }
+  25% { opacity: 1; transform: rotate(-35deg) scaleX(1); }
+  100% { opacity: 0; transform: rotate(-35deg) scaleX(1.1); }
+}
+
+@keyframes damage-float {
+  0% { opacity: 0; transform: translateY(6px) scale(0.7); }
+  20% { opacity: 1; transform: translateY(-4px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-34px) scale(1); }
+}
+
+@keyframes boss-defeat {
+  to { opacity: 0.3; filter: grayscale(1) blur(1px); transform: scale(0.94); }
+}
+
+@keyframes portal-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes portal-pulse {
+  0%, 100% { box-shadow: 0 0 14px -2px rgb(77 163 255 / 0.55); }
+  50% { box-shadow: 0 0 26px 2px rgb(77 163 255 / 0.85); }
+}
+
+@keyframes system-open {
+  0% { opacity: 0; transform: scaleY(0.04) scaleX(0.6); }
+  45% { opacity: 1; transform: scaleY(0.04) scaleX(1); }
+  100% { opacity: 1; transform: scaleY(1) scaleX(1); }
+}
+
+@utility animate-boss-idle {
+  animation: boss-idle 3.2s ease-in-out infinite alternate;
+}
+
+@utility animate-boss-hit {
+  animation: boss-hit 0.5s ease-out;
+}
+
+@utility animate-slash {
+  animation: slash 0.45s ease-out forwards;
+}
+
+@utility animate-damage-float {
+  animation: damage-float 1.1s ease-out forwards;
+}
+
+@utility animate-boss-defeat {
+  animation: boss-defeat 0.9s ease-out forwards;
+}
+
+@utility animate-portal-spin {
+  animation: portal-spin 6s linear infinite;
+}
+
+@utility animate-portal-pulse {
+  animation: portal-pulse 2.4s ease-in-out infinite;
+}
+
+@utility animate-system-open {
+  transform-origin: center;
+  animation: system-open 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/* A "System" window: dark glass, blue frame and glow. */
+@utility system-window {
+  background: linear-gradient(180deg, rgb(10 22 44 / 0.92), rgb(6 12 26 / 0.94));
+  border: 1px solid rgb(77 163 255 / 0.6);
+  box-shadow: var(--shadow-glow-system), inset 0 0 18px -8px rgb(77 163 255 / 0.6);
 }
 
 @utility animate-xp-float {

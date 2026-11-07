@@ -11,7 +11,7 @@ import { BossCard } from './BossCard'
 import { EquipmentCard } from './EquipmentCard'
 import { HeroAvatar } from './HeroAvatar'
 import { HeroForm, type HeroFormValues } from './HeroForm'
-import { byCode, SLOT_COLUMN, upcomingUnlocks, type GameCatalog, type Hero } from './heroLogic'
+import { byCode, hunterRank, SLOT_COLUMN, upcomingUnlocks, type GameCatalog, type Hero } from './heroLogic'
 import { LootReveal } from './LootReveal'
 
 export function HeroPage() {
@@ -23,7 +23,7 @@ export function HeroPage() {
   const me = profile.data
   return (
     <>
-      <PageHeader title="Tu héroe" eyebrow="Modo aventura" />
+      <PageHeader title="Cazador" eyebrow="Sistema" />
       {catalog.isError || hero.isError || profile.isError ? (
         <LoadError
           onRetry={() => {
@@ -47,14 +47,18 @@ function CreateHero({ catalog, level }: { catalog: GameCatalog; level: number })
   const create = useCreateHero()
   return (
     <div className="space-y-4">
-      <section className="mx-5 rounded-3xl border border-lime/30 bg-lime/5 p-5">
-        <p className="font-semibold">Tu vida real es la aventura</p>
-        <ul className="mt-2 space-y-1.5 text-sm text-muted">
-          <li>⚔️ Cada semana aparece un jefe. Tus hábitos, entrenos, tareas y check-ins le quitan vida.</li>
-          <li>💪 Tus estadísticas salen de lo que ya haces: el gym te da Fuerza, los hábitos Disciplina…</li>
-          <li>🎁 Vence al jefe antes del domingo y llévate equipo que hace tus golpes más fuertes.</li>
-          <li>🔓 Al subir de nivel desbloqueas ranuras, clases, aspectos y jefes más duros.</li>
-        </ul>
+      <section className="system-window animate-system-open relative mx-5 overflow-hidden rounded-3xl p-5">
+        <img src="/hero/gate.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+        <div className="relative">
+          <p className="text-xs font-bold tracking-[0.25em] text-system uppercase">[ Sistema ]</p>
+          <p className="font-display mt-2 text-xl font-bold">Has despertado como cazador.</p>
+          <ul className="mt-3 space-y-1.5 text-sm text-ink/80">
+            <li>⚔️ Cada semana se abre un portal. Tus hábitos, entrenos, tareas, check-ins y contactos golpean a su jefe.</li>
+            <li>💪 Tus atributos crecen con lo que ya haces: el gym da Fuerza, los hábitos Disciplina…</li>
+            <li>🎁 Despeja el portal antes del domingo y llévate su botín.</li>
+            <li>🔓 Subir de nivel te da rango, clase, equipo y portales más difíciles.</li>
+          </ul>
+        </div>
       </section>
       <div className="mx-5 rounded-3xl border border-line bg-surface p-5">
         <HeroForm
@@ -86,14 +90,20 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
   const progress = levelProgress(xp)
   const unlocks = upcomingUnlocks(level, catalog)
   const classOpen = !klass && catalog.classes.some((c) => c.min_level <= level)
+  const rank = hunterRank(level, catalog.bosses)
 
   const save = (v: HeroFormValues) =>
     update.mutate({ userId: hero.user_id, changes: v }, { onSuccess: () => setEditing(false) })
 
   return (
     <div className="space-y-4">
-      <section className="mx-5 rounded-3xl border border-line bg-gradient-to-br from-surface to-surface-2 p-5">
-        <div className="flex items-center gap-4">
+      <section className="system-window relative mx-5 overflow-hidden rounded-3xl p-5">
+        <img
+          src="/hero/gate.webp"
+          alt=""
+          className="absolute top-0 right-0 h-full w-1/2 object-cover opacity-40 [mask-image:linear-gradient(to_left,#000,transparent)]"
+        />
+        <div className="relative flex items-center gap-4">
           <HeroAvatar emoji={avatar.value} aura={aura.value} size={76} />
           <div className="min-w-0 flex-1">
             <p className="font-display truncate text-2xl font-bold">{hero.name}</p>
@@ -102,21 +112,29 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
               {titleForLevel(level)}
             </p>
           </div>
-          <button type="button" onClick={() => setEditing(true)} className="self-start text-sm font-semibold text-cyan">
-            Editar
-          </button>
+          <div className="flex flex-col items-end gap-2 self-start">
+            <span
+              className="font-display flex h-11 w-11 items-center justify-center rounded-xl border border-system text-2xl font-black text-system shadow-glow-system"
+              aria-label={`Cazador de rango ${rank}`}
+            >
+              {rank}
+            </span>
+            <button type="button" onClick={() => setEditing(true)} className="text-sm font-semibold text-system">
+              Editar
+            </button>
+          </div>
         </div>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-bg" aria-hidden="true">
-          <div className="h-full rounded-full bg-gradient-to-r from-lime to-cyan" style={{ width: `${Math.max(3, progress.ratio * 100)}%` }} />
+        <div className="relative mt-4 h-2 overflow-hidden rounded-full bg-bg" aria-hidden="true">
+          <div className="h-full rounded-full bg-gradient-to-r from-violet to-system" style={{ width: `${Math.max(3, progress.ratio * 100)}%` }} />
         </div>
-        <p className="mt-1.5 text-xs text-muted">
+        <p className="relative mt-1.5 text-xs text-muted">
           Faltan <b className="text-ink">{progress.needed - progress.current}</b> XP para el nivel {level + 1}
         </p>
         {classOpen && (
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="mt-3 w-full rounded-2xl border border-lime/50 py-2.5 text-sm font-semibold text-lime"
+            className="relative mt-3 w-full rounded-2xl border border-system/60 py-2.5 text-sm font-semibold text-system"
           >
             🎭 ¡Ya puedes elegir clase!
           </button>
@@ -142,8 +160,8 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
         </p>
       )}
 
-      <section aria-label="Estadísticas" className="mx-5 rounded-3xl border border-line bg-surface p-5">
-        <h2 className="text-sm font-semibold tracking-wide text-muted uppercase">Estadísticas</h2>
+      <section aria-label="Atributos" className="system-window mx-5 rounded-3xl p-5">
+        <h2 className="text-xs font-bold tracking-[0.2em] text-system uppercase">Atributos</h2>
         {stats.data ? (
           <ul className="mt-3 space-y-3">
             {stats.data.map((s) => {
@@ -155,10 +173,10 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
                     <span aria-hidden="true">{def.icon}</span>
                     <span className="font-semibold">{def.name}</span>
                     <span className="text-xs text-muted">Nv {s.level}</span>
-                    <span className="ml-auto text-sm font-bold text-lime tabular-nums">+{s.bonus_pct}%</span>
+                    <span className="ml-auto text-sm font-bold text-system tabular-nums">+{s.bonus_pct}%</span>
                   </div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-bg" aria-hidden="true">
-                    <div className="h-full rounded-full bg-cyan" style={{ width: `${p.ratio * 100}%` }} />
+                    <div className="h-full rounded-full bg-system" style={{ width: `${p.ratio * 100}%` }} />
                   </div>
                   <p className="mt-0.5 text-[11px] text-muted">{def.description}</p>
                 </li>
@@ -186,8 +204,8 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
         />
       )}
 
-      <section aria-label="Próximos desbloqueos" className="mx-5 rounded-3xl border border-line bg-surface p-5">
-        <h2 className="text-sm font-semibold tracking-wide text-muted uppercase">Próximas metas</h2>
+      <section aria-label="Próximos desbloqueos" className="system-window mx-5 rounded-3xl p-5">
+        <h2 className="text-xs font-bold tracking-[0.2em] text-system uppercase">Próximas metas</h2>
         {unlocks.length === 0 ? (
           <p className="mt-2 text-sm text-muted">Lo has desbloqueado todo. Eres leyenda. 👑</p>
         ) : (
@@ -195,7 +213,7 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
             {unlocks.slice(0, 6).map((u, i) => (
               <li key={`${u.level}-${u.label}`} className="flex items-center gap-3">
                 <span
-                  className={`flex h-9 w-12 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${i === 0 ? 'bg-lime text-bg' : 'bg-bg text-muted'}`}
+                  className={`flex h-9 w-12 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${i === 0 ? 'bg-system text-bg' : 'bg-bg text-muted'}`}
                 >
                   Nv {u.level}
                 </span>
@@ -211,7 +229,7 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
       </section>
 
       {editing && (
-        <BottomSheet open title="Editar héroe" onClose={() => setEditing(false)}>
+        <BottomSheet open title="Editar cazador" onClose={() => setEditing(false)}>
           <HeroForm catalog={catalog} level={level} hero={hero} pending={update.isPending} error={update.isError} onSubmit={save} />
         </BottomSheet>
       )}

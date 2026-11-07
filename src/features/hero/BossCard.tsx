@@ -1,5 +1,7 @@
 import type { HeroBosses } from './api'
-import { bossState, byCode, damageByStat, daysLeftInWeek, RARITY_LABEL, type GameCatalog } from './heroLogic'
+import { BossArt } from './BossArt'
+import { useBossHitFx } from './useBossHitFx'
+import { bossImage, bossState, byCode, damageByStat, daysLeftInWeek, RARITY_LABEL, rankForTier, type GameCatalog } from './heroLogic'
 
 interface BossCardProps {
   catalog: GameCatalog
@@ -9,32 +11,35 @@ interface BossCardProps {
   onClaim: (encounterId: string) => void
 }
 
-/** This week's boss: health, who hit it, loot to claim, and how the last weeks went. */
+/** This week's portal boss: health, who hit it, loot to claim, and how the last weeks went. */
 export function BossCard({ catalog, bosses, todayIso, claiming, onClaim }: BossCardProps) {
   const { current, encounters, hits } = bosses
   const boss = byCode(catalog.bosses, current.boss_code)
+  const weakness = byCode(catalog.stats, boss.weak_stat)
   const state = bossState(current)
   const days = daysLeftInWeek(current.week_start, todayIso)
+  const hit = useBossHitFx(current)
   // A boss beaten late on Sunday can still be claimed the next week.
   const pastClaimable = encounters.filter((e) => e.id !== current.id && bossState(e).claimable)
   const history = encounters.filter((e) => e.id !== current.id).slice(0, 6)
 
   return (
-    <section aria-label="Jefe de la semana" className="mx-5 rounded-3xl border border-line bg-surface p-5">
+    <section aria-label="Portal de la semana" className="system-window mx-5 rounded-3xl p-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold tracking-wide text-muted uppercase">Jefe de la semana</h2>
-        <span className="text-xs text-muted">
-          Rango {boss.tier} · botín {RARITY_LABEL[boss.loot_rarity].toLowerCase()}
-        </span>
+        <h2 className="text-xs font-bold tracking-[0.2em] text-system uppercase">Portal de rango {rankForTier(boss.tier)}</h2>
+        <span className="text-xs text-muted">botín {RARITY_LABEL[boss.loot_rarity].toLowerCase()}</span>
       </div>
 
       <div className="mt-3 flex items-center gap-4">
-        <span className={`text-6xl ${state.defeated ? 'grayscale' : ''}`} aria-hidden="true">
-          {boss.icon}
-        </span>
+        <BossArt code={boss.code} name={boss.name} size={112} defeated={state.defeated} hit={hit} />
         <div className="min-w-0 flex-1">
           <p className="font-display text-xl leading-tight font-bold">{boss.name}</p>
-          <p className="mt-0.5 text-sm text-muted">
+          <p className="mt-0.5 text-sm">
+            <span className="font-semibold text-system">
+              Débil a {weakness.icon} {weakness.name} (+{boss.weak_bonus_pct}%)
+            </span>
+          </p>
+          <p className="text-sm text-muted">
             {state.defeated
               ? '¡Derrotado!'
               : days === 1
@@ -53,7 +58,7 @@ export function BossCard({ catalog, bosses, todayIso, claiming, onClaim }: BossC
         aria-valuenow={state.hpLeft}
       >
         <div
-          className="h-full rounded-full bg-gradient-to-r from-pink to-flame transition-[width] duration-700"
+          className="h-full rounded-full bg-gradient-to-r from-violet to-system transition-[width] duration-700"
           style={{ width: `${state.hpRatio * 100}%` }}
         />
       </div>
@@ -84,7 +89,7 @@ export function BossCard({ catalog, bosses, todayIso, claiming, onClaim }: BossC
           type="button"
           disabled={claiming}
           onClick={() => onClaim(current.id)}
-          className="mt-4 w-full rounded-2xl bg-lime py-3 font-semibold text-bg shadow-glow-lime disabled:opacity-50"
+          className="mt-4 w-full rounded-2xl bg-system py-3 font-semibold text-bg shadow-glow-system disabled:opacity-50"
         >
           {claiming ? 'Abriendo el cofre…' : `🎁 Reclamar botín (+${boss.xp_reward} XP)`}
         </button>
@@ -93,7 +98,7 @@ export function BossCard({ catalog, bosses, todayIso, claiming, onClaim }: BossC
         <p className="mt-4 text-center text-sm text-muted">
           Botín reclamado
           {current.loot_item_code ? `: ${byCode(catalog.items, current.loot_item_code).icon} ${byCode(catalog.items, current.loot_item_code).name}` : ''}.
-          El próximo jefe llega el lunes.
+          El próximo portal se abre el lunes.
         </p>
       )}
 
@@ -103,14 +108,14 @@ export function BossCard({ catalog, bosses, todayIso, claiming, onClaim }: BossC
           type="button"
           disabled={claiming}
           onClick={() => onClaim(e.id)}
-          className="mt-3 w-full rounded-2xl border border-lime/50 py-2.5 text-sm font-semibold text-lime disabled:opacity-50"
+          className="mt-3 w-full rounded-2xl border border-system/60 py-2.5 text-sm font-semibold text-system disabled:opacity-50"
         >
           🎁 Botín pendiente: {byCode(catalog.bosses, e.boss_code).name}
         </button>
       ))}
 
       {history.length > 0 && (
-        <div className="mt-4 border-t border-line pt-3">
+        <div className="mt-4 border-t border-system/20 pt-3">
           <p className="text-xs text-muted">Semanas anteriores</p>
           <ul className="mt-1.5 flex gap-2">
             {history.map((e) => {
@@ -119,11 +124,11 @@ export function BossCard({ catalog, bosses, todayIso, claiming, onClaim }: BossC
               return (
                 <li
                   key={e.id}
-                  className={`flex h-9 w-9 items-center justify-center rounded-xl text-lg ${won ? 'bg-lime/15' : 'bg-bg opacity-40'}`}
+                  className={`h-10 w-10 overflow-hidden rounded-xl ${won ? 'ring-1 ring-system' : 'opacity-35 grayscale'}`}
                   aria-label={`${b.name}: ${won ? 'derrotado' : 'escapó'}`}
                   title={b.name}
                 >
-                  <span aria-hidden="true">{b.icon}</span>
+                  <img src={bossImage(b.code)} alt="" width={40} height={40} className="h-full w-full object-cover" />
                 </li>
               )
             })}
