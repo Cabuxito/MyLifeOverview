@@ -8,10 +8,10 @@ export interface Tab {
 }
 
 export const TABS: Tab[] = [
-  { to: '/', label: 'Hoy', Icon: HomeIcon },
-  { to: '/gym', label: 'Gym', Icon: DumbbellIcon },
-  { to: '/habitos', label: 'Hábitos', Icon: CheckCircleIcon },
-  { to: '/salud', label: 'Salud', Icon: HeartPulseIcon },
-  { to: '/dinero', label: 'Dinero', Icon: WalletIcon },
-  { to: '/perfil', label: 'Perfil', Icon: UserIcon },
+  { to: '/', label: 'Base', Icon: HomeIcon },
+  { to: '/gym', label: 'Forja', Icon: DumbbellIcon },
+  { to: '/habitos', label: 'Misiones', Icon: CheckCircleIcon },
+  { to: '/salud', label: 'Vitalidad', Icon: HeartPulseIcon },
+  { to: '/dinero', label: 'Tesoro', Icon: WalletIcon },
+  { to: '/perfil', label: 'Estado', Icon: UserIcon },
 ]

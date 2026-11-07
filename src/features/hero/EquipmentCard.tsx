@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BottomSheet } from '../../components/BottomSheet'
+import { ItemArt } from './ItemArt'
 import { byCode, RARITY_COLOR, RARITY_LABEL, SLOT_COLUMN, type GameCatalog, type GameItem, type Hero, type SlotCode } from './heroLogic'
 
 interface EquipmentCardProps {
@@ -34,12 +35,15 @@ export function EquipmentCard({ catalog, hero, level, owned, saving, onEquip }: 
                 disabled={locked}
                 onClick={() => setOpen(code)}
                 className="flex w-full flex-col items-center rounded-2xl bg-bg p-3 text-center disabled:opacity-50"
-                style={item ? { boxShadow: `inset 0 0 0 1.5px ${RARITY_COLOR[item.rarity]}` } : undefined}
                 aria-label={locked ? `${slot.name}: se desbloquea en el nivel ${slot.min_level}` : `${slot.name}: ${item?.name ?? 'vacío'}`}
               >
-                <span className="text-3xl" aria-hidden="true">
-                  {locked ? '🔒' : (item?.icon ?? slot.icon)}
-                </span>
+                {item && !locked ? (
+                  <ItemArt item={item} className="h-14 w-14" />
+                ) : (
+                  <span className="flex h-14 w-14 items-center justify-center text-3xl" aria-hidden="true">
+                    {locked ? '🔒' : slot.icon}
+                  </span>
+                )}
                 <span className="mt-1 text-xs font-semibold">{slot.name}</span>
                 <span className="text-[10px] leading-tight text-muted">
                   {locked ? `Nivel ${slot.min_level}` : item ? `+${item.bonus_pct}% ${byCode(catalog.stats, item.stat).icon}` : 'Vacío'}
@@ -58,12 +62,14 @@ export function EquipmentCard({ catalog, hero, level, owned, saving, onEquip }: 
       </div>
       <ul className="mt-1.5 grid grid-cols-8 gap-1.5" aria-label="Colección de objetos">
         {sortByRarity(catalog.items).map((i) => (
-          <li
-            key={i.code}
-            className={`flex aspect-square items-center justify-center rounded-lg text-base ${ownedSet.has(i.code) ? 'bg-surface-2' : 'bg-bg opacity-40'}`}
-            aria-label={ownedSet.has(i.code) ? i.name : 'Objeto sin descubrir'}
-          >
-            <span aria-hidden="true">{ownedSet.has(i.code) ? i.icon : '❔'}</span>
+          <li key={i.code} aria-label={ownedSet.has(i.code) ? i.name : 'Objeto sin descubrir'}>
+            {ownedSet.has(i.code) ? (
+              <ItemArt item={i} className="w-full" />
+            ) : (
+              <span className="flex aspect-square items-center justify-center rounded-lg bg-bg text-base opacity-40" aria-hidden="true">
+                ❔
+              </span>
+            )}
           </li>
         ))}
       </ul>
@@ -115,9 +121,7 @@ function EquipList({ catalog, items, equipped, saving, onPick }: EquipListProps)
               onClick={() => onPick(isOn ? null : i.code)}
               className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left ${isOn ? 'bg-surface-2 ring-2 ring-system' : 'bg-bg'}`}
             >
-              <span className="text-3xl" aria-hidden="true">
-                {i.icon}
-              </span>
+              <ItemArt item={i} className="h-13 w-13" />
               <span className="flex-1">
                 <span className="block font-semibold">{i.name}</span>
                 <span className="block text-xs" style={{ color: RARITY_COLOR[i.rarity] }}>

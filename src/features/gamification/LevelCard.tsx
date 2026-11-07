@@ -12,11 +12,11 @@ export function LevelCard() {
   return (
     <section
       aria-label="Tu nivel"
-      className="mx-5 overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-surface to-surface-2 p-5"
+      className="system-window mx-5 overflow-hidden rounded-3xl p-5"
     >
       <div className="flex items-end justify-between">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-muted uppercase">Nivel</p>
+          <p className="text-xs font-bold tracking-[0.2em] text-system uppercase">Nivel de cazador</p>
           <p className="font-display text-4xl leading-none font-black">
             <span className="text-gradient">{level}</span>
             <span className="ml-2 align-middle text-base font-semibold text-ink">{titleForLevel(level)}</span>
@@ -35,7 +35,7 @@ export function LevelCard() {
         aria-valuenow={current}
       >
         <div
-          className="h-full rounded-full bg-gradient-to-r from-lime to-cyan shadow-glow-lime transition-[width] duration-700"
+          className="h-full rounded-full bg-gradient-to-r from-violet to-system shadow-glow-system transition-[width] duration-700"
           style={{ width: `${Math.max(3, ratio * 100)}%` }}
         />
       </div>

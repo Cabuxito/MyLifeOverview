@@ -70,16 +70,16 @@ function item(base: Omit<SearchItem, 'titleKey' | 'haystack'>, ...extra: Array<s
 
 /** Screens of the app, so typing "presu" jumps to the budget. */
 export const PAGES: SearchItem[] = [
-  item({ kind: 'page', id: 'hoy', title: 'Hoy', icon: '🏠', to: '/' }, 'inicio resumen del dia'),
+  item({ kind: 'page', id: 'hoy', title: 'Base', icon: '🏠', to: '/' }, 'hoy inicio resumen del dia'),
   item({ kind: 'page', id: 'resumen', title: 'Resumen semanal', icon: '📊', to: '/resumen' }, 'semana estadisticas'),
   item({ kind: 'page', id: 'descubrimientos', title: 'Descubrimientos', icon: '💡', to: '/descubrimientos' }, 'patrones correlaciones datos insights'),
-  item({ kind: 'page', id: 'gym', title: 'Gimnasio', icon: '🏋️', to: '/gym' }, 'entrenar entreno rutina'),
-  item({ kind: 'page', id: 'progreso', title: 'Progreso del gimnasio', icon: '📈', to: '/gym/progreso' }, 'records pesos 1rm'),
+  item({ kind: 'page', id: 'gym', title: 'Forja', icon: '🏋️', to: '/gym' }, 'gimnasio gym entrenar entreno rutina'),
+  item({ kind: 'page', id: 'progreso', title: 'Progreso de la forja', icon: '📈', to: '/gym/progreso' }, 'records pesos 1rm'),
   item({ kind: 'page', id: 'guia', title: 'Guía de ejercicios', icon: '📘', to: '/gym/guia' }, 'como se hace tecnica'),
-  item({ kind: 'page', id: 'habitos', title: 'Hábitos', icon: '✅', to: '/habitos' }, 'rachas'),
-  item({ kind: 'page', id: 'tareas', title: 'Tareas', icon: '☑️', to: '/habitos?vista=tareas' }, 'pendientes to do'),
-  item({ kind: 'page', id: 'salud', title: 'Salud', icon: '🩺', to: '/salud' }, 'peso sueno agua pasos animo check-in'),
-  item({ kind: 'page', id: 'dinero', title: 'Dinero', icon: '💰', to: '/dinero' }, 'banco saldo nordea gastos'),
+  item({ kind: 'page', id: 'habitos', title: 'Misiones diarias', icon: '✅', to: '/habitos' }, 'habitos rachas'),
+  item({ kind: 'page', id: 'tareas', title: 'Encargos', icon: '☑️', to: '/habitos?vista=tareas' }, 'tareas pendientes to do'),
+  item({ kind: 'page', id: 'salud', title: 'Vitalidad', icon: '🩺', to: '/salud' }, 'salud peso sueno agua pasos animo check-in'),
+  item({ kind: 'page', id: 'dinero', title: 'Tesoro', icon: '💰', to: '/dinero' }, 'dinero banco saldo nordea gastos'),
   item({ kind: 'page', id: 'movimientos', title: 'Movimientos', icon: '🧾', to: '/dinero/movimientos' }, 'transacciones banco gastos'),
   item({ kind: 'page', id: 'presupuesto', title: 'Presupuesto', icon: '🎯', to: '/dinero/presupuesto' }, 'budget limite'),
   item({ kind: 'page', id: 'suscripciones', title: 'Suscripciones', icon: '🔁', to: '/dinero/suscripciones' }, 'netflix spotify cobros'),
@@ -89,7 +89,7 @@ export const PAGES: SearchItem[] = [
   item({ kind: 'page', id: 'documentos', title: 'Documentos', icon: '🗂️', to: '/documentos' }, 'pasaporte carne seguro garantia papeles'),
   item({ kind: 'page', id: 'recordatorios', title: 'Recordatorios', icon: '🔔', to: '/recordatorios' }, 'notificaciones avisos'),
   item({ kind: 'page', id: 'siri', title: 'Siri y Atajos', icon: '🎙️', to: '/siri' }, 'voz captura rapida'),
-  item({ kind: 'page', id: 'perfil', title: 'Perfil', icon: '👤', to: '/perfil' }, 'nivel xp logros exportar ajustes'),
+  item({ kind: 'page', id: 'perfil', title: 'Estado', icon: '👤', to: '/perfil' }, 'perfil nivel xp logros exportar ajustes'),
 ]
 
 export interface SearchSources {

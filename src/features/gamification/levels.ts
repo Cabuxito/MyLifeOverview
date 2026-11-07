@@ -34,11 +34,11 @@ export function levelProgress(xp: number): LevelProgress {
 }
 
 const TITLES: Array<[minLevel: number, title: string]> = [
-  [1, 'Novato'],
-  [3, 'Constante'],
-  [5, 'Disciplinado'],
-  [10, 'Imparable'],
-  [15, 'Élite'],
+  [1, 'Despertado'],
+  [3, 'Rastreador'],
+  [5, 'Cazador'],
+  [10, 'Veterano de portales'],
+  [15, 'Cazador de élite'],
   [25, 'Leyenda'],
 ]
 

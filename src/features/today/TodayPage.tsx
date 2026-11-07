@@ -95,7 +95,7 @@ export function TodayPage() {
 
         <section aria-label="Resumen de hoy" className="mx-5 grid grid-cols-2 gap-3">
           <SummaryRing
-            label="Hábitos"
+            label="Misiones"
             done={habitsDone}
             total={scheduled.length}
             color="var(--color-lime)"
@@ -103,7 +103,7 @@ export function TodayPage() {
             loading={loading}
           />
           <SummaryRing
-            label="Tareas"
+            label="Encargos"
             done={doneToday.length}
             total={tasksTotal}
             color="var(--color-cyan)"
@@ -111,7 +111,7 @@ export function TodayPage() {
             loading={loading}
           />
           <SummaryRing
-            label="Gimnasio"
+            label="Forja"
             done={trainedToday ? 1 : 0}
             total={gymTotal}
             color="var(--color-flame)"
@@ -120,7 +120,7 @@ export function TodayPage() {
             emptyLabel="Día de descanso"
           />
           <SummaryRing
-            label="Salud"
+            label="Vitalidad"
             done={checkedIn ? 1 : 0}
             total={1}
             color="var(--color-pink)"

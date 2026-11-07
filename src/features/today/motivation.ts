@@ -28,9 +28,14 @@ const PHRASES = [
   'Descansar también es parte del plan.',
   'Hazlo por la versión de ti que ya lo consiguió.',
   'Cada check-in te conoce un poco mejor.',
-  'Sube de nivel en la vida real.',
+  'Sube de nivel en la vida real, no solo en el juego.',
   'No esperes a tener ganas: las ganas llegan al empezar.',
   'Lo has hecho antes. Puedes hacerlo hoy.',
+  'Cada hábito cumplido es un golpe al jefe de la semana.',
+  'Los cazadores no nacen fuertes: suben de nivel.',
+  'Ningún portal se cierra solo. Entra.',
+  'El rango E también fue el primer paso de todo rango S.',
+  'Tu equipo no te hace fuerte; tus días sí.',
 ] as const
 
 /** Same phrase all day, a different one each day of the year. */

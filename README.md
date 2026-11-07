@@ -46,8 +46,9 @@ Every XP event hits the boss of the current ISO week (user timezone). The damage
 gear and class of that moment and is deleted with its XP event, so undoing a habit undoes the hit. Missing a habit never
 hurts. A defeated boss is claimed once with `claim_boss_loot` (an unowned item of at least its rarity, plus XP). Levels
 unlock equipment slots, a class, harder boss tiers and cosmetics. Bosses, items, classes and cosmetics live in `game_*`
-catalog tables, so new content ships as a migration. Boss art lives in `public/hero/bosses/<code>.webp` (original images generated with Higgsfield);
-a test checks there is one per boss. Portal and hunter ranks E→S map to boss tiers 1–6. `supabase/tests/hero_logic.sql` covers damage, undo, loot, locks
+catalog tables, so new content ships as a migration. Original artwork generated with Higgsfield lives in `public/hero/`:
+`bosses/`, `avatars/` (hunter portraits), `items/` and `classes/` (emblems), one `<code>.webp` per catalog row;
+a test checks every boss, avatar, item and class seeded by the migration has its image, so new content needs its art. Portal and hunter ranks E→S map to boss tiers 1–6. The hunter theme reaches the rest of the app too: level titles (Despertado → Leyenda), achievement names and the level card on Today and Profile use the same System look. `supabase/tests/hero_logic.sql` covers damage, undo, loot, locks
 and RLS.
 
 ## Reminders and push
@@ -64,7 +65,7 @@ pipeline against a sink endpoint.
 An installed iPhone web app cannot read Apple Health, so steps arrive through an iOS Shortcut named **MyLife Pasos**:
 *Find Health Samples* (steps, today, grouped by day) → *Calculate Statistics* (sum) → *Get Contents of URL* POSTing
 `{ "p_token", "p_steps" }` to `/rest/v1/rpc/ingest_steps` with the publishable key in the `apikey` header. The token is
-generated in the app (**Salud → Pasos hoy → Conectar**); only its SHA-256 is stored, in `private.steps_tokens`.
+generated in the app (**Vitalidad → Pasos hoy → Conectar**); only its SHA-256 is stored, in `private.steps_tokens`.
 `ingest_steps` writes `health_logs.steps` for today in the user's timezone. The **Actualizar** button runs the Shortcut via
 `shortcuts://run-shortcut`; iOS only lets Shortcuts read Health while the iPhone is unlocked, so scheduled automations can miss
 a run. `supabase/tests/steps_logic.sql` covers the token, the ingest and RLS.

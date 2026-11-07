@@ -19,7 +19,7 @@ export function SavingsPage() {
       <header className="flex items-end justify-between gap-4 px-5 pt-6 pb-4">
         <div>
           <Link to="/dinero" className="text-xs font-semibold tracking-wider text-muted uppercase">
-            ‹ Dinero
+            ‹ Tesoro
           </Link>
           <h1 className="font-display text-3xl font-bold tracking-tight">Metas de ahorro</h1>
         </div>

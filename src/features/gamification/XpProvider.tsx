@@ -134,7 +134,7 @@ function LevelUpOverlay({ level, onClose }: { level: number; onClose: () => void
           {level}
         </p>
         <p className="text-lg font-semibold">{titleForLevel(level)}</p>
-        <p className="mt-2 text-sm text-muted">Cada día cuenta. Sigue así.</p>
+        <p className="mt-2 text-sm text-muted">Tu poder crece. El próximo portal te espera.</p>
         <button
           type="button"
           autoFocus

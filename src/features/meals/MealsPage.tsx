@@ -58,7 +58,7 @@ export function MealsPage() {
       <header className="flex items-end justify-between gap-4 px-5 pt-6 pb-4">
         <div>
           <Link to="/salud" className="text-xs font-semibold tracking-wider text-muted uppercase">
-            ‹ Salud
+            ‹ Vitalidad
           </Link>
           <h1 className="font-display text-3xl font-bold tracking-tight">Comidas</h1>
         </div>
@@ -189,7 +189,7 @@ function GoalSheet({ open, onClose, profile }: { open: boolean; onClose: () => v
         <p className="text-sm text-muted">
           {latestWeight
             ? `Con tu último peso (${latestWeight.toLocaleString('es-ES')} kg), 1,6 g por kilo son ${suggestion} g, una referencia habitual si entrenas fuerza.`
-            : `Una referencia habitual si entrenas fuerza es 1,6 g por kilo de peso. Apunta tu peso en Salud para calcularlo.`}
+            : `Una referencia habitual si entrenas fuerza es 1,6 g por kilo de peso. Apunta tu peso en Vitalidad para calcularlo.`}
         </p>
         <button
           type="button"

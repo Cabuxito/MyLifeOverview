@@ -1,9 +1,9 @@
-import { auraColor } from './heroLogic'
+import { auraColor, avatarImage } from './heroLogic'
 
 const LEGEND_RING = 'conic-gradient(var(--color-lime), var(--color-cyan), var(--color-violet), var(--color-pink), var(--color-flame), var(--color-lime))'
 
-/** The hero's emoji inside its aura ring. */
-export function HeroAvatar({ emoji, aura, size = 72 }: { emoji: string; aura: string; size?: number }) {
+/** The hunter's portrait inside its aura ring. */
+export function HeroAvatar({ code, aura, size = 72 }: { code: string; aura: string; size?: number }) {
   const color = auraColor(aura)
   return (
     <span
@@ -16,12 +16,7 @@ export function HeroAvatar({ emoji, aura, size = 72 }: { emoji: string; aura: st
         boxShadow: aura === 'line' ? undefined : `0 0 ${Math.round(size / 3)}px -4px ${color}`,
       }}
     >
-      <span
-        className="flex h-full w-full items-center justify-center rounded-full bg-surface-2 leading-none"
-        style={{ fontSize: size * 0.5 }}
-      >
-        {emoji}
-      </span>
+      <img src={avatarImage(code)} alt="" width={size} height={size} className="h-full w-full rounded-full bg-black object-cover" />
     </span>
   )
 }
