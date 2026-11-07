@@ -125,22 +125,6 @@ export function budgetProgress(budgets: Budget[], byCategory: Map<string, number
   return { lines, totalBudget, totalSpent, within: totalSpent <= totalBudget }
 }
 
-/** Average monthly spend per category over the `months` full months before `key` (a budget hint). */
-export function averageMonthlySpend(
-  transactions: FinanceTransaction[],
-  categories: Map<string, FinanceCategory>,
-  key: string,
-  months = 3,
-): Map<string, number> {
-  const totals = new Map<string, number>()
-  for (let i = 1; i <= months; i++) {
-    for (const [id, value] of monthSummary(transactions, categories, shiftMonth(key, -i)).byCategory) {
-      totals.set(id, (totals.get(id) ?? 0) + value)
-    }
-  }
-  return new Map([...totals].map(([id, total]) => [id, round2(total / months)]))
-}
-
 export interface DayGroup {
   date: string
   items: FinanceTransaction[]
