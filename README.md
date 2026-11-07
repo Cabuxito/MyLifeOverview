@@ -41,7 +41,7 @@ XP rules and RLS isolation between two users and rolls everything back.
 
 `/heroe` turns the XP ledger into an RPG character (`supabase/migrations/20261107120000_hero.sql`). Stats are not stored:
 each one is the lifetime XP of its life area (`game_stats.sources`: gym → Fuerza, habits → Disciplina, tasks → Enfoque,
-check-ins → Vitalidad, finance months → Fortuna), levelled with the profile curve; each stat level adds +5% damage.
+check-ins → Vitalidad, finance months and savings goals → Fortuna, contacts → Carisma), levelled with the profile curve; each stat level adds +5% damage.
 Every XP event hits the boss of the current ISO week (user timezone). The damage is snapshotted in `boss_hits` with the
 gear and class of that moment and is deleted with its XP event, so undoing a habit undoes the hit. Missing a habit never
 hurts. A defeated boss is claimed once with `claim_boss_loot` (an unowned item of at least its rarity, plus XP). Levels

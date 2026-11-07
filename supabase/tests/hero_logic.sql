@@ -162,7 +162,14 @@ begin
   assert (select damage from public.boss_hits order by created_at desc, xp_event_id desc limit 1) = 17,
     'equipped gear boosts the next hit';
   assert (select bonus_pct from public.hero_stats() where stat = 'enfoque') = 10, 'hero_stats reports the bonus';
-  assert (select count(*) from public.hero_stats()) = 5, 'five stats';
+  assert (select count(*) from public.hero_stats()) = 6, 'six stats';
+
+  -- Sources added after the hero (people, savings goals) train their own stats too
+  execute 'reset role';
+  perform private.award_xp(a, 'contact', 'pablo:today', 10);
+  execute 'set local role authenticated';
+  assert (select stat || ':' || damage from public.boss_hits order by xp_event_id desc limit 1) = 'carisma:10',
+    'a contact hits as carisma';
 
   -- Another user sees none of it, and meets a harder boss at level 3
   perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);

@@ -72,7 +72,8 @@ insert into public.game_stats (code, name, icon, description, sources, sort_orde
   ('disciplina', 'Disciplina', '🔥', 'Hábitos cumplidos y rachas', '{habit,habit_streak}', 2),
   ('enfoque', 'Enfoque', '🎯', 'Tareas completadas', '{task}', 3),
   ('vitalidad', 'Vitalidad', '❤️', 'Check-ins de salud', '{health}', 4),
-  ('fortuna', 'Fortuna', '🪙', 'Meses dentro del presupuesto y ahorrando', '{budget_month,savings_month}', 5);
+  ('fortuna', 'Fortuna', '🪙', 'Presupuesto, ahorro y metas de ahorro cumplidas', '{budget_month,savings_month,savings_goal}', 5),
+  ('carisma', 'Carisma', '🤝', 'Contactos con tu gente', '{contact}', 6);
 
 insert into public.game_slots (code, name, icon, min_level) values
   ('weapon', 'Arma', '🗡️', 1),
@@ -198,7 +199,7 @@ create view public.boss_progress with (security_invoker = true) as
 alter table public.xp_events drop constraint xp_events_source_check;
 alter table public.xp_events add constraint xp_events_source_check
   check (source in ('habit', 'habit_streak', 'task', 'workout', 'pr', 'health', 'achievement', 'budget_month',
-                    'savings_month', 'boss'));
+                    'savings_month', 'savings_goal', 'contact', 'boss'));
 
 -- ───────────────────────── Rules ─────────────────────────
 create or replace function private.rarity_rank(p_rarity text)
@@ -404,6 +405,10 @@ $$;
 create trigger heroes_created
   after insert on public.heroes
   for each row execute function private.on_hero_created();
+
+revoke execute on function private.rarity_rank(text), private.hero_stats(uuid), private.ensure_encounter(uuid),
+  private.hit_boss(public.xp_events), private.on_xp_event_hit(), private.validate_hero(), private.on_hero_created()
+  from public, anon, authenticated;
 
 -- ───────────────────────── API ─────────────────────────
 create or replace function public.hero_stats()
