@@ -62,6 +62,16 @@ describe('BossCard', () => {
     expect(screen.queryByRole('button', { name: /Reclamar botín/ })).not.toBeInTheDocument()
   })
 
+  it('animates a new hit with its damage, but not the first reading', () => {
+    const props = { catalog, todayIso: '2026-11-07', claiming: false, onClaim: vi.fn() }
+    const at = (damage: number) => ({ current: encounter('now', '2026-11-02', damage), encounters: [encounter('now', '2026-11-02', damage)], hits: [] })
+    const { rerender } = render(<BossCard {...props} bosses={at(63)} />)
+    expect(screen.queryByText('−63')).not.toBeInTheDocument()
+
+    rerender(<BossCard {...props} bosses={at(79)} />)
+    expect(screen.getByText('−16')).toBeInTheDocument()
+  })
+
   it('offers the loot of this week and of a boss beaten last week', async () => {
     const onClaim = vi.fn()
     render(
@@ -91,8 +101,8 @@ describe('HeroForm', () => {
     expect(screen.getByRole('button', { name: 'Autómata, se desbloquea en el nivel 10' })).toBeDisabled()
     expect(screen.queryByRole('group', { name: 'Clase' })).not.toBeInTheDocument()
 
-    await userEvent.type(screen.getByLabelText('Nombre del héroe'), '  Ana  ')
-    await userEvent.click(screen.getByRole('button', { name: 'Crear héroe' }))
+    await userEvent.type(screen.getByLabelText('Nombre de cazador'), '  Ana  ')
+    await userEvent.click(screen.getByRole('button', { name: 'Aceptar y despertar' }))
     expect(onSubmit).toHaveBeenCalledWith({ name: 'Ana', avatar_code: 'avatar_mage', aura_code: 'aura_lime', class_code: null })
   })
 })

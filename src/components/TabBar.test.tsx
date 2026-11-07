@@ -8,18 +8,22 @@ describe('TabBar', () => {
   it('renders one link per section', () => {
     render(
       <MemoryRouter>
-        <TabBar />
+        <TabBar center={<span>Centro</span>} />
       </MemoryRouter>,
     )
     const links = screen.getAllByRole('link')
     expect(links.map((l) => l.textContent)).toEqual(TABS.map((t) => t.label))
     expect(links.map((l) => l.getAttribute('href'))).toEqual(['/', '/gym', '/habitos', '/salud', '/dinero', '/perfil'])
+    // the centre action sits in the middle of the bar
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'Hoy', 'Gym', 'Hábitos', 'Centro', 'Salud', 'Dinero', 'Perfil',
+    ])
   })
 
   it('marks only the current section as active', () => {
     render(
       <MemoryRouter initialEntries={['/gym']}>
-        <TabBar />
+        <TabBar center={null} />
       </MemoryRouter>,
     )
     expect(screen.getByRole('link', { name: 'Gym' })).toHaveAttribute('aria-current', 'page')

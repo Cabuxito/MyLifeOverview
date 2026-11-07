@@ -43,7 +43,7 @@ export function HeroForm({ catalog, level, hero, pending, error, onSubmit }: Her
       </div>
 
       <label className="block">
-        <span className="text-sm font-medium text-muted">Nombre del héroe</span>
+        <span className="text-sm font-medium text-muted">Nombre de cazador</span>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -68,7 +68,7 @@ export function HeroForm({ catalog, level, hero, pending, error, onSubmit }: Her
                 aria-pressed={avatar === a.code}
                 aria-label={locked ? `${a.name}, se desbloquea en el nivel ${a.min_level}` : a.name}
                 className={`flex aspect-square flex-col items-center justify-center rounded-2xl text-2xl ${
-                  avatar === a.code ? 'bg-surface-2 ring-2 ring-lime' : 'bg-bg'
+                  avatar === a.code ? 'bg-surface-2 ring-2 ring-system' : 'bg-bg'
                 } disabled:opacity-40`}
               >
                 <span aria-hidden="true">{locked ? '🔒' : a.value}</span>
@@ -92,7 +92,7 @@ export function HeroForm({ catalog, level, hero, pending, error, onSubmit }: Her
                 onClick={() => setAura(a.code)}
                 aria-pressed={aura === a.code}
                 aria-label={locked ? `${a.name}, se desbloquea en el nivel ${a.min_level}` : a.name}
-                className={`flex flex-col items-center gap-1 rounded-2xl p-1.5 ${aura === a.code ? 'bg-surface-2 ring-2 ring-lime' : ''} disabled:opacity-40`}
+                className={`flex flex-col items-center gap-1 rounded-2xl p-1.5 ${aura === a.code ? 'bg-surface-2 ring-2 ring-system' : ''} disabled:opacity-40`}
               >
                 {locked ? (
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-bg text-sm" aria-hidden="true">
@@ -123,7 +123,7 @@ export function HeroForm({ catalog, level, hero, pending, error, onSubmit }: Her
                   onClick={() => setKlass(c.code)}
                   aria-pressed={klass === c.code}
                   className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left ${
-                    klass === c.code ? 'bg-surface-2 ring-2 ring-lime' : 'bg-bg'
+                    klass === c.code ? 'bg-surface-2 ring-2 ring-system' : 'bg-bg'
                   } disabled:opacity-40`}
                 >
                   <span className="text-2xl" aria-hidden="true">
@@ -150,9 +150,9 @@ export function HeroForm({ catalog, level, hero, pending, error, onSubmit }: Her
       <button
         type="submit"
         disabled={!name.trim() || pending}
-        className="w-full rounded-2xl bg-lime py-3 font-semibold text-bg disabled:opacity-40"
+        className="w-full rounded-2xl bg-system py-3 font-semibold text-bg disabled:opacity-40"
       >
-        {pending ? 'Guardando…' : hero ? 'Guardar' : 'Crear héroe'}
+        {pending ? 'Guardando…' : hero ? 'Guardar' : 'Aceptar y despertar'}
       </button>
     </form>
   )

@@ -6,6 +6,7 @@ import { TabBar } from '../components/TabBar'
 import { UpdatePrompt } from '../components/UpdatePrompt'
 import { XpProvider } from '../features/gamification/XpProvider'
 import { BossHitWatcher } from '../features/hero/BossHitWatcher'
+import { PortalButton } from '../features/hero/PortalButton'
 
 export function Layout() {
   return (
@@ -17,7 +18,7 @@ export function Layout() {
             <Outlet />
           </Suspense>
         </main>
-        <TabBar />
+        <TabBar center={<PortalButton />} />
         <InstallHint />
         <UpdatePrompt />
       </div>

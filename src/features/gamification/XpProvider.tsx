@@ -105,7 +105,7 @@ export function XpProvider({ children }: { children: ReactNode }) {
           ) : (
             <div
               key={t.id}
-              className="animate-xp-float rounded-full border border-pink/50 bg-bg/90 px-4 py-1.5 text-sm font-bold text-pink backdrop-blur"
+              className="animate-xp-float rounded-full border border-system/60 bg-bg/90 px-4 py-1.5 text-sm font-bold text-system shadow-glow-system backdrop-blur"
             >
               ⚔️ −{t.amount}
               <span className="ml-1.5 font-medium text-ink">{t.label}</span>
@@ -127,8 +127,9 @@ function LevelUpOverlay({ level, onClose }: { level: number; onClose: () => void
       className="fixed inset-0 z-[60] flex items-center justify-center bg-bg/80 px-8 backdrop-blur-md"
       onClick={onClose}
     >
-      <div className="animate-pop-in w-full max-w-xs rounded-3xl border border-lime/40 bg-surface p-7 text-center shadow-glow-lime">
-        <p className="text-sm font-semibold tracking-widest text-muted uppercase">¡Subes de nivel!</p>
+      <div className="system-window animate-system-open w-full max-w-xs rounded-2xl p-7 text-center">
+        <p className="text-xs font-bold tracking-[0.25em] text-system uppercase">[ Sistema ]</p>
+        <p className="mt-1 text-sm font-semibold tracking-widest text-muted uppercase">¡Has subido de nivel!</p>
         <p id="levelup-title" className="text-gradient font-display my-2 text-7xl font-black">
           {level}
         </p>
@@ -138,7 +139,7 @@ function LevelUpOverlay({ level, onClose }: { level: number; onClose: () => void
           type="button"
           autoFocus
           onClick={onClose}
-          className="mt-6 w-full rounded-2xl bg-lime py-3 font-semibold text-bg"
+          className="mt-6 w-full rounded-xl bg-system py-3 font-semibold text-bg"
         >
           ¡Vamos!
         </button>

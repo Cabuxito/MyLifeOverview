@@ -1,15 +1,21 @@
 import { describe, expect, it } from 'vitest'
+import heroSql from '../../../supabase/migrations/20261107004610_hero.sql?raw'
 import {
   auraColor,
+  bossImage,
   bossState,
   byCode,
   damageByStat,
   daysLeftInWeek,
+  hunterRank,
   newHit,
+  rankForTier,
   upcomingUnlocks,
   type BossProgress,
   type GameCatalog,
 } from './heroLogic'
+
+const bossFiles = import.meta.glob('/public/hero/bosses/*.webp')
 
 const progress = (damage: number, claimed_at: string | null = null): BossProgress => ({
   id: 'e1',
@@ -105,12 +111,35 @@ describe('upcomingUnlocks', () => {
       { level: 3, icon: '🧝', label: 'Aspecto: Elfo' },
       { level: 5, icon: '🎭', label: 'Elige tu clase' },
       { level: 5, icon: '✨', label: 'Aura rosa' },
-      { level: 6, icon: '⚔️', label: 'Jefes de rango 3: botín raro' },
+      { level: 6, icon: '⚔️', label: 'Portales de rango C: botín raro' },
     ])
   })
 
   it('is empty once everything is unlocked', () => {
     expect(upcomingUnlocks(6, catalog)).toEqual([])
+  })
+})
+
+describe('ranks', () => {
+  it('maps boss tiers to portal ranks E…S and fails past S', () => {
+    expect([1, 2, 3, 4, 5, 6].map(rankForTier)).toEqual(['E', 'D', 'C', 'B', 'A', 'S'])
+    expect(() => rankForTier(7)).toThrow('No rank for boss tier 7')
+  })
+
+  it('ranks the hunter by the hardest portal their level opens', () => {
+    expect(hunterRank(1, catalog.bosses)).toBe('E')
+    expect(hunterRank(5, catalog.bosses)).toBe('E')
+    expect(hunterRank(6, catalog.bosses)).toBe('C')
+  })
+})
+
+describe('boss art', () => {
+  it('ships one image per boss of the catalog migration', () => {
+    const block = heroSql.slice(heroSql.indexOf('insert into public.game_bosses'), heroSql.indexOf('insert into public.game_cosmetics'))
+    const codes = [...block.matchAll(/\(\s*'([a-z_]+)'/g)].map((m) => m[1])
+    expect(codes).toHaveLength(12)
+    const shipped = Object.keys(bossFiles).map((path) => path.replace('/public', ''))
+    for (const code of codes) expect(shipped, code).toContain(bossImage(code))
   })
 })
 

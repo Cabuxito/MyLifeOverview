@@ -39,14 +39,15 @@ XP rules and RLS isolation between two users and rolls everything back.
 
 ## Hero mode
 
-`/heroe` turns the XP ledger into an RPG character (`supabase/migrations/20261107004610_hero.sql`). Stats are not stored:
+`/cazador` (the raised **Portal** button in the tab bar) turns the XP ledger into a hunter-themed RPG character (`supabase/migrations/20261107004610_hero.sql`). Stats are not stored:
 each one is the lifetime XP of its life area (`game_stats.sources`: gym → Fuerza, habits → Disciplina, tasks → Enfoque,
 check-ins → Vitalidad, finance months and savings goals → Fortuna, contacts → Carisma), levelled with the profile curve; each stat level adds +5% damage.
 Every XP event hits the boss of the current ISO week (user timezone). The damage is snapshotted in `boss_hits` with the
 gear and class of that moment and is deleted with its XP event, so undoing a habit undoes the hit. Missing a habit never
 hurts. A defeated boss is claimed once with `claim_boss_loot` (an unowned item of at least its rarity, plus XP). Levels
 unlock equipment slots, a class, harder boss tiers and cosmetics. Bosses, items, classes and cosmetics live in `game_*`
-catalog tables, so new content ships as a migration. `supabase/tests/hero_logic.sql` covers damage, undo, loot, locks
+catalog tables, so new content ships as a migration. Boss art lives in `public/hero/bosses/<code>.webp` (original images generated with Higgsfield);
+a test checks there is one per boss. Portal and hunter ranks E→S map to boss tiers 1–6. `supabase/tests/hero_logic.sql` covers damage, undo, loot, locks
 and RLS.
 
 ## Reminders and push

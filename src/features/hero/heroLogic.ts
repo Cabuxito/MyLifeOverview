@@ -42,6 +42,28 @@ export const SLOT_COLUMN: Record<SlotCode, 'weapon_code' | 'armor_code' | 'acces
   accessory: 'accessory_code',
 }
 
+/** Portal and hunter ranks, one per boss tier (tier 1 = E … tier 6 = S). */
+export const RANKS = ['E', 'D', 'C', 'B', 'A', 'S'] as const
+export type Rank = (typeof RANKS)[number]
+
+export function rankForTier(tier: number): Rank {
+  const rank = RANKS[tier - 1]
+  if (!rank) throw new Error(`No rank for boss tier ${tier}`)
+  return rank
+}
+
+/** A hunter's rank is the rank of the hardest portal their level opens. */
+export function hunterRank(level: number, bosses: GameBoss[]): Rank {
+  const tiers = bosses.filter((b) => b.min_level <= level).map((b) => b.tier)
+  if (tiers.length === 0) throw new Error(`No portal opens at level ${level}`)
+  return rankForTier(Math.max(...tiers))
+}
+
+/** Artwork in public/hero/bosses, one per boss code. */
+export function bossImage(code: string): string {
+  return `/hero/bosses/${code}.webp`
+}
+
 /** Looks a code up in a catalog list; a missing code means app and database are out of sync. */
 export function byCode<T extends { code: string }>(list: T[], code: string): T {
   const found = list.find((x) => x.code === code)
@@ -111,7 +133,7 @@ export function upcomingUnlocks(level: number, catalog: GameCatalog): Unlock[] {
     unlocks.push({
       level: boss.min_level,
       icon: '⚔️',
-      label: `Jefes de rango ${tier}: botín ${RARITY_LABEL[boss.loot_rarity].toLowerCase()}`,
+      label: `Portales de rango ${rankForTier(tier)}: botín ${RARITY_LABEL[boss.loot_rarity].toLowerCase()}`,
     })
   }
   for (const c of catalog.cosmetics) {

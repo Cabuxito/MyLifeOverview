@@ -33,22 +33,6 @@ export function ProfilePage() {
         <AchievementsSection />
 
         <Link
-          to="/heroe"
-          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
-        >
-          <span className="text-2xl" aria-hidden="true">
-            ⚔️
-          </span>
-          <span className="flex-1">
-            <span className="block font-semibold">Tu héroe</span>
-            <span className="text-sm text-muted">Jefe semanal, equipo, clase y próximas metas</span>
-          </span>
-          <span className="text-muted" aria-hidden="true">
-            ›
-          </span>
-        </Link>
-
-        <Link
           to="/recordatorios"
           className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
         >
