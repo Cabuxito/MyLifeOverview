@@ -47,7 +47,7 @@ const catalog: GameCatalog = {
   ],
   classes: [
     { code: 'monje', name: 'Monje', icon: '🧘', description: '', stat: 'disciplina', bonus_pct: 25, min_level: 5 },
-    { code: 'sabio', name: 'Sabio', icon: '📜', description: '', stat: 'enfoque', bonus_pct: 25, min_level: 5 },
+    { code: 'sabio', name: 'Arcanista', icon: '📜', description: '', stat: 'enfoque', bonus_pct: 25, min_level: 5 },
   ],
   items: [],
   bosses: [

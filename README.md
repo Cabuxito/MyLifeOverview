@@ -48,7 +48,7 @@ hurts. A defeated boss is claimed once with `claim_boss_loot` (an unowned item o
 unlock equipment slots, a class, harder boss tiers and cosmetics. Bosses, items, classes and cosmetics live in `game_*`
 catalog tables, so new content ships as a migration. Original artwork generated with Higgsfield lives in `public/hero/`:
 `bosses/`, `avatars/` (hunter portraits), `items/` and `classes/` (emblems), one `<code>.webp` per catalog row;
-a test checks every boss, avatar, item and class seeded by the migration has its image, so new content needs its art. Portal and hunter ranks E→S map to boss tiers 1–6. `supabase/tests/hero_logic.sql` covers damage, undo, loot, locks
+a test checks every boss, avatar, item and class seeded by the migration has its image, so new content needs its art. Portal and hunter ranks E→S map to boss tiers 1–6. The hunter theme reaches the rest of the app too: level titles (Despertado → Leyenda), achievement names and the level card on Today and Profile use the same System look. `supabase/tests/hero_logic.sql` covers damage, undo, loot, locks
 and RLS.
 
 ## Reminders and push

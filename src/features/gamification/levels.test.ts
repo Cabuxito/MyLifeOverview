@@ -29,8 +29,8 @@ describe('levels', () => {
   })
 
   it('names levels', () => {
-    expect(titleForLevel(1)).toBe('Novato')
-    expect(titleForLevel(4)).toBe('Constante')
+    expect(titleForLevel(1)).toBe('Despertado')
+    expect(titleForLevel(4)).toBe('Rastreador')
     expect(titleForLevel(30)).toBe('Leyenda')
   })
 })

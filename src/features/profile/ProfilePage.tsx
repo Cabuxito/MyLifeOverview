@@ -21,7 +21,7 @@ export function ProfilePage() {
       <PageHeader title="Perfil" />
       <div className="space-y-4">
         {profile && (
-          <section className="mx-5 flex items-center gap-4 rounded-3xl border border-line bg-surface p-5">
+          <section className="system-window mx-5 flex items-center gap-4 rounded-3xl p-5">
             <div className="text-gradient font-display text-5xl font-black">{levelProgress(profile.xp_total).level}</div>
             <div>
               <p className="font-semibold">{titleForLevel(profile.level)}</p>
