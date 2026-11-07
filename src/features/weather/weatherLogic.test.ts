@@ -66,11 +66,11 @@ describe('helpers', () => {
     expect(condition(1, 0.5).icon).toBe('🌦️')
   })
 
-  it('builds the DMI URL and falls back to Copenhagen', () => {
+  it('builds the DMI URL and falls back to Sønderborg', () => {
     expect(forecastUrl(cityById('aarhus'))).toBe(
       'https://opendataapi.dmi.dk/v1/forecastedr/collections/harmonie_dini_sf/position?coords=POINT(10.211%2056.157)&crs=crs84&parameter-name=temperature-2m,total-precipitation,wind-speed-10m,fraction-of-cloud-cover&f=GeoJSON',
     )
-    expect(cityById('atlantis').name).toBe('København')
+    expect(cityById('atlantis').name).toBe('Sønderborg')
     expect(mm(0.04)).toBe('sin lluvia')
     expect(mm(2.71)).toBe('2,7 mm')
   })
