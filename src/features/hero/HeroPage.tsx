@@ -6,8 +6,21 @@ import { toISODate } from '../../lib/dates'
 import { useNow } from '../../lib/useNow'
 import { levelProgress, titleForLevel, xpForLevel } from '../gamification/levels'
 import { useProfile } from '../gamification/useProfile'
-import { useClaimLoot, useCreateHero, useGameCatalog, useHero, useHeroBosses, useHeroItems, useHeroStats, useUpdateHero } from './api'
+import {
+  useClaimLoot,
+  useCreateHero,
+  useGameCatalog,
+  useHero,
+  useHeroBosses,
+  useHeroChest,
+  useHeroItems,
+  useHeroStats,
+  useOpenChest,
+  useUpdateHero,
+  useUpgradeItem,
+} from './api'
 import { BossCard } from './BossCard'
+import { ChestCard } from './ChestCard'
 import { EquipmentCard } from './EquipmentCard'
 import { HeroAvatar } from './HeroAvatar'
 import { HeroForm, type HeroFormValues } from './HeroForm'
@@ -75,14 +88,19 @@ function CreateHero({ catalog, level }: { catalog: GameCatalog; level: number })
 }
 
 function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: Hero; level: number; xp: number }) {
-  const todayIso = toISODate(useNow())
+  const now = useNow()
+  const todayIso = toISODate(now)
   const stats = useHeroStats(true)
   const bosses = useHeroBosses(true)
   const items = useHeroItems(true)
+  const chest = useHeroChest(true)
   const update = useUpdateHero()
   const claim = useClaimLoot()
+  const openChest = useOpenChest()
+  const upgrade = useUpgradeItem()
   const [editing, setEditing] = useState(false)
   const [loot, setLoot] = useState<{ item: string | null } | null>(null)
+  const [collected, setCollected] = useState<number | null>(null)
 
   const avatar = byCode(catalog.cosmetics, hero.avatar_code)
   const aura = byCode(catalog.cosmetics, hero.aura_code)
@@ -168,6 +186,27 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
         </p>
       )}
 
+      {chest.isError ? (
+        <LoadError onRetry={() => void chest.refetch()} />
+      ) : chest.data ? (
+        <ChestCard
+          chest={chest.data}
+          now={now}
+          avatarCode={avatar.code}
+          aura={aura.value}
+          opening={openChest.isPending}
+          collected={collected}
+          onOpen={() => openChest.mutate(undefined, { onSuccess: (shards) => setCollected(shards) })}
+        />
+      ) : (
+        <div className="mx-5 h-52 animate-pulse rounded-3xl bg-surface" />
+      )}
+      {openChest.isError && (
+        <p role="alert" className="mx-5 text-sm text-danger">
+          No se pudo abrir el cofre. Inténtalo de nuevo.
+        </p>
+      )}
+
       <section aria-label="Atributos" className="system-window mx-5 rounded-3xl p-5">
         <h2 className="text-xs font-bold tracking-[0.2em] text-system uppercase">Atributos</h2>
         {stats.data ? (
@@ -199,16 +238,20 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
         </p>
       </section>
 
-      {items.data && (
+      {items.data && chest.data && (
         <EquipmentCard
           catalog={catalog}
           hero={hero}
           level={level}
-          owned={items.data.map((i) => i.item_code)}
+          owned={items.data}
+          shards={chest.data.shards}
           saving={update.isPending}
+          upgrading={upgrade.isPending}
           onEquip={(slot, code) =>
             update.mutate({ userId: hero.user_id, changes: { [SLOT_COLUMN[slot]]: code } })
           }
+          upgradeError={upgrade.isError}
+          onUpgrade={(code) => upgrade.mutate(code)}
         />
       )}
 

@@ -1,6 +1,6 @@
 // Pure rules for the hero screen. The server is authoritative (supabase/migrations/20261107004610_hero.sql);
 // these only shape what it returns for display.
-import type { Tables, Views } from '../../lib/database.types'
+import type { Database, Tables, Views } from '../../lib/database.types'
 
 export type GameStat = Tables<'game_stats'>
 export type GameSlot = Tables<'game_slots'>
@@ -159,6 +159,58 @@ export function upcomingUnlocks(level: number, catalog: GameCatalog): Unlock[] {
     })
   }
   return unlocks.filter((u) => u.level > level).sort((a, b) => a.level - b.level)
+}
+
+export type HeroChest = Database['public']['Functions']['hero_chest']['Returns'][number]
+
+export interface ChestState {
+  /** Shards ready to collect right now. */
+  ready: number
+  /** 0..1 of the chest's capacity (hours hunted / cap). */
+  ratio: number
+  full: boolean
+  /** Hunting at this moment: has energy and the chest is not full. */
+  hunting: boolean
+  /** When hunting stops (full chest or no energy), or null when not hunting. */
+  stopsAt: Date | null
+  stopReason: 'full' | 'energy' | null
+}
+
+const HOUR = 60 * 60 * 1000
+
+/**
+ * The chest at `now`, from the server's reading (private.hero_chest): the hunter hunts from the last opening until
+ * their energy runs out, at most cap_hours, at shards_per_hour. The server recomputes it when the chest is opened.
+ */
+export function chestState(chest: HeroChest, now: Date): ChestState {
+  const opened = Date.parse(chest.opened_at)
+  const capMs = chest.cap_hours * HOUR
+  const energyEnd = chest.energy_until === null ? null : Date.parse(chest.energy_until)
+  const huntedMs = energyEnd === null ? 0 : Math.min(capMs, Math.max(0, Math.min(now.getTime(), energyEnd) - opened))
+  const full = huntedMs >= capMs
+  const hunting = !full && energyEnd !== null && energyEnd > now.getTime()
+  const fullAt = opened + capMs
+  return {
+    ready: Math.floor((chest.shards_per_hour * huntedMs) / HOUR),
+    ratio: huntedMs / capMs,
+    full,
+    hunting,
+    stopsAt: hunting ? new Date(Math.min(fullAt, energyEnd!)) : null,
+    stopReason: hunting ? (fullAt <= energyEnd! ? 'full' : 'energy') : null,
+  }
+}
+
+export const MAX_UPGRADE = 5
+
+/** An item's bonus with its upgrades: each level adds a fifth of the base, so +5 doubles it. */
+export function itemBonus(item: GameItem, upgradeLevel: number): number {
+  return (item.bonus_pct * (5 + upgradeLevel)) / 5
+}
+
+/** Shards to upgrade an item from `upgradeLevel` to the next one (public.upgrade_hero_item). */
+export function upgradeCost(upgradeLevel: number): number {
+  if (upgradeLevel >= MAX_UPGRADE) throw new Error(`Item already at +${MAX_UPGRADE}`)
+  return 100 * (upgradeLevel + 1)
 }
 
 /** Ring colour of an aura (game_cosmetics.value). */

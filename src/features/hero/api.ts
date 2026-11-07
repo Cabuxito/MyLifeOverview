@@ -3,7 +3,7 @@ import type { TablesInsert, TablesUpdate } from '../../lib/database.types'
 import { queryKeys } from '../../lib/queryKeys'
 import { supabase } from '../../lib/supabase'
 import { unwrap } from '../../lib/supabaseResult'
-import type { BossProgress, GameCatalog } from './heroLogic'
+import type { BossProgress, GameCatalog, HeroChest } from './heroLogic'
 
 /**
  * Bosses, items, classes… The catalog is data that migrations change without an app deploy, and the hero data
@@ -58,7 +58,41 @@ export function useHeroItems(enabled: boolean) {
     queryKey: queryKeys.heroItems,
     enabled,
     queryFn: async () =>
-      unwrap(await supabase.from('hero_items').select('item_code, acquired_at').order('acquired_at', { ascending: false })),
+      unwrap(
+        await supabase.from('hero_items').select('item_code, upgrade_level, acquired_at').order('acquired_at', { ascending: false }),
+      ),
+  })
+}
+
+/** The idle chest as the server sees it now; HeroChest's fields let the screen keep filling it between readings. */
+export function useHeroChest(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.heroChest,
+    enabled,
+    queryFn: async (): Promise<HeroChest> => {
+      const rows = unwrap(await supabase.rpc('hero_chest'))
+      const chest = rows[0]
+      if (!chest) throw new Error('hero_chest returned no row for an existing hero')
+      return chest
+    },
+  })
+}
+
+/** Collects the chest; resolves to the shards collected. */
+export function useOpenChest() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async () => unwrap(await supabase.rpc('open_hero_chest')),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.heroChest }),
+  })
+}
+
+/** Spends shards on one level of an owned item; its bonus feeds the stats and the chest rate. */
+export function useUpgradeItem() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (itemCode: string) => unwrap(await supabase.rpc('upgrade_hero_item', { p_item: itemCode })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.hero }),
   })
 }
 

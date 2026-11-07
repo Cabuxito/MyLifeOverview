@@ -952,9 +952,11 @@ export type Database = {
           armor_code: string | null
           aura_code: string
           avatar_code: string
+          chest_opened_at: string
           class_code: string | null
           created_at: string
           name: string
+          shards: number
           user_id: string
           weapon_code: string | null
         }
@@ -971,7 +973,7 @@ export type Database = {
         Relationships: []
       }
       hero_items: {
-        Row: { acquired_at: string; item_code: string; user_id: string }
+        Row: { acquired_at: string; item_code: string; upgrade_level: number; user_id: string }
         Insert: never
         Update: never
         Relationships: []
@@ -1017,6 +1019,19 @@ export type Database = {
       check_achievements: { Args: never; Returns: string[] }
       claim_boss_loot: { Args: { p_encounter: string }; Returns: string | null }
       ensure_week_boss: { Args: never; Returns: string }
+      hero_chest: {
+        Args: never
+        Returns: {
+          cap_hours: number
+          energy_until: string | null
+          opened_at: string
+          ready: number
+          shards: number
+          shards_per_hour: number
+        }[]
+      }
+      open_hero_chest: { Args: never; Returns: number }
+      upgrade_hero_item: { Args: { p_item: string }; Returns: number }
       hero_stats: {
         Args: never
         Returns: { bonus_pct: number; level: number; stat: string; xp: number }[]

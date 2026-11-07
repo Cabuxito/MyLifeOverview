@@ -1,9 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { BossCard } from './BossCard'
+import { EquipmentCard } from './EquipmentCard'
 import { HeroForm } from './HeroForm'
-import type { BossProgress, GameCatalog } from './heroLogic'
+import type { BossProgress, GameCatalog, Hero } from './heroLogic'
 
 const catalog: GameCatalog = {
   stats: [
@@ -104,5 +105,55 @@ describe('HeroForm', () => {
     await userEvent.type(screen.getByLabelText('Nombre de cazador'), '  Ana  ')
     await userEvent.click(screen.getByRole('button', { name: 'Aceptar y despertar' }))
     expect(onSubmit).toHaveBeenCalledWith({ name: 'Ana', avatar_code: 'avatar_mage', aura_code: 'aura_lime', class_code: null })
+  })
+})
+
+describe('EquipmentCard', () => {
+  beforeAll(() => {
+    // jsdom has no <dialog> modal support
+    HTMLDialogElement.prototype.showModal = function () {
+      this.setAttribute('open', '')
+    }
+    HTMLDialogElement.prototype.close = function () {
+      this.removeAttribute('open')
+    }
+  })
+
+  const hero: Hero = {
+    user_id: 'u',
+    name: 'Ana',
+    avatar_code: 'avatar_mage',
+    aura_code: 'aura_lime',
+    class_code: null,
+    weapon_code: 'wooden_sword',
+    armor_code: null,
+    accessory_code: null,
+    created_at: '2026-11-01T00:00:00Z',
+    shards: 0,
+    chest_opened_at: '2026-11-07T08:00:00Z',
+  }
+  const props = { catalog, hero, level: 1, saving: false, upgrading: false, upgradeError: false, onEquip: vi.fn() }
+
+  it('shows the upgraded bonus and pays the next level with shards', async () => {
+    const onUpgrade = vi.fn()
+    render(<EquipmentCard {...props} owned={[{ item_code: 'wooden_sword', upgrade_level: 2 }]} shards={300} onUpgrade={onUpgrade} />)
+    expect(screen.getByRole('button', { name: 'Arma: Espada de madera +2' })).toHaveTextContent('+7%')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Arma: Espada de madera +2' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Mejorar a +3 (+8%) · 💠 300' }))
+    expect(onUpgrade).toHaveBeenCalledWith('wooden_sword')
+  })
+
+  it('blocks upgrades without enough shards and at the cap', async () => {
+    const { unmount } = render(
+      <EquipmentCard {...props} owned={[{ item_code: 'wooden_sword', upgrade_level: 2 }]} shards={299} onUpgrade={vi.fn()} />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Arma: Espada de madera +2' }))
+    expect(screen.getByRole('button', { name: /Mejorar a \+3/ })).toBeDisabled()
+    unmount()
+
+    render(<EquipmentCard {...props} owned={[{ item_code: 'wooden_sword', upgrade_level: 5 }]} shards={9999} onUpgrade={vi.fn()} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Arma: Espada de madera +5' }))
+    expect(screen.getByRole('button', { name: 'Mejora máxima (+5)' })).toBeDisabled()
   })
 })
