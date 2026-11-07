@@ -26,6 +26,7 @@ export const SiriPage = lazy(() => import('../features/capture/SiriPage').then((
 export const SavingsPage = lazy(() => import('../features/finance/SavingsPage').then((m) => ({ default: m.SavingsPage })))
 export const PeoplePage = lazy(() => import('../features/people/PeoplePage').then((m) => ({ default: m.PeoplePage })))
 export const DocumentsPage = lazy(() => import('../features/documents/DocumentsPage').then((m) => ({ default: m.DocumentsPage })))
+export const MenuPage = lazy(() => import('../features/menu/MenuPage').then((m) => ({ default: m.MenuPage })))
 export const SearchPage = lazy(() => import('../features/search/SearchPage').then((m) => ({ default: m.SearchPage })))
 export const MealsPage = lazy(() => import('../features/meals/MealsPage').then((m) => ({ default: m.MealsPage })))
 export const InsightsPage =lazy(() => import('../features/insights/InsightsPage').then((m) => ({ default: m.InsightsPage })))

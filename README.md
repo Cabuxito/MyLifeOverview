@@ -37,6 +37,12 @@ schema (not exposed through the Data API) award and revoke rows in the `xp_event
 on that ledger keeps `profiles.xp_total` / `level` in sync. `supabase/tests/db_logic.sql` checks the
 XP rules and RLS isolation between two users and rolls everything back.
 
+## Navigation
+
+The tab bar holds the daily sections (Base, Forja, Misiones, Vitalidad, Tesoro), the Portal and **Menú** (`/menu`), which lists every
+screen grouped. The menu is built from the search index (`PAGES` in `src/features/search/searchLogic.ts`), and a test fails if a
+screen is missing from it, so a new screen needs a `PAGES` entry and a menu group.
+
 ## Hero mode
 
 `/cazador` (the raised **Portal** button in the tab bar) turns the XP ledger into a hunter-themed RPG character (`supabase/migrations/20261107004610_hero.sql`). Stats are not stored:
