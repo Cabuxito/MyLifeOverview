@@ -65,7 +65,7 @@ become XP, so the level keeps measuring real life. Nothing ticks on the server: 
 opened and until when the hunter has energy, the app fills the bar from that, and `open_hero_chest()` recomputes it.
 `supabase/tests/hero_chest_logic.sql` covers energy, the cap, opening once, upgrades and RLS.
 When the chest fills, the same every-minute cron that sends reminders sends one "Cofre lleno" push
-(`supabase/migrations/20261107200000_chest_push.sql`): `claim_full_chests()` returns full chests not announced yet and marks
+(`supabase/migrations/20261107193144_chest_push.sql`): `claim_full_chests()` returns full chests not announced yet and marks
 them in the same statement, never between 22:00 and 08:00 in the user's timezone (a chest full at night is announced at 8).
 A chest that stopped for lack of energy is not full and is not announced. `supabase/tests/chest_push_logic.sql` covers it.
 
