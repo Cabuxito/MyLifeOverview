@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest'
 import heroSql from '../../../supabase/migrations/20261107004610_hero.sql?raw'
 import {
   auraColor,
+  avatarImage,
   bossImage,
   bossState,
   byCode,
+  classImage,
   damageByStat,
   daysLeftInWeek,
   hunterRank,
+  itemImage,
   newHit,
   rankForTier,
   upcomingUnlocks,
@@ -15,7 +18,16 @@ import {
   type GameCatalog,
 } from './heroLogic'
 
-const bossFiles = import.meta.glob('/public/hero/bosses/*.webp')
+const artFiles = Object.keys(import.meta.glob('/public/hero/**/*.webp')).map((path) => path.replace('/public', ''))
+
+/** Codes of the rows the hero migration seeds into a catalog table, up to the `until` statement. */
+function seededCodes(table: string, until: string): string[] {
+  const start = heroSql.indexOf(`insert into public.${table}`)
+  const end = heroSql.indexOf(until, start)
+  if (start === -1 || end === -1) throw new Error(`No seed block for ${table}`)
+  const block = heroSql.slice(start, end)
+  return [...block.matchAll(/\(\s*'([a-z_]+)'/g)].map((m) => m[1])
+}
 
 const progress = (damage: number, claimed_at: string | null = null): BossProgress => ({
   id: 'e1',
@@ -133,13 +145,15 @@ describe('ranks', () => {
   })
 })
 
-describe('boss art', () => {
-  it('ships one image per boss of the catalog migration', () => {
-    const block = heroSql.slice(heroSql.indexOf('insert into public.game_bosses'), heroSql.indexOf('insert into public.game_cosmetics'))
-    const codes = [...block.matchAll(/\(\s*'([a-z_]+)'/g)].map((m) => m[1])
-    expect(codes).toHaveLength(12)
-    const shipped = Object.keys(bossFiles).map((path) => path.replace('/public', ''))
-    for (const code of codes) expect(shipped, code).toContain(bossImage(code))
+describe('game art', () => {
+  it.each([
+    ['boss', seededCodes('game_bosses', 'insert into public.game_cosmetics'), bossImage, 12],
+    ['class', seededCodes('game_classes', 'insert into public.game_items'), classImage, 5],
+    ['item', seededCodes('game_items', 'insert into public.game_bosses'), itemImage, 22],
+    ['avatar', seededCodes('game_cosmetics', 'create table public.heroes').filter((c) => c.startsWith('avatar_')), avatarImage, 10],
+  ])('ships one %s image per row of the catalog migration', (_, codes, image, count) => {
+    expect(codes).toHaveLength(count)
+    for (const code of codes) expect(artFiles, code).toContain(image(code))
   })
 })
 

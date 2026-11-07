@@ -43,7 +43,7 @@ export function HeroTodayCard() {
   return (
     <Link to="/cazador" aria-label={`Portal de rango ${rankForTier(boss.tier)}: ${boss.name}`} className="system-window mx-5 block rounded-3xl p-4">
       <div className="flex items-center gap-3">
-        <HeroAvatar emoji={avatar.value} aura={aura.value} size={44} />
+        <HeroAvatar code={avatar.code} aura={aura.value} size={44} />
         <span className="text-xs font-black text-system" aria-hidden="true">
           VS
         </span>

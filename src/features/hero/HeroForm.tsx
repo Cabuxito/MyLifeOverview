@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { HeroAvatar } from './HeroAvatar'
-import type { GameCatalog, Hero } from './heroLogic'
+import { avatarImage, classImage, type GameCatalog, type Hero } from './heroLogic'
 
 export interface HeroFormValues {
   name: string
@@ -28,7 +28,6 @@ export function HeroForm({ catalog, level, hero, pending, error, onSubmit }: Her
   const [aura, setAura] = useState(hero?.aura_code ?? auras[0].code)
   const [klass, setKlass] = useState<string | null>(hero?.class_code ?? null)
 
-  const avatarValue = avatars.find((a) => a.code === avatar)!.value
   const auraValue = auras.find((a) => a.code === aura)!.value
 
   const submit = (e: FormEvent) => {
@@ -39,7 +38,7 @@ export function HeroForm({ catalog, level, hero, pending, error, onSubmit }: Her
   return (
     <form onSubmit={submit} className="space-y-5">
       <div className="flex justify-center py-1">
-        <HeroAvatar emoji={avatarValue} aura={auraValue} size={88} />
+        <HeroAvatar code={avatar} aura={auraValue} size={112} />
       </div>
 
       <label className="block">
@@ -67,12 +66,23 @@ export function HeroForm({ catalog, level, hero, pending, error, onSubmit }: Her
                 onClick={() => setAvatar(a.code)}
                 aria-pressed={avatar === a.code}
                 aria-label={locked ? `${a.name}, se desbloquea en el nivel ${a.min_level}` : a.name}
-                className={`flex aspect-square flex-col items-center justify-center rounded-2xl text-2xl ${
-                  avatar === a.code ? 'bg-surface-2 ring-2 ring-system' : 'bg-bg'
-                } disabled:opacity-40`}
+                className={`relative aspect-square overflow-hidden rounded-2xl bg-black ${
+                  avatar === a.code ? 'ring-2 ring-system' : ''
+                }`}
               >
-                <span aria-hidden="true">{locked ? '🔒' : a.value}</span>
-                {locked && <span className="text-[10px] font-semibold text-muted">Nv {a.min_level}</span>}
+                <img
+                  src={avatarImage(a.code)}
+                  alt=""
+                  width={64}
+                  height={64}
+                  className={`h-full w-full object-cover ${locked ? 'opacity-30 grayscale' : ''}`}
+                />
+                {locked && (
+                  <span className="absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
+                    <span className="text-base">🔒</span>
+                    <span className="text-[10px] font-semibold text-ink">Nv {a.min_level}</span>
+                  </span>
+                )}
               </button>
             )
           })}
@@ -99,7 +109,7 @@ export function HeroForm({ catalog, level, hero, pending, error, onSubmit }: Her
                     🔒
                   </span>
                 ) : (
-                  <HeroAvatar emoji="" aura={a.value} size={36} />
+                  <HeroAvatar code={avatar} aura={a.value} size={36} />
                 )}
                 <span className="text-[10px] font-semibold text-muted">{locked ? `Nv ${a.min_level}` : a.name}</span>
               </button>
@@ -126,9 +136,13 @@ export function HeroForm({ catalog, level, hero, pending, error, onSubmit }: Her
                     klass === c.code ? 'bg-surface-2 ring-2 ring-system' : 'bg-bg'
                   } disabled:opacity-40`}
                 >
-                  <span className="text-2xl" aria-hidden="true">
-                    {locked ? '🔒' : c.icon}
-                  </span>
+                  {locked ? (
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center text-2xl" aria-hidden="true">
+                      🔒
+                    </span>
+                  ) : (
+                    <img src={classImage(c.code)} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-full bg-black" />
+                  )}
                   <span className="flex-1">
                     <span className="block font-semibold">{c.name}</span>
                     <span className="block text-xs text-muted">

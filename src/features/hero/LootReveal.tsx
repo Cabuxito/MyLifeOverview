@@ -1,4 +1,5 @@
 import { byCode, RARITY_COLOR, RARITY_LABEL, type GameCatalog } from './heroLogic'
+import { ItemArt } from './ItemArt'
 
 /** A "System" window after claiming a portal: the item that dropped, or a note when the collection is complete. */
 export function LootReveal({ catalog, itemCode, onClose }: { catalog: GameCatalog; itemCode: string | null; onClose: () => void }) {
@@ -19,9 +20,7 @@ export function LootReveal({ catalog, itemCode, onClose }: { catalog: GameCatalo
         <p className="mt-1 text-sm text-muted">Portal despejado.</p>
         {item && stat && slot ? (
           <>
-            <p className="animate-pop-in my-4 text-7xl" aria-hidden="true">
-              {item.icon}
-            </p>
+            <ItemArt item={item} className="animate-pop-in mx-auto my-4 h-32 w-32 rounded-2xl" />
             <p className="text-xs text-muted">Has obtenido</p>
             <p id="loot-title" className="text-lg font-bold">
               {item.name}

@@ -64,6 +64,21 @@ export function bossImage(code: string): string {
   return `/hero/bosses/${code}.webp`
 }
 
+/** Hunter portrait in public/hero/avatars, one per avatar cosmetic code. */
+export function avatarImage(code: string): string {
+  return `/hero/avatars/${code}.webp`
+}
+
+/** Item artwork in public/hero/items, one per item code. */
+export function itemImage(code: string): string {
+  return `/hero/items/${code}.webp`
+}
+
+/** Class emblem in public/hero/classes, one per class code. */
+export function classImage(code: string): string {
+  return `/hero/classes/${code}.webp`
+}
+
 /** Looks a code up in a catalog list; a missing code means app and database are out of sync. */
 export function byCode<T extends { code: string }>(list: T[], code: string): T {
   const found = list.find((x) => x.code === code)

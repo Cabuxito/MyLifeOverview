@@ -11,7 +11,7 @@ import { BossCard } from './BossCard'
 import { EquipmentCard } from './EquipmentCard'
 import { HeroAvatar } from './HeroAvatar'
 import { HeroForm, type HeroFormValues } from './HeroForm'
-import { byCode, hunterRank, SLOT_COLUMN, upcomingUnlocks, type GameCatalog, type Hero } from './heroLogic'
+import { byCode, classImage, hunterRank, SLOT_COLUMN, upcomingUnlocks, type GameCatalog, type Hero } from './heroLogic'
 import { LootReveal } from './LootReveal'
 
 export function HeroPage() {
@@ -104,11 +104,19 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
           className="absolute top-0 right-0 h-full w-1/2 object-cover opacity-40 [mask-image:linear-gradient(to_left,#000,transparent)]"
         />
         <div className="relative flex items-center gap-4">
-          <HeroAvatar emoji={avatar.value} aura={aura.value} size={76} />
+          <HeroAvatar code={avatar.code} aura={aura.value} size={76} />
           <div className="min-w-0 flex-1">
             <p className="font-display truncate text-2xl font-bold">{hero.name}</p>
             <p className="text-sm text-muted">
-              {klass ? `${klass.icon} ${klass.name}` : 'Sin clase'} · Nivel <b className="text-ink">{level}</b>{' '}
+              {klass ? (
+                <>
+                  <img src={classImage(klass.code)} alt="" width={20} height={20} className="inline h-5 w-5 rounded-full align-[-5px]" />{' '}
+                  {klass.name}
+                </>
+              ) : (
+                'Sin clase'
+              )}{' '}
+              · Nivel <b className="text-ink">{level}</b>{' '}
               {titleForLevel(level)}
             </p>
           </div>
