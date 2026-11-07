@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest'
+import {
+  auraColor,
+  bossState,
+  byCode,
+  damageByStat,
+  daysLeftInWeek,
+  upcomingUnlocks,
+  type BossProgress,
+  type GameCatalog,
+} from './heroLogic'
+
+const progress = (damage: number, claimed_at: string | null = null): BossProgress => ({
+  id: 'e1',
+  week_start: '2026-11-02',
+  boss_code: 'sofa_sloth',
+  max_hp: 250,
+  damage,
+  claimed_at,
+  loot_item_code: null,
+})
+
+const catalog: GameCatalog = {
+  stats: [],
+  slots: [
+    { code: 'weapon', name: 'Arma', icon: '🗡️', min_level: 1 },
+    { code: 'armor', name: 'Armadura', icon: '🛡️', min_level: 3 },
+  ],
+  classes: [
+    { code: 'monje', name: 'Monje', icon: '🧘', description: '', stat: 'disciplina', bonus_pct: 25, min_level: 5 },
+    { code: 'sabio', name: 'Sabio', icon: '📜', description: '', stat: 'enfoque', bonus_pct: 25, min_level: 5 },
+  ],
+  items: [],
+  bosses: [
+    { code: 'a', name: 'A', icon: '🦥', tier: 1, min_level: 1, max_hp: 250, loot_rarity: 'common', xp_reward: 50 },
+    { code: 'b', name: 'B', icon: '🐌', tier: 1, min_level: 1, max_hp: 250, loot_rarity: 'common', xp_reward: 50 },
+    { code: 'c', name: 'C', icon: '🧟', tier: 3, min_level: 6, max_hp: 600, loot_rarity: 'rare', xp_reward: 150 },
+  ],
+  cosmetics: [
+    { code: 'avatar_mage', kind: 'avatar', name: 'Mago', value: '🧙', min_level: 1 },
+    { code: 'avatar_elf', kind: 'avatar', name: 'Elfo', value: '🧝', min_level: 3 },
+    { code: 'aura_pink', kind: 'aura', name: 'Rosa', value: 'pink', min_level: 5 },
+  ],
+}
+
+describe('bossState', () => {
+  it('reports remaining health', () => {
+    expect(bossState(progress(50))).toEqual({ hpLeft: 200, hpRatio: 0.8, defeated: false, claimable: false })
+  })
+
+  it('is claimable once defeated, until claimed; overkill stays at 0', () => {
+    expect(bossState(progress(300))).toEqual({ hpLeft: 0, hpRatio: 0, defeated: true, claimable: true })
+    expect(bossState(progress(250, '2026-11-05T10:00:00Z')).claimable).toBe(false)
+  })
+})
+
+describe('daysLeftInWeek', () => {
+  it('counts today through Sunday', () => {
+    expect(daysLeftInWeek('2026-11-02', '2026-11-02')).toBe(7)
+    expect(daysLeftInWeek('2026-11-02', '2026-11-07')).toBe(2)
+    expect(daysLeftInWeek('2026-11-02', '2026-11-08')).toBe(1)
+    expect(daysLeftInWeek('2026-11-02', '2026-11-10')).toBe(0)
+  })
+})
+
+describe('damageByStat', () => {
+  it('sums hits per stat, highest first', () => {
+    expect(
+      damageByStat([
+        { stat: 'disciplina', damage: 10 },
+        { stat: 'fuerza', damage: 53 },
+        { stat: 'disciplina', damage: 10 },
+      ]),
+    ).toEqual([
+      { stat: 'fuerza', damage: 53 },
+      { stat: 'disciplina', damage: 20 },
+    ])
+  })
+})
+
+describe('upcomingUnlocks', () => {
+  it('lists only what lies above the current level, nearest first, one entry per class and boss tier', () => {
+    expect(upcomingUnlocks(1, catalog)).toEqual([
+      { level: 3, icon: '🛡️', label: 'Ranura de armadura' },
+      { level: 3, icon: '🧝', label: 'Aspecto: Elfo' },
+      { level: 5, icon: '🎭', label: 'Elige tu clase' },
+      { level: 5, icon: '✨', label: 'Aura rosa' },
+      { level: 6, icon: '⚔️', label: 'Jefes de rango 3: botín raro' },
+    ])
+  })
+
+  it('is empty once everything is unlocked', () => {
+    expect(upcomingUnlocks(6, catalog)).toEqual([])
+  })
+})
+
+describe('catalog helpers', () => {
+  it('fails fast on unknown codes', () => {
+    expect(byCode(catalog.bosses, 'c').name).toBe('C')
+    expect(() => byCode(catalog.bosses, 'nope')).toThrow('Unknown game code: nope')
+    expect(() => auraColor('gold')).toThrow('Unknown aura: gold')
+    expect(auraColor('pink')).toBe('var(--color-pink)')
+  })
+})

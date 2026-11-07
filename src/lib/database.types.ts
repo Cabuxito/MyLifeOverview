@@ -883,12 +883,142 @@ export type Database = {
         }
         Relationships: []
       }
+      game_stats: {
+        Row: { code: string; description: string; icon: string; name: string; sort_order: number; sources: string[] }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      game_slots: {
+        Row: { code: string; icon: string; min_level: number; name: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      game_classes: {
+        Row: {
+          bonus_pct: number
+          code: string
+          description: string
+          icon: string
+          min_level: number
+          name: string
+          stat: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      game_items: {
+        Row: {
+          bonus_pct: number
+          code: string
+          icon: string
+          name: string
+          rarity: 'common' | 'rare' | 'epic' | 'legendary'
+          slot: string
+          stat: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      game_bosses: {
+        Row: {
+          code: string
+          icon: string
+          loot_rarity: 'common' | 'rare' | 'epic' | 'legendary'
+          max_hp: number
+          min_level: number
+          name: string
+          tier: number
+          xp_reward: number
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      game_cosmetics: {
+        Row: { code: string; kind: 'avatar' | 'aura'; min_level: number; name: string; value: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      heroes: {
+        Row: {
+          accessory_code: string | null
+          armor_code: string | null
+          aura_code: string
+          avatar_code: string
+          class_code: string | null
+          created_at: string
+          name: string
+          user_id: string
+          weapon_code: string | null
+        }
+        Insert: { aura_code: string; avatar_code: string; name: string }
+        Update: {
+          accessory_code?: string | null
+          armor_code?: string | null
+          aura_code?: string
+          avatar_code?: string
+          class_code?: string | null
+          name?: string
+          weapon_code?: string | null
+        }
+        Relationships: []
+      }
+      hero_items: {
+        Row: { acquired_at: string; item_code: string; user_id: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      boss_encounters: {
+        Row: {
+          boss_code: string
+          claimed_at: string | null
+          id: string
+          loot_item_code: string | null
+          max_hp: number
+          user_id: string
+          week_start: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      boss_hits: {
+        Row: { created_at: string; damage: number; encounter_id: string; stat: string; user_id: string; xp_event_id: number }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
     }
-    Views: { [_ in never]: never }
+    Views: {
+      boss_progress: {
+        Row: {
+          boss_code: string
+          claimed_at: string | null
+          damage: number
+          id: string
+          loot_item_code: string | null
+          max_hp: number
+          week_start: string
+        }
+        Relationships: []
+      }
+    }
     Functions: {
       capture: { Args: { p_text: string }; Returns: Json }
       capture_token_status: { Args: never; Returns: Json }
       check_achievements: { Args: never; Returns: string[] }
+      claim_boss_loot: { Args: { p_encounter: string }; Returns: string | null }
+      ensure_week_boss: { Args: never; Returns: string }
+      hero_stats: {
+        Args: never
+        Returns: { bonus_pct: number; level: number; stat: string; xp: number }[]
+      }
       estimated_1rm: { Args: { reps: number; weight_kg: number }; Returns: number }
       ingest_steps: { Args: { p_steps: number; p_token: string }; Returns: Json }
       level_for_xp: { Args: { xp: number }; Returns: number }
@@ -917,3 +1047,4 @@ type PublicTables = Database['public']['Tables']
 export type Tables<T extends keyof PublicTables> = PublicTables[T]['Row']
 export type TablesInsert<T extends keyof PublicTables> = PublicTables[T]['Insert']
 export type TablesUpdate<T extends keyof PublicTables> = PublicTables[T]['Update']
+export type Views<T extends keyof Database['public']['Views']> = Database['public']['Views'][T]['Row']

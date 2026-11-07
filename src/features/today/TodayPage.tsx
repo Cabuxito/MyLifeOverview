@@ -14,6 +14,7 @@ import { MoneyTodayCard } from '../finance/MoneyTodayCard'
 import { PeopleTodayCard } from '../people/PeopleTodayCard'
 import { MailTodayCard } from '../mail/MailTodayCard'
 import { LevelCard } from '../gamification/LevelCard'
+import { HeroTodayCard } from '../hero/HeroTodayCard'
 import { useProfile } from '../gamification/useProfile'
 import { useRoutines, useWorkouts } from '../gym/api'
 import { useHealthLogs } from '../health/api'
@@ -86,6 +87,7 @@ export function TodayPage() {
         )}
 
         <LevelCard />
+        <HeroTodayCard />
 
         <QuickCaptureCard />
 

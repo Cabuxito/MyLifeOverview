@@ -30,6 +30,12 @@ export const queryKeys = {
   documentUrl: ['documents', 'signed-url'] as const,
   weather: ['weather'] as const,
   meals: ['meals'] as const,
+  gameCatalog: ['game-catalog'] as const,
+  hero: ['hero'] as const,
+  heroRow: ['hero', 'row'] as const,
+  heroStats: ['hero', 'stats'] as const,
+  heroBosses: ['hero', 'bosses'] as const,
+  heroItems: ['hero', 'items'] as const,
 }
 
 export const mutationKeys = {
