@@ -192,6 +192,10 @@ describe('EquipmentCard', () => {
     shards: 0,
     chest_opened_at: '2026-11-07T08:00:00Z',
     tower_claimed: 0,
+    dungeon_started_at: '2026-11-07T08:00:00Z',
+    dungeon_damage: 0,
+    dungeon_taps_used: 0,
+    dungeon_claimed: 0,
   }
   const props = { catalog, hero, level: 1, saving: false, upgrading: false, upgradeError: false, onEquip: vi.fn() }
 

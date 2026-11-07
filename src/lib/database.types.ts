@@ -955,6 +955,10 @@ export type Database = {
           chest_opened_at: string
           class_code: string | null
           created_at: string
+          dungeon_claimed: number
+          dungeon_damage: number
+          dungeon_started_at: string
+          dungeon_taps_used: number
           name: string
           shards: number
           tower_claimed: number
@@ -1045,6 +1049,45 @@ export type Database = {
         }[]
       }
       claim_tower_rewards: { Args: never; Returns: number }
+      hero_dungeon: {
+        Args: never
+        Returns: {
+          claimable: number
+          damage: number
+          idle_per_hour: number
+          power: number
+          stage: number
+          stage_damage: number
+          stage_hp: number
+          stage_reward: number
+          stages_claimed: number
+          stages_cleared: number
+          taps_left: number
+          taps_used: number
+        }[]
+      }
+      dungeon_attack: {
+        Args: { p_taps: number }
+        Returns: {
+          claimable: number
+          damage: number
+          idle_per_hour: number
+          power: number
+          stage: number
+          stage_damage: number
+          stage_hp: number
+          stage_reward: number
+          stages_claimed: number
+          stages_cleared: number
+          taps_left: number
+          taps_used: number
+        }[]
+      }
+      claim_dungeon_rewards: { Args: never; Returns: number }
+      hero_trophies: {
+        Args: never
+        Returns: { bonus_pct: number; boss_code: string; stat: string; wins: number }[]
+      }
       upgrade_hero_item: { Args: { p_item: string }; Returns: number }
       hero_stats: {
         Args: never

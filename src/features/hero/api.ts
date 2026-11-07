@@ -3,7 +3,7 @@ import type { TablesInsert, TablesUpdate } from '../../lib/database.types'
 import { queryKeys } from '../../lib/queryKeys'
 import { supabase } from '../../lib/supabase'
 import { unwrap } from '../../lib/supabaseResult'
-import type { BossProgress, GameCatalog, HeroChest, HeroTower } from './heroLogic'
+import type { BossProgress, GameCatalog, HeroChest, HeroDungeon, HeroTower, HeroTrophy } from './heroLogic'
 
 /**
  * Bosses, items, classes… The catalog is data that migrations change without an app deploy, and the hero data
@@ -108,6 +108,53 @@ export function useClaimTower() {
     mutationFn: async () => unwrap(await supabase.rpc('claim_tower_rewards')),
     // shards live in the chest reading
     onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.hero }),
+  })
+}
+
+/** The dungeon: stages, the power of a blow and the blows left to deal by hand (the server does the maths). */
+export function useHeroDungeon(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.heroDungeon,
+    enabled,
+    queryFn: async (): Promise<HeroDungeon> => {
+      const rows = unwrap(await supabase.rpc('hero_dungeon'))
+      const dungeon = rows[0]
+      if (!dungeon) throw new Error('hero_dungeon returned no row for an existing hero')
+      return dungeon
+    },
+  })
+}
+
+/** Deals a burst of blows by hand; the dungeon it returns replaces the cached one. */
+export function useDungeonAttack() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (taps: number): Promise<HeroDungeon> => {
+      const rows = unwrap(await supabase.rpc('dungeon_attack', { p_taps: taps }))
+      const dungeon = rows[0]
+      if (!dungeon) throw new Error('dungeon_attack returned no row')
+      return dungeon
+    },
+    onSuccess: (dungeon) => qc.setQueryData(queryKeys.heroDungeon, dungeon),
+  })
+}
+
+/** Pays every cleared dungeon stage not paid yet; resolves to the shards collected. */
+export function useClaimDungeon() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async () => unwrap(await supabase.rpc('claim_dungeon_rewards')),
+    // shards live in the chest reading
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.hero }),
+  })
+}
+
+/** Bosses beaten and claimed, with the bonus each adds to its weak stat. Claiming loot refreshes them (['hero']). */
+export function useHeroTrophies(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.heroTrophies,
+    enabled,
+    queryFn: async (): Promise<HeroTrophy[]> => unwrap(await supabase.rpc('hero_trophies')),
   })
 }
 

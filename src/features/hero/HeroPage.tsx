@@ -7,15 +7,19 @@ import { useNow } from '../../lib/useNow'
 import { levelProgress, titleForLevel, xpForLevel } from '../gamification/levels'
 import { useProfile } from '../gamification/useProfile'
 import {
+  useClaimDungeon,
   useClaimLoot,
   useCreateHero,
+  useDungeonAttack,
   useGameCatalog,
   useHero,
   useHeroBosses,
   useHeroChest,
+  useHeroDungeon,
   useHeroItems,
   useHeroStats,
   useHeroTower,
+  useHeroTrophies,
   useClaimTower,
   useOpenChest,
   useUpdateHero,
@@ -23,7 +27,9 @@ import {
 } from './api'
 import { BossCard } from './BossCard'
 import { ChestCard } from './ChestCard'
+import { DungeonCard } from './DungeonCard'
 import { TowerCard } from './TowerCard'
+import { TrophiesCard } from './TrophiesCard'
 import { EquipmentCard } from './EquipmentCard'
 import { HeroAvatar } from './HeroAvatar'
 import { HeroForm, type HeroFormValues } from './HeroForm'
@@ -99,6 +105,10 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
   const items = useHeroItems(true)
   const chest = useHeroChest(true)
   const tower = useHeroTower(true)
+  const dungeon = useHeroDungeon(true)
+  const trophies = useHeroTrophies(true)
+  const attack = useDungeonAttack()
+  const claimDungeon = useClaimDungeon()
   const update = useUpdateHero()
   const claim = useClaimLoot()
   const openChest = useOpenChest()
@@ -108,6 +118,7 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
   const [loot, setLoot] = useState<{ item: string | null } | null>(null)
   const [collected, setCollected] = useState<number | null>(null)
   const [towerClaimed, setTowerClaimed] = useState<number | null>(null)
+  const [dungeonClaimed, setDungeonClaimed] = useState<number | null>(null)
   // read once per visit; written on arrival and on leaving, so hits seen live here are not replayed next time
   const [lastSeen] = useState(() => readHeroLastSeen(hero.user_id))
   useEffect(() => {
@@ -201,6 +212,26 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
         </p>
       )}
 
+      {dungeon.isError ? (
+        <LoadError onRetry={() => void dungeon.refetch()} />
+      ) : dungeon.data ? (
+        <DungeonCard
+          dungeon={dungeon.data}
+          bosses={catalog.bosses}
+          onAttack={attack.mutateAsync}
+          claiming={claimDungeon.isPending}
+          claimed={dungeonClaimed}
+          onClaim={() => claimDungeon.mutate(undefined, { onSuccess: (shards) => setDungeonClaimed(shards) })}
+        />
+      ) : (
+        <div className="mx-5 h-96 animate-pulse rounded-3xl bg-surface" />
+      )}
+      {claimDungeon.isError && (
+        <p role="alert" className="mx-5 text-sm text-danger">
+          No se pudieron cobrar las etapas. Inténtalo de nuevo.
+        </p>
+      )}
+
       {tower.isError ? (
         <LoadError onRetry={() => void tower.refetch()} />
       ) : tower.data && bosses.data ? (
@@ -219,6 +250,14 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
         <p role="alert" className="mx-5 text-sm text-danger">
           No se pudieron cobrar los pisos. Inténtalo de nuevo.
         </p>
+      )}
+
+      {trophies.isError ? (
+        <LoadError onRetry={() => void trophies.refetch()} />
+      ) : trophies.data ? (
+        <TrophiesCard catalog={catalog} trophies={trophies.data} />
+      ) : (
+        <div className="mx-5 h-72 animate-pulse rounded-3xl bg-surface" />
       )}
 
       {chest.isError ? (
@@ -269,7 +308,7 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
           <div className="mt-3 h-40 animate-pulse rounded-2xl bg-bg" />
         )}
         <p className="mt-3 text-xs text-muted">
-          El % es el daño extra que hacen tus acciones de esa área: +5% por nivel de estadística, más equipo y clase.
+          El % es el daño extra que hacen tus acciones de esa área: +5% por nivel de estadística, más equipo, clase y trofeos.
         </p>
       </section>
 

@@ -54,9 +54,15 @@ export function ChestCard({ chest, now, avatarCode, aura, opening, collected, on
           <p className="font-display text-lg leading-tight font-bold">Cofre del portal</p>
           <p className="mt-0.5 text-sm text-muted">{status}</p>
         </div>
-        <span className={`text-4xl ${state.full ? 'animate-pop-in' : ''}`} aria-hidden="true">
-          {state.full ? '🎁' : '🧰'}
-        </span>
+        <img
+          key={state.full ? 'full' : 'closed'}
+          src={state.full ? '/hero/chest_full.webp' : '/hero/chest.webp'}
+          alt=""
+          aria-hidden="true"
+          width={72}
+          height={72}
+          className={`h-18 w-18 shrink-0 rounded-2xl bg-black ${state.full ? 'animate-pop-in shadow-glow-system' : ''}`}
+        />
       </div>
 
       <div

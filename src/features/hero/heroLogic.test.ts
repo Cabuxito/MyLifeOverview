@@ -10,12 +10,18 @@ import {
   classImage,
   damageByStat,
   daysLeftInWeek,
+  dungeonClaimable,
+  dungeonEnemy,
+  dungeonProgress,
   hitsSince,
   hunterRank,
   itemBonus,
   itemImage,
   newHit,
   rankForTier,
+  stageHp,
+  stageReward,
+  trophyStars,
   upcomingUnlocks,
   upgradeCost,
   type BossProgress,
@@ -235,5 +241,44 @@ describe('hitsSince', () => {
     ]
     expect(hitsSince(hits, '2026-11-07T10:00:00Z').map((h) => h.stat)).toEqual(['disciplina', 'fuerza'])
     expect(hitsSince(hits, '2026-11-07T18:00:00Z')).toEqual([])
+  })
+})
+
+// Same numbers as supabase/tests/hero_dungeon_logic.sql, so the app and the server count stages alike.
+describe('dungeon', () => {
+  it('stages grow by 50 HP and pay 5 💠 each; every 10th is a guardian at double', () => {
+    expect([1, 2, 9, 10, 11, 20].map(stageHp)).toEqual([50, 100, 450, 1000, 550, 2000])
+    expect([1, 2, 9, 10, 11, 20].map(stageReward)).toEqual([5, 10, 45, 100, 55, 200])
+  })
+
+  it('counts the stages a total damage clears', () => {
+    expect(dungeonProgress(0)).toEqual({ cleared: 0, stage: 1, stageHp: 50, stageDamage: 0 })
+    expect(dungeonProgress(300)).toEqual({ cleared: 3, stage: 4, stageHp: 200, stageDamage: 0 })
+    expect(dungeonProgress(349)).toEqual({ cleared: 3, stage: 4, stageHp: 200, stageDamage: 49 })
+    expect(dungeonProgress(2250)).toEqual({ cleared: 9, stage: 10, stageHp: 1000, stageDamage: 0 })
+    expect(dungeonProgress(3250)).toEqual({ cleared: 10, stage: 11, stageHp: 550, stageDamage: 0 })
+  })
+
+  it('pays only the stages cleared since the last claim', () => {
+    expect(dungeonClaimable(0, 3)).toBe(30)
+    expect(dungeonClaimable(4, 10)).toBe(275)
+    expect(dungeonClaimable(10, 10)).toBe(0)
+  })
+
+  it('gives each zone of 10 stages to one boss, by tier, and wraps around', () => {
+    const boss = (code: string, tier: number) => ({ ...catalog.bosses[0]!, code, tier })
+    const bosses = [boss('b2', 2), boss('a1', 1), boss('c1', 1)]
+    expect(dungeonEnemy(1, bosses)).toMatchObject({ boss: { code: 'a1' }, zone: 1, step: 1, guardian: false })
+    expect(dungeonEnemy(10, bosses)).toMatchObject({ boss: { code: 'a1' }, zone: 1, step: 10, guardian: true })
+    expect(dungeonEnemy(11, bosses)).toMatchObject({ boss: { code: 'c1' }, zone: 2, step: 1 })
+    expect(dungeonEnemy(25, bosses)).toMatchObject({ boss: { code: 'b2' }, zone: 3, step: 5 })
+    expect(dungeonEnemy(31, bosses)).toMatchObject({ boss: { code: 'a1' }, zone: 4 })
+    expect(() => dungeonEnemy(1, [])).toThrow()
+  })
+})
+
+describe('trophyStars', () => {
+  it('gives a star per win, up to 3', () => {
+    expect([1, 2, 3, 4, 9].map(trophyStars)).toEqual([1, 2, 3, 3, 3])
   })
 })

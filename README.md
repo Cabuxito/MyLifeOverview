@@ -53,7 +53,8 @@ gear and class of that moment and is deleted with its XP event, so undoing a hab
 hurts. A defeated boss is claimed once with `claim_boss_loot` (an unowned item of at least its rarity, plus XP). Levels
 unlock equipment slots, a class, harder boss tiers and cosmetics. Bosses, items, classes and cosmetics live in `game_*`
 catalog tables, so new content ships as a migration. Original artwork generated with Higgsfield lives in `public/hero/`:
-`bosses/`, `avatars/` (hunter portraits), `items/` and `classes/` (emblems), one `<code>.webp` per catalog row;
+`bosses/`, `avatars/` (hunter portraits), `items/` and `classes/` (emblems), one `<code>.webp` per catalog row,
+plus `gate.webp`, the chest (`chest.webp`, `chest_full.webp`) and the tower (`tower.webp`);
 a test checks every boss, avatar, item and class seeded by the migration has its image, so new content needs its art. Portal and hunter ranks E→S map to boss tiers 1–6. The hunter theme reaches the rest of the app too: level titles (Despertado → Leyenda), achievement names and the level card on Today and Profile use the same System look. `supabase/tests/hero_logic.sql` covers damage, undo, loot, locks
 and RLS.
 
@@ -74,6 +75,21 @@ falls, so the damage past each boss's health is already in `boss_hits`. That ove
 reset, climbs a tower where floor *n* has 100 × *n* HP and pays 50 × *n* shards (`claim_tower_rewards()`). Undoing an
 action can lower the tower; floors already paid are never paid again. `hero_tower()` does all the maths and the app only
 displays it. `supabase/tests/hero_tower_logic.sql` covers overflow, floors, rewards, undo, several weeks and RLS.
+
+The dungeon (`supabase/migrations/20261107205605_hero_dungeon.sql`): endless stages, each zone of 10 led by a portal
+boss's art, stage *n* with 50 × *n* HP paying 5 × *n* shards and every 10th a guardian at double both. The hunter's blow
+deals 10 + total bonus / 10. While hunting (the chest's hunt, so it stops when the chest is full) they deal 6 blows an
+hour, banked when the chest is opened; by hand, every real action since the dungeon opened gives 20 blows to tap
+(`dungeon_attack(n)`, and undoing the action takes them back from the next ones). The app shows taps at once and sends
+them in bursts, recomputing stages with `dungeonProgress` (the same rules as `hero_dungeon()`); cleared stages are paid
+with `claim_dungeon_rewards()`. `supabase/tests/hero_dungeon_logic.sql` covers idle and manual damage, guardians,
+rewards, undo and RLS.
+
+Boss trophies (`supabase/migrations/20261107211739_boss_trophies.sql`): every weekly boss beaten and claimed adds +5%
+for good to the stat it is weak to, one star per win up to 3 (+15%). The bonus is part of `private.hero_stats`, so boss
+damage, the chest's rate and the dungeon's blow all grow with it; claimed wins never go away. `hero_trophies()` feeds
+the "Sala de trofeos" card. `supabase/tests/boss_trophies_logic.sql` covers stars, the cap, unclaimed weeks, undo and
+RLS.
 
 "Mientras no estabas": each device remembers when it last showed the hunter screen (`localStorage`, per user), and the
 next visit replays the boss hits dealt since then, one by one, with the boss's health going down, then sums them up.

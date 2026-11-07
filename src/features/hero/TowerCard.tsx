@@ -26,12 +26,14 @@ export function TowerCard({ tower, climbing, bossName, claiming, claimed, onClai
       </div>
 
       <div className="mt-3 flex items-center gap-4">
-        <div
-          className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-bg text-4xl ${climbing ? 'animate-portal-pulse' : 'opacity-50 grayscale'}`}
+        <img
+          src="/hero/tower.webp"
+          alt=""
           aria-hidden="true"
-        >
-          🏰
-        </div>
+          width={72}
+          height={72}
+          className={`h-18 w-18 shrink-0 rounded-2xl bg-black object-cover ${climbing ? 'animate-portal-pulse' : 'opacity-50 grayscale'}`}
+        />
         <div className="min-w-0 flex-1">
           <p className="font-display text-xl leading-tight font-bold">Piso {floor}</p>
           <p className="mt-0.5 text-sm text-muted">

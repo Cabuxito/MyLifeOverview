@@ -207,6 +207,79 @@ export function chestState(chest: HeroChest, now: Date): ChestState {
   }
 }
 
+export type HeroDungeon = Database['public']['Functions']['hero_dungeon']['Returns'][number]
+
+/** Every 10th dungeon stage is a guardian, with double health and double pay. */
+export function isGuardian(stage: number): boolean {
+  return stage % 10 === 0
+}
+
+/** Health of a dungeon stage (private.dungeon_stage_hp). */
+export function stageHp(stage: number): number {
+  return (isGuardian(stage) ? 100 : 50) * stage
+}
+
+/** Shards a cleared dungeon stage pays (private.dungeon_stage_reward). */
+export function stageReward(stage: number): number {
+  return (isGuardian(stage) ? 10 : 5) * stage
+}
+
+export interface DungeonProgress {
+  cleared: number
+  /** The stage being fought: cleared + 1. */
+  stage: number
+  stageHp: number
+  stageDamage: number
+}
+
+/**
+ * Stages cleared by a total damage, as private.hero_dungeon counts them. The app recomputes it so taps show at once,
+ * before the server has them.
+ */
+export function dungeonProgress(damage: number): DungeonProgress {
+  let rest = damage
+  let cleared = 0
+  while (rest >= stageHp(cleared + 1)) {
+    rest -= stageHp(cleared + 1)
+    cleared += 1
+  }
+  return { cleared, stage: cleared + 1, stageHp: stageHp(cleared + 1), stageDamage: rest }
+}
+
+/** Shards waiting for the stages cleared after `claimed` up to `cleared`. */
+export function dungeonClaimable(claimed: number, cleared: number): number {
+  let total = 0
+  for (let stage = claimed + 1; stage <= cleared; stage++) total += stageReward(stage)
+  return total
+}
+
+export interface DungeonEnemy {
+  boss: GameBoss
+  /** Zones of 10 stages, from 1. */
+  zone: number
+  /** Stage within the zone, 1..10 (10 is the guardian). */
+  step: number
+  guardian: boolean
+}
+
+/** Who guards a stage: each zone of 10 stages belongs to one portal boss, in tier order, round and round. */
+export function dungeonEnemy(stage: number, bosses: GameBoss[]): DungeonEnemy {
+  if (bosses.length === 0) throw new Error('The dungeon needs at least one boss in the catalog')
+  const ordered = [...bosses].sort((a, b) => a.tier - b.tier || a.code.localeCompare(b.code))
+  const zone = Math.floor((stage - 1) / 10)
+  return { boss: ordered[zone % ordered.length]!, zone: zone + 1, step: ((stage - 1) % 10) + 1, guardian: isGuardian(stage) }
+}
+
+export type HeroTrophy = Database['public']['Functions']['hero_trophies']['Returns'][number]
+
+/** Wins past this add no more stars nor bonus (private.hero_trophies: +5% per star). */
+export const TROPHY_MAX_STARS = 3
+
+/** Stars of a boss trophy: one per win, up to TROPHY_MAX_STARS. */
+export function trophyStars(wins: number): number {
+  return Math.min(wins, TROPHY_MAX_STARS)
+}
+
 export const MAX_UPGRADE = 5
 
 /** An item's bonus with its upgrades: each level adds a fifth of the base, so +5 doubles it. */
