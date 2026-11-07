@@ -1,5 +1,5 @@
 import type { ComponentType, SVGProps } from 'react'
-import { CheckCircleIcon, DumbbellIcon, HeartPulseIcon, HomeIcon, UserIcon, WalletIcon } from './icons'
+import { CheckCircleIcon, DumbbellIcon, GridIcon, HeartPulseIcon, HomeIcon, WalletIcon } from './icons'
 
 export interface Tab {
   to: string
@@ -13,5 +13,5 @@ export const TABS: Tab[] = [
   { to: '/habitos', label: 'Misiones', Icon: CheckCircleIcon },
   { to: '/salud', label: 'Vitalidad', Icon: HeartPulseIcon },
   { to: '/dinero', label: 'Tesoro', Icon: WalletIcon },
-  { to: '/perfil', label: 'Estado', Icon: UserIcon },
+  { to: '/menu', label: 'Menú', Icon: GridIcon },
 ]

@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
 import { useAuth } from '../../app/auth'
 import { PageHeader } from '../../components/PageHeader'
 import { queryKeys } from '../../lib/queryKeys'
@@ -31,102 +30,6 @@ export function ProfilePage() {
         )}
 
         <AchievementsSection />
-
-        <Link
-          to="/recordatorios"
-          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
-        >
-          <span className="text-2xl" aria-hidden="true">
-            🔔
-          </span>
-          <span className="flex-1">
-            <span className="block font-semibold">Recordatorios y notificaciones</span>
-            <span className="text-sm text-muted">Gimnasio, check-in, facturas… avisos en tu iPhone</span>
-          </span>
-          <span className="text-muted" aria-hidden="true">
-            ›
-          </span>
-        </Link>
-
-        <Link
-          to="/descubrimientos"
-          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
-        >
-          <span className="text-2xl" aria-hidden="true">
-            💡
-          </span>
-          <span className="flex-1">
-            <span className="block font-semibold">Descubrimientos</span>
-            <span className="text-sm text-muted">Qué relación hay entre tu sueño, entrenos, hábitos y gastos</span>
-          </span>
-          <span className="text-muted" aria-hidden="true">
-            ›
-          </span>
-        </Link>
-
-        <Link
-          to="/personas"
-          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
-        >
-          <span className="text-2xl" aria-hidden="true">
-            👥
-          </span>
-          <span className="flex-1">
-            <span className="block font-semibold">Personas y cumpleaños</span>
-            <span className="text-sm text-muted">Avisos de cumpleaños y a quién hace tiempo que no llamas</span>
-          </span>
-          <span className="text-muted" aria-hidden="true">
-            ›
-          </span>
-        </Link>
-
-        <Link
-          to="/documentos"
-          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
-        >
-          <span className="text-2xl" aria-hidden="true">
-            🗂️
-          </span>
-          <span className="flex-1">
-            <span className="block font-semibold">Documentos</span>
-            <span className="text-sm text-muted">Pasaporte, carné, seguros… con aviso antes de que caduquen</span>
-          </span>
-          <span className="text-muted" aria-hidden="true">
-            ›
-          </span>
-        </Link>
-
-        <Link
-          to="/siri"
-          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
-        >
-          <span className="text-2xl" aria-hidden="true">
-            🎙️
-          </span>
-          <span className="flex-1">
-            <span className="block font-semibold">Siri y Atajos</span>
-            <span className="text-sm text-muted">«Oye Siri, apunta en MyLife»: tareas, agua, peso, hábitos…</span>
-          </span>
-          <span className="text-muted" aria-hidden="true">
-            ›
-          </span>
-        </Link>
-
-        <Link
-          to="/correo"
-          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
-        >
-          <span className="text-2xl" aria-hidden="true">
-            📬
-          </span>
-          <span className="flex-1">
-            <span className="block font-semibold">Correo</span>
-            <span className="text-sm text-muted">Gmail y Hotmail en una bandeja, con no leídos en «Base»</span>
-          </span>
-          <span className="text-muted" aria-hidden="true">
-            ›
-          </span>
-        </Link>
 
         {profile && <ProfileForm key={profile.id} profile={profile} />}
 
@@ -192,7 +95,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
           placeholder="Press banca 100 kg antes de verano"
           className="mt-1.5 w-full rounded-2xl border border-line bg-bg px-4 py-3 focus:border-cyan focus:outline-none"
         />
-        <span className="mt-1 block text-xs text-muted">Se muestra cada día en la pantalla Hoy.</span>
+        <span className="mt-1 block text-xs text-muted">Se muestra cada día en Base.</span>
       </label>
       {save.isError && (
         <p role="alert" className="text-sm text-danger">

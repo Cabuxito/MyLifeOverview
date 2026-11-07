@@ -13,10 +13,10 @@ describe('TabBar', () => {
     )
     const links = screen.getAllByRole('link')
     expect(links.map((l) => l.textContent)).toEqual(TABS.map((t) => t.label))
-    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/', '/gym', '/habitos', '/salud', '/dinero', '/perfil'])
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/', '/gym', '/habitos', '/salud', '/dinero', '/menu'])
     // the centre action sits in the middle of the bar
     expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      'Base', 'Forja', 'Misiones', 'Centro', 'Vitalidad', 'Tesoro', 'Estado',
+      'Base', 'Forja', 'Misiones', 'Centro', 'Vitalidad', 'Tesoro', 'Menú',
     ])
   })
 
