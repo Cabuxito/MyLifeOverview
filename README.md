@@ -64,6 +64,10 @@ bonus / 20, and shards only buy gear upgrades (+1 … +5, 100 × the next level;
 become XP, so the level keeps measuring real life. Nothing ticks on the server: `hero_chest()` returns when the chest was
 opened and until when the hunter has energy, the app fills the bar from that, and `open_hero_chest()` recomputes it.
 `supabase/tests/hero_chest_logic.sql` covers energy, the cap, opening once, upgrades and RLS.
+When the chest fills, the same every-minute cron that sends reminders sends one "Cofre lleno" push
+(`supabase/migrations/20261107193144_chest_push.sql`): `claim_full_chests()` returns full chests not announced yet and marks
+them in the same statement, never between 22:00 and 08:00 in the user's timezone (a chest full at night is announced at 8).
+A chest that stopped for lack of energy is not full and is not announced. `supabase/tests/chest_push_logic.sql` covers it.
 
 The endless tower (`supabase/migrations/20261107192231_hero_tower.sql`): hits keep landing on a weekly boss after it
 falls, so the damage past each boss's health is already in `boss_hits`. That overflow, summed over every week and never

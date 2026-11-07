@@ -1,7 +1,8 @@
 // MyLife web push sender.
 //   POST { action: "public-key" }               → VAPID public key for PushManager.subscribe (no auth)
 //   POST { action: "test" }  + user JWT          → test notification to the caller's own devices
-//   POST { action: "cron" }  + x-cron-secret     → send every due reminder (called by pg_cron each minute)
+//   POST { action: "cron" }  + x-cron-secret     → send every due reminder and every full hero chest
+//                                                  (called by pg_cron each minute)
 //   POST ?sink=1                                 → 201, used as a fake push endpoint by the self-test
 // The VAPID key pair is generated here on first use and stored in private.app_config; it never leaves the server.
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
@@ -127,29 +128,52 @@ async function send(subs: Subscription[], payloadFor: (sub: Subscription) => Pay
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } })
 
-async function sendDueReminders(): Promise<Response> {
-  const { data: due, error } = await admin.rpc('claim_due_reminders', { p_limit: 200 })
-  if (error) throw error
-  const reminders = (due ?? []) as Array<{ reminder_id: string; user_id: string; title: string; body: string | null; url: string }>
-  if (reminders.length === 0) return json({ claimed: 0, sent: 0, failed: 0, removed: 0 })
+interface CronResult extends SendResult {
+  claimed: number
+}
 
-  const userIds = [...new Set(reminders.map((r) => r.user_id))]
-  const { data: subs, error: subsError } = await admin
+/** One notification per claimed item, to every device of its user. */
+async function sendEach<T extends { user_id: string }>(items: T[], payload: (item: T) => Payload): Promise<CronResult> {
+  const totals: CronResult = { claimed: items.length, sent: 0, failed: 0, removed: 0, errors: [] }
+  if (items.length === 0) return totals
+
+  const userIds = [...new Set(items.map((i) => i.user_id))]
+  const { data: subs, error } = await admin
     .from('push_subscriptions')
     .select('id, user_id, endpoint, p256dh, auth')
     .in('user_id', userIds)
-  if (subsError) throw subsError
+  if (error) throw error
 
-  const totals: SendResult = { sent: 0, failed: 0, removed: 0, errors: [] }
-  for (const r of reminders) {
-    const own = (subs ?? []).filter((s) => s.user_id === r.user_id)
-    const res = await send(own, () => ({ title: r.title, body: r.body, url: r.url, tag: r.reminder_id }))
+  for (const item of items) {
+    const own = (subs ?? []).filter((s) => s.user_id === item.user_id)
+    const res = await send(own, () => payload(item))
     totals.sent += res.sent
     totals.failed += res.failed
     totals.removed += res.removed
     totals.errors.push(...res.errors)
   }
-  return json({ claimed: reminders.length, ...totals, errors: totals.errors.slice(0, 10) })
+  totals.errors = totals.errors.slice(0, 10)
+  return totals
+}
+
+async function sendDueReminders(): Promise<CronResult> {
+  const { data, error } = await admin.rpc('claim_due_reminders', { p_limit: 200 })
+  if (error) throw error
+  const reminders = (data ?? []) as Array<{ reminder_id: string; user_id: string; title: string; body: string | null; url: string }>
+  return sendEach(reminders, (r) => ({ title: r.title, body: r.body, url: r.url, tag: r.reminder_id }))
+}
+
+/** Hero chests that just filled up (public.claim_full_chests: once per filling, never at night). */
+async function sendFullChests(): Promise<CronResult> {
+  const { data, error } = await admin.rpc('claim_full_chests', { p_limit: 200 })
+  if (error) throw error
+  const chests = (data ?? []) as Array<{ user_id: string; ready: number }>
+  return sendEach(chests, (c) => ({
+    title: '🎁 Cofre lleno',
+    body: `Tu cazador ha llenado el cofre: +${c.ready} 💠. Ábrelo para que siga cazando.`,
+    url: '/cazador',
+    tag: 'hero-chest',
+  }))
 }
 
 async function sendTest(req: Request): Promise<Response> {
@@ -182,7 +206,7 @@ Deno.serve(async (req) => {
     if (action === 'test') return await sendTest(req)
     if (action === 'cron') {
       if (!safeEqual(req.headers.get('x-cron-secret') ?? '', cfg.cron_secret)) return json({ error: 'unauthorized' }, 401)
-      return await sendDueReminders()
+      return json({ reminders: await sendDueReminders(), chests: await sendFullChests() })
     }
     return json({ error: 'unknown_action' }, 400)
   } catch (err) {

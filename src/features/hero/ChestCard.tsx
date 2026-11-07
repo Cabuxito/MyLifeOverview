@@ -92,7 +92,10 @@ export function ChestCard({ chest, now, avatarCode, aura, opening, collected, on
       >
         {opening ? 'Abriendo…' : state.ready > 0 ? `Abrir cofre (+${state.ready} 💠)` : 'Cofre vacío'}
       </button>
-      <p className="mt-2 text-xs text-muted">Los 💠 mejoran tu equipo. Tu nivel solo sube con lo que haces de verdad.</p>
+      <p className="mt-2 text-xs text-muted">
+        Los 💠 mejoran tu equipo. Tu nivel solo sube con lo que haces de verdad. Con las notificaciones activadas te aviso
+        cuando el cofre se llene (nunca entre las 22:00 y las 8:00).
+      </p>
     </section>
   )
 }
