@@ -13,6 +13,7 @@ declare
   xp int;
   item text;
   item_rarity text;
+  codes text[];
   failed boolean;
   err text;
 begin
@@ -115,6 +116,12 @@ begin
   exception when unique_violation then failed := true;
   end;
   assert failed, 'loot is claimed once';
+
+  -- Claiming the first boss unlocks its achievement (+50 XP, which does not hit the boss either)
+  select array_agg(c) into codes from public.check_achievements() c;
+  assert 'first_boss' = any (codes), format('first_boss unlocked, got %s', codes);
+  select damage into dmg from public.boss_progress where id = enc;
+  assert dmg = 53 + 6 * 15 + 8 * 16, 'achievement XP does not hit the boss';
 
   -- Clients cannot grant themselves items, hits or bosses
   failed := false;

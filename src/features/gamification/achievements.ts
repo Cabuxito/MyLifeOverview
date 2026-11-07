@@ -28,6 +28,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { code: 'level_25', icon: '👑', title: 'Leyenda', description: 'Llega al nivel 25.' },
   { code: 'bank_connected', icon: '🏦', title: 'Cuentas claras', description: 'Conecta tu banco.' },
   { code: 'budget_3', icon: '🎯', title: 'Mes bajo control', description: '3 meses dentro del presupuesto.' },
+  { code: 'first_boss', icon: '⚔️', title: 'Matajefes', description: 'Vence a tu primer jefe semanal y reclama su botín.' },
 ]
 
 export const ACHIEVEMENT_XP = 50
