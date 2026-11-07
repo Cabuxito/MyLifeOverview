@@ -13,6 +13,7 @@ export interface City {
 }
 
 export const CITIES: City[] = [
+  { id: 'sonderborg', name: 'Sønderborg', lat: 54.91, lon: 9.792 },
   { id: 'kobenhavn', name: 'København', lat: 55.676, lon: 12.568 },
   { id: 'frederiksberg', name: 'Frederiksberg', lat: 55.679, lon: 12.533 },
   { id: 'aarhus', name: 'Aarhus', lat: 56.157, lon: 10.211 },
