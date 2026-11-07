@@ -5,12 +5,12 @@ import { PageHeader } from '../../components/PageHeader'
 import { useNow } from '../../lib/useNow'
 import { useDeleteBudget, useSaveBudget } from './api'
 import {
-  averageMonthlySpend,
   budgetProgress,
   formatMoney,
   monthKey,
   monthSummary,
   parseAmount,
+  shiftMonth,
   type Budget,
   type FinanceCategory,
 } from './financeLogic'
@@ -37,7 +37,7 @@ export function BudgetPage() {
 
   const summary = monthSummary(data.transactions, data.categoryById, key)
   const progress = budgetProgress(data.budgets, summary.byCategory)
-  const averages = averageMonthlySpend(data.transactions, data.categoryById, key)
+  const lastMonth = monthSummary(data.transactions, data.categoryById, shiftMonth(key, -1))
   const budgetByCategory = new Map(data.budgets.map((b) => [b.category_id, b]))
 
   return (
@@ -64,17 +64,16 @@ export function BudgetPage() {
               category={c}
               budget={budgetByCategory.get(c.id)}
               spent={summary.byCategory.get(c.id) ?? 0}
-              average={averages.get(c.id) ?? 0}
+              lastMonth={lastMonth.byCategory.get(c.id) ?? 0}
             />
           ))}
         </ul>
-        <p className="mx-5 text-xs text-muted">«Media» es lo que gastaste de media en los últimos 3 meses.</p>
       </div>
     </>
   )
 }
 
-function BudgetRow({ category, budget, spent, average }: { category: FinanceCategory; budget?: Budget; spent: number; average: number }) {
+function BudgetRow({ category, budget, spent, lastMonth }: { category: FinanceCategory; budget?: Budget; spent: number; lastMonth: number }) {
   const save = useSaveBudget()
   const remove = useDeleteBudget()
   const [text, setText] = useState(budget ? String(budget.monthly_amount).replace('.', ',') : '')
@@ -106,7 +105,7 @@ function BudgetRow({ category, budget, spent, average }: { category: FinanceCate
           <span className="block font-medium">{category.name}</span>
           <span className="text-xs text-muted tabular-nums">
             Este mes {formatMoney(spent, { whole: true })}
-            {average > 0 && ` · media ${formatMoney(average, { whole: true })}`}
+            {lastMonth > 0 && ` · mes pasado ${formatMoney(lastMonth, { whole: true })}`}
           </span>
         </label>
         <div className="flex items-center gap-1.5">

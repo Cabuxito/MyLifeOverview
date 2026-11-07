@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  averageMonthlySpend,
   budgetProgress,
   consentDaysLeft,
   formatMoney,
@@ -85,13 +84,6 @@ describe('budgetProgress', () => {
   it('is not within budget once the total is exceeded, even if one category is fine', () => {
     const p = budgetProgress([{ id: 'b2', category_id: 'shopping', monthly_amount: 800 }], byCategory)
     expect(p.within).toBe(false)
-  })
-})
-
-describe('averageMonthlySpend', () => {
-  it('averages the three full months before the given one', () => {
-    const list = [tx('2026-08-03', -300, 'groceries'), tx('2026-09-03', -600, 'groceries'), tx('2026-11-03', -999, 'groceries')]
-    expect(averageMonthlySpend(list, categories, '2026-11').get('groceries')).toBe(300)
   })
 })
 
