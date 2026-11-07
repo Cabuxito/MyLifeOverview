@@ -1,4 +1,4 @@
-// Pure rules for the hero screen. The server is authoritative (supabase/migrations/20261107120000_hero.sql);
+// Pure rules for the hero screen. The server is authoritative (supabase/migrations/20261107004610_hero.sql);
 // these only shape what it returns for display.
 import type { Tables, Views } from '../../lib/database.types'
 

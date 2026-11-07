@@ -39,7 +39,7 @@ XP rules and RLS isolation between two users and rolls everything back.
 
 ## Hero mode
 
-`/heroe` turns the XP ledger into an RPG character (`supabase/migrations/20261107120000_hero.sql`). Stats are not stored:
+`/heroe` turns the XP ledger into an RPG character (`supabase/migrations/20261107004610_hero.sql`). Stats are not stored:
 each one is the lifetime XP of its life area (`game_stats.sources`: gym → Fuerza, habits → Disciplina, tasks → Enfoque,
 check-ins → Vitalidad, finance months and savings goals → Fortuna, contacts → Carisma), levelled with the profile curve; each stat level adds +5% damage.
 Every XP event hits the boss of the current ISO week (user timezone). The damage is snapshotted in `boss_hits` with the
