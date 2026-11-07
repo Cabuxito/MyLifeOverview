@@ -7,12 +7,15 @@ import { useNow } from '../../lib/useNow'
 import { levelProgress, titleForLevel, xpForLevel } from '../gamification/levels'
 import { useProfile } from '../gamification/useProfile'
 import {
+  useClaimDungeon,
   useClaimLoot,
   useCreateHero,
+  useDungeonAttack,
   useGameCatalog,
   useHero,
   useHeroBosses,
   useHeroChest,
+  useHeroDungeon,
   useHeroItems,
   useHeroStats,
   useHeroTower,
@@ -23,6 +26,7 @@ import {
 } from './api'
 import { BossCard } from './BossCard'
 import { ChestCard } from './ChestCard'
+import { DungeonCard } from './DungeonCard'
 import { TowerCard } from './TowerCard'
 import { EquipmentCard } from './EquipmentCard'
 import { HeroAvatar } from './HeroAvatar'
@@ -99,6 +103,9 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
   const items = useHeroItems(true)
   const chest = useHeroChest(true)
   const tower = useHeroTower(true)
+  const dungeon = useHeroDungeon(true)
+  const attack = useDungeonAttack()
+  const claimDungeon = useClaimDungeon()
   const update = useUpdateHero()
   const claim = useClaimLoot()
   const openChest = useOpenChest()
@@ -108,6 +115,7 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
   const [loot, setLoot] = useState<{ item: string | null } | null>(null)
   const [collected, setCollected] = useState<number | null>(null)
   const [towerClaimed, setTowerClaimed] = useState<number | null>(null)
+  const [dungeonClaimed, setDungeonClaimed] = useState<number | null>(null)
   // read once per visit; written on arrival and on leaving, so hits seen live here are not replayed next time
   const [lastSeen] = useState(() => readHeroLastSeen(hero.user_id))
   useEffect(() => {
@@ -198,6 +206,26 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
       {claim.isError && (
         <p role="alert" className="mx-5 text-sm text-danger">
           No se pudo reclamar el botín. Inténtalo de nuevo.
+        </p>
+      )}
+
+      {dungeon.isError ? (
+        <LoadError onRetry={() => void dungeon.refetch()} />
+      ) : dungeon.data ? (
+        <DungeonCard
+          dungeon={dungeon.data}
+          bosses={catalog.bosses}
+          onAttack={attack.mutateAsync}
+          claiming={claimDungeon.isPending}
+          claimed={dungeonClaimed}
+          onClaim={() => claimDungeon.mutate(undefined, { onSuccess: (shards) => setDungeonClaimed(shards) })}
+        />
+      ) : (
+        <div className="mx-5 h-96 animate-pulse rounded-3xl bg-surface" />
+      )}
+      {claimDungeon.isError && (
+        <p role="alert" className="mx-5 text-sm text-danger">
+          No se pudieron cobrar las etapas. Inténtalo de nuevo.
         </p>
       )}
 
