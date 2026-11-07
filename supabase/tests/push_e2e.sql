@@ -15,7 +15,8 @@ values ('00000000-0000-4000-8000-00000000e2e1', 'Self-test', 'E2E', 'once', now(
         'Europe/Copenhagen', '/');
 
 -- 2) After the next full minute, expect the latest response body to be
---    {"claimed":1,"sent":1,"failed":0,"removed":0,"errors":[]} and the reminder inactive:
+--    {"reminders":{"claimed":1,"sent":1,"failed":0,"removed":0,"errors":[]},"chests":{"claimed":0,…}} and the
+--    reminder inactive:
 select status_code, content, created from net._http_response order by created desc limit 1;
 select active, next_fire_at, last_fired_at from public.reminders where title = 'Self-test';
 
