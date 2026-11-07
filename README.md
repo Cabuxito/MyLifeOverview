@@ -85,6 +85,12 @@ them in bursts, recomputing stages with `dungeonProgress` (the same rules as `he
 with `claim_dungeon_rewards()`. `supabase/tests/hero_dungeon_logic.sql` covers idle and manual damage, guardians,
 rewards, undo and RLS.
 
+Boss trophies (`supabase/migrations/20261107211739_boss_trophies.sql`): every weekly boss beaten and claimed adds +5%
+for good to the stat it is weak to, one star per win up to 3 (+15%). The bonus is part of `private.hero_stats`, so boss
+damage, the chest's rate and the dungeon's blow all grow with it; claimed wins never go away. `hero_trophies()` feeds
+the "Sala de trofeos" card. `supabase/tests/boss_trophies_logic.sql` covers stars, the cap, unclaimed weeks, undo and
+RLS.
+
 "Mientras no estabas": each device remembers when it last showed the hunter screen (`localStorage`, per user), and the
 next visit replays the boss hits dealt since then, one by one, with the boss's health going down, then sums them up.
 

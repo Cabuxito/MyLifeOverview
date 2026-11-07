@@ -41,6 +41,7 @@ export const queryKeys = {
   heroChest: ['hero', 'chest'] as const,
   heroTower: ['hero', 'tower'] as const,
   heroDungeon: ['hero', 'dungeon'] as const,
+  heroTrophies: ['hero', 'trophies'] as const,
 }
 
 export const mutationKeys = {

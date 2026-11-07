@@ -1084,6 +1084,10 @@ export type Database = {
         }[]
       }
       claim_dungeon_rewards: { Args: never; Returns: number }
+      hero_trophies: {
+        Args: never
+        Returns: { bonus_pct: number; boss_code: string; stat: string; wins: number }[]
+      }
       upgrade_hero_item: { Args: { p_item: string }; Returns: number }
       hero_stats: {
         Args: never

@@ -3,7 +3,7 @@ import type { TablesInsert, TablesUpdate } from '../../lib/database.types'
 import { queryKeys } from '../../lib/queryKeys'
 import { supabase } from '../../lib/supabase'
 import { unwrap } from '../../lib/supabaseResult'
-import type { BossProgress, GameCatalog, HeroChest, HeroDungeon, HeroTower } from './heroLogic'
+import type { BossProgress, GameCatalog, HeroChest, HeroDungeon, HeroTower, HeroTrophy } from './heroLogic'
 
 /**
  * Bosses, items, classes… The catalog is data that migrations change without an app deploy, and the hero data
@@ -146,6 +146,15 @@ export function useClaimDungeon() {
     mutationFn: async () => unwrap(await supabase.rpc('claim_dungeon_rewards')),
     // shards live in the chest reading
     onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.hero }),
+  })
+}
+
+/** Bosses beaten and claimed, with the bonus each adds to its weak stat. Claiming loot refreshes them (['hero']). */
+export function useHeroTrophies(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.heroTrophies,
+    enabled,
+    queryFn: async (): Promise<HeroTrophy[]> => unwrap(await supabase.rpc('hero_trophies')),
   })
 }
 

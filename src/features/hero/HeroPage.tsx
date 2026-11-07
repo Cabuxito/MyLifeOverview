@@ -19,6 +19,7 @@ import {
   useHeroItems,
   useHeroStats,
   useHeroTower,
+  useHeroTrophies,
   useClaimTower,
   useOpenChest,
   useUpdateHero,
@@ -28,6 +29,7 @@ import { BossCard } from './BossCard'
 import { ChestCard } from './ChestCard'
 import { DungeonCard } from './DungeonCard'
 import { TowerCard } from './TowerCard'
+import { TrophiesCard } from './TrophiesCard'
 import { EquipmentCard } from './EquipmentCard'
 import { HeroAvatar } from './HeroAvatar'
 import { HeroForm, type HeroFormValues } from './HeroForm'
@@ -104,6 +106,7 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
   const chest = useHeroChest(true)
   const tower = useHeroTower(true)
   const dungeon = useHeroDungeon(true)
+  const trophies = useHeroTrophies(true)
   const attack = useDungeonAttack()
   const claimDungeon = useClaimDungeon()
   const update = useUpdateHero()
@@ -249,6 +252,14 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
         </p>
       )}
 
+      {trophies.isError ? (
+        <LoadError onRetry={() => void trophies.refetch()} />
+      ) : trophies.data ? (
+        <TrophiesCard catalog={catalog} trophies={trophies.data} />
+      ) : (
+        <div className="mx-5 h-72 animate-pulse rounded-3xl bg-surface" />
+      )}
+
       {chest.isError ? (
         <LoadError onRetry={() => void chest.refetch()} />
       ) : chest.data ? (
@@ -297,7 +308,7 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
           <div className="mt-3 h-40 animate-pulse rounded-2xl bg-bg" />
         )}
         <p className="mt-3 text-xs text-muted">
-          El % es el daño extra que hacen tus acciones de esa área: +5% por nivel de estadística, más equipo y clase.
+          El % es el daño extra que hacen tus acciones de esa área: +5% por nivel de estadística, más equipo, clase y trofeos.
         </p>
       </section>
 

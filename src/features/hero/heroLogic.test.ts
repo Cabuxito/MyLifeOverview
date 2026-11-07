@@ -21,6 +21,7 @@ import {
   rankForTier,
   stageHp,
   stageReward,
+  trophyStars,
   upcomingUnlocks,
   upgradeCost,
   type BossProgress,
@@ -273,5 +274,11 @@ describe('dungeon', () => {
     expect(dungeonEnemy(25, bosses)).toMatchObject({ boss: { code: 'b2' }, zone: 3, step: 5 })
     expect(dungeonEnemy(31, bosses)).toMatchObject({ boss: { code: 'a1' }, zone: 4 })
     expect(() => dungeonEnemy(1, [])).toThrow()
+  })
+})
+
+describe('trophyStars', () => {
+  it('gives a star per win, up to 3', () => {
+    expect([1, 2, 3, 4, 9].map(trophyStars)).toEqual([1, 2, 3, 3, 3])
   })
 })

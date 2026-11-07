@@ -270,6 +270,16 @@ export function dungeonEnemy(stage: number, bosses: GameBoss[]): DungeonEnemy {
   return { boss: ordered[zone % ordered.length]!, zone: zone + 1, step: ((stage - 1) % 10) + 1, guardian: isGuardian(stage) }
 }
 
+export type HeroTrophy = Database['public']['Functions']['hero_trophies']['Returns'][number]
+
+/** Wins past this add no more stars nor bonus (private.hero_trophies: +5% per star). */
+export const TROPHY_MAX_STARS = 3
+
+/** Stars of a boss trophy: one per win, up to TROPHY_MAX_STARS. */
+export function trophyStars(wins: number): number {
+  return Math.min(wins, TROPHY_MAX_STARS)
+}
+
 export const MAX_UPGRADE = 5
 
 /** An item's bonus with its upgrades: each level adds a fifth of the base, so +5 doubles it. */
