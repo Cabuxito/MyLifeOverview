@@ -78,11 +78,13 @@ export function XpProvider({ children }: { children: ReactNode }) {
       })
   }, [xpTotal, celebrate, qc])
 
-  // Every XP event hits this week's boss and trains a stat on the server: refresh what the hero screens show.
+  // Every XP event hits this week's boss, trains a stat and recharges the hunter's energy on the server: refresh what
+  // the hero screens show.
   useEffect(() => {
     if (xpTotal === undefined) return
     void qc.invalidateQueries({ queryKey: queryKeys.heroStats })
     void qc.invalidateQueries({ queryKey: queryKeys.heroBosses })
+    void qc.invalidateQueries({ queryKey: queryKeys.heroChest })
   }, [xpTotal, qc])
 
   const value = useMemo(() => ({ celebrate, announceHit }), [celebrate, announceHit])

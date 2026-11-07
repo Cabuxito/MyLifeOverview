@@ -6,16 +6,21 @@ import {
   bossImage,
   bossState,
   byCode,
+  chestState,
   classImage,
   damageByStat,
   daysLeftInWeek,
   hunterRank,
+  itemBonus,
   itemImage,
   newHit,
   rankForTier,
   upcomingUnlocks,
+  upgradeCost,
   type BossProgress,
   type GameCatalog,
+  type GameItem,
+  type HeroChest,
 } from './heroLogic'
 
 const artFiles = Object.keys(import.meta.glob('/public/hero/**/*.webp')).map((path) => path.replace('/public', ''))
@@ -163,5 +168,59 @@ describe('catalog helpers', () => {
     expect(() => byCode(catalog.bosses, 'nope')).toThrow('Unknown game code: nope')
     expect(() => auraColor('gold')).toThrow('Unknown aura: gold')
     expect(auraColor('pink')).toBe('var(--color-pink)')
+  })
+})
+
+describe('chestState', () => {
+  const at = (iso: string) => new Date(iso)
+  const chest = (over: Partial<HeroChest>): HeroChest => ({
+    opened_at: '2026-11-07T08:00:00Z',
+    energy_until: '2026-11-08T07:00:00Z',
+    shards_per_hour: 10,
+    cap_hours: 12,
+    ready: 0,
+    shards: 0,
+    ...over,
+  })
+
+  it('fills at the hourly rate while the hunter has energy', () => {
+    const s = chestState(chest({}), at('2026-11-07T13:30:00Z'))
+    expect(s).toMatchObject({ ready: 55, full: false, hunting: true, stopReason: 'full' })
+    expect(s.ratio).toBeCloseTo(5.5 / 12)
+    expect(s.stopsAt).toEqual(at('2026-11-07T20:00:00Z'))
+  })
+
+  it('stops at the cap', () => {
+    expect(chestState(chest({}), at('2026-11-08T03:00:00Z'))).toMatchObject({ ready: 120, ratio: 1, full: true, hunting: false, stopsAt: null })
+  })
+
+  it('stops when the energy runs out before the cap', () => {
+    const c = chest({ energy_until: '2026-11-07T12:00:00Z' })
+    expect(chestState(c, at('2026-11-07T10:00:00Z'))).toMatchObject({ ready: 20, hunting: true, stopReason: 'energy' })
+    expect(chestState(c, at('2026-11-07T10:00:00Z')).stopsAt).toEqual(at('2026-11-07T12:00:00Z'))
+    expect(chestState(c, at('2026-11-07T18:00:00Z'))).toMatchObject({ ready: 40, full: false, hunting: false, stopReason: null })
+  })
+
+  it('does not hunt without any action, nor with energy that ran out before the last opening', () => {
+    expect(chestState(chest({ energy_until: null }), at('2026-11-07T18:00:00Z'))).toMatchObject({ ready: 0, ratio: 0, hunting: false })
+    expect(chestState(chest({ energy_until: '2026-11-07T06:00:00Z' }), at('2026-11-07T18:00:00Z'))).toMatchObject({ ready: 0, hunting: false })
+  })
+})
+
+describe('gear upgrades', () => {
+  const item = (bonus_pct: number): GameItem => ({
+    code: 'x', name: 'X', icon: 'x', slot: 'weapon', stat: 'fuerza', rarity: 'common', bonus_pct,
+  })
+
+  it('adds a fifth of the base bonus per level, doubling it at +5', () => {
+    expect(itemBonus(item(5), 0)).toBe(5)
+    expect(itemBonus(item(5), 1)).toBe(6)
+    expect(itemBonus(item(35), 5)).toBe(70)
+  })
+
+  it('costs 100 × the next level and stops at +5', () => {
+    expect(upgradeCost(0)).toBe(100)
+    expect(upgradeCost(4)).toBe(500)
+    expect(() => upgradeCost(5)).toThrow('+5')
   })
 })

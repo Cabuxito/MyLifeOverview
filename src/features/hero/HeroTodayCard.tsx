@@ -3,21 +3,23 @@ import { toISODate } from '../../lib/dates'
 import { useNow } from '../../lib/useNow'
 import { levelProgress, titleForLevel } from '../gamification/levels'
 import { useProfile } from '../gamification/useProfile'
-import { useGameCatalog, useHero, useHeroBosses } from './api'
+import { useGameCatalog, useHero, useHeroBosses, useHeroChest } from './api'
 import { BossArt } from './BossArt'
 import { HeroAvatar } from './HeroAvatar'
-import { bossState, byCode, daysLeftInWeek, rankForTier } from './heroLogic'
+import { bossState, byCode, chestState, daysLeftInWeek, rankForTier, type ChestState } from './heroLogic'
 
 /**
- * On Base: the hunter's level and XP, and this week's portal boss with its health, in one card, so every check-off
- * visibly lands a hit. Before the hunter exists it shows the level and invites to awaken.
+ * On Base: the hunter's level and XP, this week's portal boss with its health, and the idle chest, in one card, so
+ * every check-off visibly lands a hit. Before the hunter exists it shows the level and invites to awaken.
  */
 export function HeroTodayCard() {
-  const todayIso = toISODate(useNow())
+  const now = useNow()
+  const todayIso = toISODate(now)
   const profile = useProfile()
   const catalog = useGameCatalog()
   const hero = useHero()
   const bosses = useHeroBosses(Boolean(hero.data))
+  const chest = useHeroChest(Boolean(hero.data))
 
   const skeleton = <div className="mx-5 h-[148px] animate-pulse rounded-3xl bg-surface" />
   if (!profile.data || !hero.isSuccess || !catalog.data) return skeleton
@@ -112,6 +114,32 @@ export function HeroTodayCard() {
           </p>
         </div>
       </div>
+      {chest.data && <ChestLine state={chestState(chest.data, now)} />}
     </Link>
+  )
+}
+
+function ChestLine({ state }: { state: ChestState }) {
+  return (
+    <p className="mt-3 flex items-center gap-2 border-t border-system/30 pt-3 text-xs text-muted">
+      <span aria-hidden="true">{state.full ? '🎁' : '🧰'}</span>
+      <span className="flex-1">
+        {state.full ? (
+          <b className="text-system">Cofre lleno: +{state.ready} 💠</b>
+        ) : state.hunting && state.ready === 0 ? (
+          'Cazando · el cofre empieza a llenarse'
+        ) : state.hunting ? (
+          <>
+            Cazando · <b className="text-ink tabular-nums">+{state.ready} 💠</b> en el cofre
+          </>
+        ) : state.ready > 0 ? (
+          <>
+            Sin energía · <b className="text-ink tabular-nums">+{state.ready} 💠</b> en el cofre
+          </>
+        ) : (
+          'Tu cazador descansa: haz algo de tu lista y volverá a cazar'
+        )}
+      </span>
+    </p>
   )
 }

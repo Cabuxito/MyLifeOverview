@@ -57,6 +57,14 @@ catalog tables, so new content ships as a migration. Original artwork generated 
 a test checks every boss, avatar, item and class seeded by the migration has its image, so new content needs its art. Portal and hunter ranks E→S map to boss tiers 1–6. The hunter theme reaches the rest of the app too: level titles (Despertado → Leyenda), achievement names and the level card on Today and Profile use the same System look. `supabase/tests/hero_logic.sql` covers damage, undo, loot, locks
 and RLS.
 
+The idle half (`supabase/migrations/20261107120000_hero_chest.sql`): while the hunter has energy they hunt on their own
+and fill a chest with shards (💠). Every real action (an XP event of a life area) gives 24 h of energy; the chest holds
+12 h of hunting and then stops, so opening it morning and evening is the rhythm. Shards per hour are 10 + the total damage
+bonus / 20, and shards only buy gear upgrades (+1 … +5, 100 × the next level; +5 doubles an item's bonus). Shards never
+become XP, so the level keeps measuring real life. Nothing ticks on the server: `hero_chest()` returns when the chest was
+opened and until when the hunter has energy, the app fills the bar from that, and `open_hero_chest()` recomputes it.
+`supabase/tests/hero_chest_logic.sql` covers energy, the cap, opening once, upgrades and RLS.
+
 ## Reminders and push
 
 Postgres decides *when*: `public.reminder_next_fire` computes the next occurrence in the reminder's timezone
