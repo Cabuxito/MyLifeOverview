@@ -20,6 +20,12 @@ export const queryKeys = {
   mailInbox: ['mail', 'inbox'] as const,
   mailMessage: ['mail', 'message'] as const,
   stepsSync: ['steps-sync'] as const,
+  gameCatalog: ['game-catalog'] as const,
+  hero: ['hero'] as const,
+  heroRow: ['hero', 'row'] as const,
+  heroStats: ['hero', 'stats'] as const,
+  heroBosses: ['hero', 'bosses'] as const,
+  heroItems: ['hero', 'items'] as const,
 }
 
 export const mutationKeys = {

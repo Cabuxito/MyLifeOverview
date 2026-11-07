@@ -11,6 +11,7 @@ import { useNow } from '../../lib/useNow'
 import { MoneyTodayCard } from '../finance/MoneyTodayCard'
 import { MailTodayCard } from '../mail/MailTodayCard'
 import { LevelCard } from '../gamification/LevelCard'
+import { HeroTodayCard } from '../hero/HeroTodayCard'
 import { useProfile } from '../gamification/useProfile'
 import { useRoutines, useWorkouts } from '../gym/api'
 import { useHealthLogs } from '../health/api'
@@ -74,6 +75,7 @@ export function TodayPage() {
         )}
 
         <LevelCard />
+        <HeroTodayCard />
 
         <section aria-label="Resumen de hoy" className="mx-5 grid grid-cols-2 gap-3">
           <SummaryRing

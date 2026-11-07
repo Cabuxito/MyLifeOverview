@@ -1,0 +1,116 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { TablesInsert, TablesUpdate } from '../../lib/database.types'
+import { queryKeys } from '../../lib/queryKeys'
+import { supabase } from '../../lib/supabase'
+import { unwrap } from '../../lib/supabaseResult'
+import type { BossProgress, GameCatalog } from './heroLogic'
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Bosses, items, classes… change only with a migration. */
+export function useGameCatalog() {
+  return useQuery({
+    queryKey: queryKeys.gameCatalog,
+    staleTime: DAY_MS,
+    queryFn: async (): Promise<GameCatalog> => {
+      const [stats, slots, classes, items, bosses, cosmetics] = await Promise.all([
+        supabase.from('game_stats').select('*').order('sort_order'),
+        supabase.from('game_slots').select('*').order('min_level'),
+        supabase.from('game_classes').select('*').order('code'),
+        supabase.from('game_items').select('*').order('code'),
+        supabase.from('game_bosses').select('*').order('tier'),
+        supabase.from('game_cosmetics').select('*').order('min_level'),
+      ])
+      return {
+        stats: unwrap(stats),
+        slots: unwrap(slots),
+        classes: unwrap(classes),
+        items: unwrap(items),
+        bosses: unwrap(bosses),
+        cosmetics: unwrap(cosmetics),
+      }
+    },
+  })
+}
+
+/** The signed-in user's hero, or null before they create one (RLS returns only their row). */
+export function useHero() {
+  return useQuery({
+    queryKey: queryKeys.heroRow,
+    queryFn: async () => unwrap(await supabase.from('heroes').select('*').maybeSingle()),
+  })
+}
+
+export function useHeroStats(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.heroStats,
+    enabled,
+    queryFn: async () => unwrap(await supabase.rpc('hero_stats')),
+  })
+}
+
+export function useHeroItems(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.heroItems,
+    enabled,
+    queryFn: async () =>
+      unwrap(await supabase.from('hero_items').select('item_code, acquired_at').order('acquired_at', { ascending: false })),
+  })
+}
+
+export interface HeroBosses {
+  current: BossProgress
+  /** Recent encounters, newest first, the current one included. */
+  encounters: BossProgress[]
+  /** This week's hits, for the damage breakdown. */
+  hits: Array<{ stat: string; damage: number }>
+}
+
+/** This week's boss (created on first visit of the week) and the recent ones. Needs a hero. */
+export function useHeroBosses(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.heroBosses,
+    enabled,
+    queryFn: async (): Promise<HeroBosses> => {
+      const currentId = unwrap(await supabase.rpc('ensure_week_boss'))
+      const [encounters, hits] = await Promise.all([
+        supabase.from('boss_progress').select('*').order('week_start', { ascending: false }).limit(12),
+        supabase.from('boss_hits').select('stat, damage').eq('encounter_id', currentId),
+      ])
+      const list = unwrap(encounters)
+      const current = list.find((e) => e.id === currentId)
+      if (!current) throw new Error(`This week's encounter ${currentId} is missing from boss_progress`)
+      return { current, encounters: list, hits: unwrap(hits) }
+    },
+  })
+}
+
+export function useCreateHero() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (hero: TablesInsert<'heroes'>) => unwrap(await supabase.from('heroes').insert(hero)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.hero }),
+  })
+}
+
+export function useUpdateHero() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ userId, changes }: { userId: string; changes: TablesUpdate<'heroes'> }) =>
+      unwrap(await supabase.from('heroes').update(changes).eq('user_id', userId)),
+    // gear and class change the damage bonuses
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.hero }),
+  })
+}
+
+/** Claims a defeated boss; resolves to the looted item code (null when every item is already owned). */
+export function useClaimLoot() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (encounterId: string) => unwrap(await supabase.rpc('claim_boss_loot', { p_encounter: encounterId })),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.hero })
+      void qc.invalidateQueries({ queryKey: queryKeys.profile })
+    },
+  })
+}

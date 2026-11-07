@@ -67,6 +67,13 @@ export function XpProvider({ children }: { children: ReactNode }) {
       })
   }, [xpTotal, celebrate, qc])
 
+  // Every XP event hits this week's boss and trains a stat on the server: refresh what the hero screens show.
+  useEffect(() => {
+    if (xpTotal === undefined) return
+    void qc.invalidateQueries({ queryKey: queryKeys.heroStats })
+    void qc.invalidateQueries({ queryKey: queryKeys.heroBosses })
+  }, [xpTotal, qc])
+
   const value = useMemo(() => ({ celebrate }), [celebrate])
 
   return (

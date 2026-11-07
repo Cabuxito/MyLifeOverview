@@ -15,5 +15,6 @@ export const BudgetPage = lazy(() => import('../features/finance/BudgetPage').th
 export const SubscriptionsPage = lazy(() =>
   import('../features/finance/SubscriptionsPage').then((m) => ({ default: m.SubscriptionsPage })),
 )
+export const HeroPage = lazy(() => import('../features/hero/HeroPage').then((m) => ({ default: m.HeroPage })))
 export const MailPage = lazy(() => import('../features/mail/MailPage').then((m) => ({ default: m.MailPage })))
 export const RemindersPage =lazy(() => import('../features/reminders/RemindersPage').then((m) => ({ default: m.RemindersPage })))
