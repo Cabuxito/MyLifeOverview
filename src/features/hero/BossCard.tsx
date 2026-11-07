@@ -1,24 +1,44 @@
 import type { HeroBosses } from './api'
 import { BossArt } from './BossArt'
+import { useMemo } from 'react'
 import { useBossHitFx } from './useBossHitFx'
-import { bossImage, bossState, byCode, damageByStat, daysLeftInWeek, RARITY_LABEL, rankForTier, type GameCatalog } from './heroLogic'
+import { useHitReplay } from './useHitReplay'
+import {
+  bossImage,
+  bossState,
+  byCode,
+  damageByStat,
+  daysLeftInWeek,
+  hitsSince,
+  RARITY_LABEL,
+  rankForTier,
+  type GameCatalog,
+} from './heroLogic'
 
 interface BossCardProps {
   catalog: GameCatalog
   bosses: HeroBosses
   todayIso: string
+  /** Last visit to this screen: the hits dealt since are replayed once. Null: nothing to replay (yet). */
+  replaySince: string | null
   claiming: boolean
   onClaim: (encounterId: string) => void
 }
 
 /** This week's portal boss: health, who hit it, loot to claim, and how the last weeks went. */
-export function BossCard({ catalog, bosses, todayIso, claiming, onClaim }: BossCardProps) {
+export function BossCard({ catalog, bosses, todayIso, replaySince, claiming, onClaim }: BossCardProps) {
   const { current, encounters, hits } = bosses
   const boss = byCode(catalog.bosses, current.boss_code)
   const weakness = byCode(catalog.stats, boss.weak_stat)
-  const state = bossState(current)
+  const missed = useMemo(() => (replaySince === null ? null : hitsSince(hits, replaySince)), [hits, replaySince])
+  const replay = useHitReplay(missed)
+  // the boss is drawn as it was before the hits not replayed yet
+  const shownDamage = current.damage - replay.pending
+  const state = bossState({ ...current, damage: shownDamage })
   const days = daysLeftInWeek(current.week_start, todayIso)
-  const hit = useBossHitFx(current)
+  const liveHit = useBossHitFx(current)
+  // a live hit (dealt while on this screen) takes over from the replay
+  const hit = liveHit ?? replay.fx
   // A boss beaten late on Sunday can still be claimed the next week.
   const pastClaimable = encounters.filter((e) => e.id !== current.id && bossState(e).claimable)
   const history = encounters.filter((e) => e.id !== current.id).slice(0, 6)
@@ -64,8 +84,23 @@ export function BossCard({ catalog, bosses, todayIso, claiming, onClaim }: BossC
       </div>
       <p className="mt-1.5 text-xs text-muted tabular-nums">
         {state.hpLeft.toLocaleString('es-ES')} / {current.max_hp.toLocaleString('es-ES')} PV · has hecho{' '}
-        <b className="text-ink">{current.damage.toLocaleString('es-ES')}</b> de daño
+        <b className="text-ink">{shownDamage.toLocaleString('es-ES')}</b> de daño
       </p>
+
+      {replay.done && missed && missed.length > 0 && (
+        <p className="animate-pop-in mt-3 rounded-2xl bg-bg px-3 py-2 text-sm" role="status">
+          <span className="font-semibold text-system">Mientras no estabas:</span>{' '}
+          {missed.length === 1 ? '1 golpe' : `${missed.length} golpes`}, −
+          {missed.reduce((sum, h) => sum + h.damage, 0).toLocaleString('es-ES')} PV
+          <span className="text-muted">
+            {' '}
+            ·{' '}
+            {damageByStat(missed)
+              .map(({ stat, damage }) => `${byCode(catalog.stats, stat).icon} ${damage}`)
+              .join(' · ')}
+          </span>
+        </p>
+      )}
 
       {hits.length > 0 ? (
         <ul className="mt-3 flex flex-wrap gap-2" aria-label="Daño por área">

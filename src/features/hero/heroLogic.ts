@@ -122,6 +122,12 @@ export function daysLeftInWeek(weekStartIso: string, todayIso: string): number {
   return Math.max(0, 7 - elapsed)
 }
 
+/** This week's hits dealt after `sinceIso` (the last visit), oldest first: what "Mientras no estabas" replays. */
+export function hitsSince<T extends { created_at: string }>(hits: T[], sinceIso: string): T[] {
+  const since = Date.parse(sinceIso)
+  return hits.filter((h) => Date.parse(h.created_at) > since).sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))
+}
+
 /** Damage per stat code, highest first. */
 export function damageByStat(hits: Array<{ stat: string; damage: number }>): Array<{ stat: string; damage: number }> {
   const totals = new Map<string, number>()

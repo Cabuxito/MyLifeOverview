@@ -10,6 +10,7 @@ import {
   classImage,
   damageByStat,
   daysLeftInWeek,
+  hitsSince,
   hunterRank,
   itemBonus,
   itemImage,
@@ -222,5 +223,17 @@ describe('gear upgrades', () => {
     expect(upgradeCost(0)).toBe(100)
     expect(upgradeCost(4)).toBe(500)
     expect(() => upgradeCost(5)).toThrow('+5')
+  })
+})
+
+describe('hitsSince', () => {
+  it('keeps the hits after the last visit, oldest first', () => {
+    const hits = [
+      { stat: 'fuerza', damage: 50, created_at: '2026-11-07T18:00:00Z' },
+      { stat: 'enfoque', damage: 15, created_at: '2026-11-07T09:00:00Z' },
+      { stat: 'disciplina', damage: 10, created_at: '2026-11-07T12:00:00Z' },
+    ]
+    expect(hitsSince(hits, '2026-11-07T10:00:00Z').map((h) => h.stat)).toEqual(['disciplina', 'fuerza'])
+    expect(hitsSince(hits, '2026-11-07T18:00:00Z')).toEqual([])
   })
 })

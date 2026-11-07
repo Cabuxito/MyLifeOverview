@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { BossCard } from './BossCard'
@@ -47,11 +47,12 @@ describe('BossCard', () => {
           current: encounter('now', '2026-11-02', 63),
           encounters: [encounter('now', '2026-11-02', 63)],
           hits: [
-            { stat: 'fuerza', damage: 53 },
-            { stat: 'disciplina', damage: 10 },
+            { stat: 'fuerza', damage: 53, created_at: '2026-11-03T08:00:00Z' },
+            { stat: 'disciplina', damage: 10, created_at: '2026-11-03T09:00:00Z' },
           ],
         }}
         todayIso="2026-11-07"
+        replaySince={null}
         claiming={false}
         onClaim={vi.fn()}
       />,
@@ -64,13 +65,71 @@ describe('BossCard', () => {
   })
 
   it('animates a new hit with its damage, but not the first reading', () => {
-    const props = { catalog, todayIso: '2026-11-07', claiming: false, onClaim: vi.fn() }
+    const props = { catalog, todayIso: '2026-11-07', replaySince: null, claiming: false, onClaim: vi.fn() }
     const at = (damage: number) => ({ current: encounter('now', '2026-11-02', damage), encounters: [encounter('now', '2026-11-02', damage)], hits: [] })
     const { rerender } = render(<BossCard {...props} bosses={at(63)} />)
     expect(screen.queryByText('−63')).not.toBeInTheDocument()
 
     rerender(<BossCard {...props} bosses={at(79)} />)
     expect(screen.getByText('−16')).toBeInTheDocument()
+  })
+
+  it('replays the hits dealt since the last visit, then sums them up', () => {
+    vi.useFakeTimers()
+    try {
+      render(
+        <BossCard
+          catalog={catalog}
+          bosses={{
+            current: encounter('now', '2026-11-02', 113),
+            encounters: [encounter('now', '2026-11-02', 113)],
+            hits: [
+              { stat: 'disciplina', damage: 10, created_at: '2026-11-06T09:00:00Z' },
+              { stat: 'fuerza', damage: 78, created_at: '2026-11-07T18:00:00Z' },
+              { stat: 'disciplina', damage: 25, created_at: '2026-11-07T19:00:00Z' },
+            ],
+          }}
+          todayIso="2026-11-07"
+          replaySince="2026-11-07T08:00:00Z"
+          claiming={false}
+          onClaim={vi.fn()}
+        />,
+      )
+      const bar = () => screen.getByRole('progressbar', { name: 'Vida del jefe' })
+      // drawn as before the visit: only the first hit (10) counts yet
+      expect(bar()).toHaveAttribute('aria-valuenow', '240')
+      expect(screen.queryByRole('status')).not.toBeInTheDocument()
+
+      act(() => vi.advanceTimersByTime(500))
+      expect(screen.getByText('−78')).toBeInTheDocument()
+      expect(bar()).toHaveAttribute('aria-valuenow', '162')
+
+      act(() => vi.advanceTimersByTime(700))
+      expect(screen.getByText('−25')).toBeInTheDocument()
+      expect(bar()).toHaveAttribute('aria-valuenow', '137')
+      expect(screen.getByRole('status')).toHaveTextContent('Mientras no estabas: 2 golpes, −103 PV · 💪 78 · 🔥 25')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('replays nothing without a last visit', () => {
+    render(
+      <BossCard
+        catalog={catalog}
+        bosses={{
+          current: encounter('now', '2026-11-02', 88),
+          encounters: [encounter('now', '2026-11-02', 88)],
+          hits: [{ stat: 'fuerza', damage: 88, created_at: '2026-11-07T18:00:00Z' }],
+        }}
+        todayIso="2026-11-07"
+        replaySince={null}
+        claiming={false}
+        onClaim={vi.fn()}
+      />,
+    )
+    expect(screen.getByRole('progressbar', { name: 'Vida del jefe' })).toHaveAttribute('aria-valuenow', '162')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   it('offers the loot of this week and of a boss beaten last week', async () => {
@@ -81,9 +140,10 @@ describe('BossCard', () => {
         bosses={{
           current: encounter('now', '2026-11-02', 260),
           encounters: [encounter('now', '2026-11-02', 260), encounter('last', '2026-10-26', 251)],
-          hits: [{ stat: 'fuerza', damage: 260 }],
+          hits: [{ stat: 'fuerza', damage: 260, created_at: '2026-11-03T08:00:00Z' }],
         }}
         todayIso="2026-11-07"
+        replaySince={null}
         claiming={false}
         onClaim={onClaim}
       />,
