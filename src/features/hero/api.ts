@@ -1,36 +1,40 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { TablesInsert, TablesUpdate } from '../../lib/database.types'
 import { queryKeys } from '../../lib/queryKeys'
 import { supabase } from '../../lib/supabase'
 import { unwrap } from '../../lib/supabaseResult'
 import type { BossProgress, GameCatalog } from './heroLogic'
 
-const DAY_MS = 24 * 60 * 60 * 1000
+/**
+ * Bosses, items, classes… The catalog is data that migrations change without an app deploy, and the hero data
+ * references it by code, so it is never persisted: a copy saved by an older catalog would lack new codes or columns
+ * and crash the screens that look them up (byCode fails fast).
+ */
+export const gameCatalogQuery = queryOptions({
+  queryKey: queryKeys.gameCatalog,
+  meta: { persist: false },
+  queryFn: async (): Promise<GameCatalog> => {
+    const [stats, slots, classes, items, bosses, cosmetics] = await Promise.all([
+      supabase.from('game_stats').select('*').order('sort_order'),
+      supabase.from('game_slots').select('*').order('min_level'),
+      supabase.from('game_classes').select('*').order('code'),
+      supabase.from('game_items').select('*').order('code'),
+      supabase.from('game_bosses').select('*').order('tier'),
+      supabase.from('game_cosmetics').select('*').order('min_level'),
+    ])
+    return {
+      stats: unwrap(stats),
+      slots: unwrap(slots),
+      classes: unwrap(classes),
+      items: unwrap(items),
+      bosses: unwrap(bosses),
+      cosmetics: unwrap(cosmetics),
+    }
+  },
+})
 
-/** Bosses, items, classes… change only with a migration. */
 export function useGameCatalog() {
-  return useQuery({
-    queryKey: queryKeys.gameCatalog,
-    staleTime: DAY_MS,
-    queryFn: async (): Promise<GameCatalog> => {
-      const [stats, slots, classes, items, bosses, cosmetics] = await Promise.all([
-        supabase.from('game_stats').select('*').order('sort_order'),
-        supabase.from('game_slots').select('*').order('min_level'),
-        supabase.from('game_classes').select('*').order('code'),
-        supabase.from('game_items').select('*').order('code'),
-        supabase.from('game_bosses').select('*').order('tier'),
-        supabase.from('game_cosmetics').select('*').order('min_level'),
-      ])
-      return {
-        stats: unwrap(stats),
-        slots: unwrap(slots),
-        classes: unwrap(classes),
-        items: unwrap(items),
-        bosses: unwrap(bosses),
-        cosmetics: unwrap(cosmetics),
-      }
-    },
-  })
+  return useQuery(gameCatalogQuery)
 }
 
 /** The signed-in user's hero, or null before they create one (RLS returns only their row). */

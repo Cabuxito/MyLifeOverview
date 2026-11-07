@@ -30,7 +30,8 @@ export const queryKeys = {
   documentUrl: ['documents', 'signed-url'] as const,
   weather: ['weather'] as const,
   meals: ['meals'] as const,
-  gameCatalog: ['game-catalog'] as const,
+  // memory only (see gameCatalogQuery); ['game-catalog'] is the key older builds persisted, never read again
+  gameCatalog: ['game-catalog', 'memory'] as const,
   hero: ['hero'] as const,
   heroRow: ['hero', 'row'] as const,
   heroStats: ['hero', 'stats'] as const,
