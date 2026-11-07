@@ -957,6 +957,7 @@ export type Database = {
           created_at: string
           name: string
           shards: number
+          tower_claimed: number
           user_id: string
           weapon_code: string | null
         }
@@ -1031,6 +1032,19 @@ export type Database = {
         }[]
       }
       open_hero_chest: { Args: never; Returns: number }
+      hero_tower: {
+        Args: never
+        Returns: {
+          claimable: number
+          damage: number
+          floor_damage: number
+          floor_hp: number
+          floor_reward: number
+          floors_claimed: number
+          floors_cleared: number
+        }[]
+      }
+      claim_tower_rewards: { Args: never; Returns: number }
       upgrade_hero_item: { Args: { p_item: string }; Returns: number }
       hero_stats: {
         Args: never

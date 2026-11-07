@@ -15,16 +15,19 @@ import {
   useHeroChest,
   useHeroItems,
   useHeroStats,
+  useHeroTower,
+  useClaimTower,
   useOpenChest,
   useUpdateHero,
   useUpgradeItem,
 } from './api'
 import { BossCard } from './BossCard'
 import { ChestCard } from './ChestCard'
+import { TowerCard } from './TowerCard'
 import { EquipmentCard } from './EquipmentCard'
 import { HeroAvatar } from './HeroAvatar'
 import { HeroForm, type HeroFormValues } from './HeroForm'
-import { byCode, classImage, hunterRank, SLOT_COLUMN, upcomingUnlocks, type GameCatalog, type Hero } from './heroLogic'
+import { bossState, byCode, classImage, hunterRank, SLOT_COLUMN, upcomingUnlocks, type GameCatalog, type Hero } from './heroLogic'
 import { LootReveal } from './LootReveal'
 
 export function HeroPage() {
@@ -94,13 +97,16 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
   const bosses = useHeroBosses(true)
   const items = useHeroItems(true)
   const chest = useHeroChest(true)
+  const tower = useHeroTower(true)
   const update = useUpdateHero()
   const claim = useClaimLoot()
   const openChest = useOpenChest()
   const upgrade = useUpgradeItem()
+  const claimTower = useClaimTower()
   const [editing, setEditing] = useState(false)
   const [loot, setLoot] = useState<{ item: string | null } | null>(null)
   const [collected, setCollected] = useState<number | null>(null)
+  const [towerClaimed, setTowerClaimed] = useState<number | null>(null)
 
   const avatar = byCode(catalog.cosmetics, hero.avatar_code)
   const aura = byCode(catalog.cosmetics, hero.aura_code)
@@ -183,6 +189,26 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
       {claim.isError && (
         <p role="alert" className="mx-5 text-sm text-danger">
           No se pudo reclamar el botín. Inténtalo de nuevo.
+        </p>
+      )}
+
+      {tower.isError ? (
+        <LoadError onRetry={() => void tower.refetch()} />
+      ) : tower.data && bosses.data ? (
+        <TowerCard
+          tower={tower.data}
+          climbing={bossState(bosses.data.current).defeated}
+          bossName={byCode(catalog.bosses, bosses.data.current.boss_code).name}
+          claiming={claimTower.isPending}
+          claimed={towerClaimed}
+          onClaim={() => claimTower.mutate(undefined, { onSuccess: (shards) => setTowerClaimed(shards) })}
+        />
+      ) : (
+        <div className="mx-5 h-44 animate-pulse rounded-3xl bg-surface" />
+      )}
+      {claimTower.isError && (
+        <p role="alert" className="mx-5 text-sm text-danger">
+          No se pudieron cobrar los pisos. Inténtalo de nuevo.
         </p>
       )}
 

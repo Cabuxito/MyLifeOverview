@@ -5,7 +5,8 @@ import { byCode, newHit, type BossSnapshot } from './heroLogic'
 
 /**
  * Announces "⚔️ −N" whenever the server reports new damage on this week's boss. The boss query refreshes on
- * every XP change (XpProvider), so the number shown is the server's, bonuses and weaknesses included.
+ * every XP change (XpProvider), so the number shown is the server's, bonuses and weaknesses included. Damage on a
+ * boss already down climbs the endless tower, so it is announced as such.
  */
 export function BossHitWatcher() {
   const { announceHit } = useXp()
@@ -22,7 +23,8 @@ export function BossHitWatcher() {
     last.current = { id: current.id, damage: current.damage, max_hp: current.max_hp }
     if (!hit) return
     const boss = byCode(game.bosses, current.boss_code)
-    announceHit(hit.damage, hit.defeated ? `¡${boss.name} derrotado! 🎁` : boss.name)
+    const alreadyDown = current.damage - hit.damage >= current.max_hp
+    announceHit(hit.damage, hit.defeated ? `¡${boss.name} derrotado! 🎁` : alreadyDown ? '🏰 Torre infinita' : boss.name)
   }, [current, game, announceHit])
 
   return null

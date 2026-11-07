@@ -162,6 +162,7 @@ export function upcomingUnlocks(level: number, catalog: GameCatalog): Unlock[] {
 }
 
 export type HeroChest = Database['public']['Functions']['hero_chest']['Returns'][number]
+export type HeroTower = Database['public']['Functions']['hero_tower']['Returns'][number]
 
 export interface ChestState {
   /** Shards ready to collect right now. */

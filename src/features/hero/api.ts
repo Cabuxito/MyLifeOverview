@@ -3,7 +3,7 @@ import type { TablesInsert, TablesUpdate } from '../../lib/database.types'
 import { queryKeys } from '../../lib/queryKeys'
 import { supabase } from '../../lib/supabase'
 import { unwrap } from '../../lib/supabaseResult'
-import type { BossProgress, GameCatalog, HeroChest } from './heroLogic'
+import type { BossProgress, GameCatalog, HeroChest, HeroTower } from './heroLogic'
 
 /**
  * Bosses, items, classes… The catalog is data that migrations change without an app deploy, and the hero data
@@ -84,6 +84,30 @@ export function useOpenChest() {
   return useMutation({
     mutationFn: async () => unwrap(await supabase.rpc('open_hero_chest')),
     onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.heroChest }),
+  })
+}
+
+/** The endless tower: the damage past every weekly boss, as floors (the server does the maths). */
+export function useHeroTower(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.heroTower,
+    enabled,
+    queryFn: async (): Promise<HeroTower> => {
+      const rows = unwrap(await supabase.rpc('hero_tower'))
+      const tower = rows[0]
+      if (!tower) throw new Error('hero_tower returned no row for an existing hero')
+      return tower
+    },
+  })
+}
+
+/** Pays every cleared tower floor not paid yet; resolves to the shards collected. */
+export function useClaimTower() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async () => unwrap(await supabase.rpc('claim_tower_rewards')),
+    // shards live in the chest reading
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.hero }),
   })
 }
 
