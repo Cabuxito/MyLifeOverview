@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BottomSheet } from '../../components/BottomSheet'
 import { ListSkeleton, LoadError } from '../../components/LoadStates'
 import { PageHeader } from '../../components/PageHeader'
@@ -28,6 +28,7 @@ import { EquipmentCard } from './EquipmentCard'
 import { HeroAvatar } from './HeroAvatar'
 import { HeroForm, type HeroFormValues } from './HeroForm'
 import { bossState, byCode, classImage, hunterRank, SLOT_COLUMN, upcomingUnlocks, type GameCatalog, type Hero } from './heroLogic'
+import { readHeroLastSeen, writeHeroLastSeen } from './lastSeen'
 import { LootReveal } from './LootReveal'
 
 export function HeroPage() {
@@ -107,6 +108,12 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
   const [loot, setLoot] = useState<{ item: string | null } | null>(null)
   const [collected, setCollected] = useState<number | null>(null)
   const [towerClaimed, setTowerClaimed] = useState<number | null>(null)
+  // read once per visit; written on arrival and on leaving, so hits seen live here are not replayed next time
+  const [lastSeen] = useState(() => readHeroLastSeen(hero.user_id))
+  useEffect(() => {
+    writeHeroLastSeen(hero.user_id, new Date())
+    return () => writeHeroLastSeen(hero.user_id, new Date())
+  }, [hero.user_id])
 
   const avatar = byCode(catalog.cosmetics, hero.avatar_code)
   const aura = byCode(catalog.cosmetics, hero.aura_code)
@@ -180,6 +187,8 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
           catalog={catalog}
           bosses={bosses.data}
           todayIso={todayIso}
+          // wait for fresh hits: a cached reading would miss the latest ones
+          replaySince={bosses.isFetching ? null : lastSeen}
           claiming={claim.isPending}
           onClaim={(id) => claim.mutate(id, { onSuccess: (item) => setLoot({ item }) })}
         />

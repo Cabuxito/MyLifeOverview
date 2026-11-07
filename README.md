@@ -75,6 +75,9 @@ reset, climbs a tower where floor *n* has 100 × *n* HP and pays 50 × *n* shard
 action can lower the tower; floors already paid are never paid again. `hero_tower()` does all the maths and the app only
 displays it. `supabase/tests/hero_tower_logic.sql` covers overflow, floors, rewards, undo, several weeks and RLS.
 
+"Mientras no estabas": each device remembers when it last showed the hunter screen (`localStorage`, per user), and the
+next visit replays the boss hits dealt since then, one by one, with the boss's health going down, then sums them up.
+
 ## Reminders and push
 
 Postgres decides *when*: `public.reminder_next_fire` computes the next occurrence in the reminder's timezone

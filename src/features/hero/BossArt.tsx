@@ -13,7 +13,8 @@ interface BossArtProps {
 export function BossArt({ code, name, size, defeated, hit = null }: BossArtProps) {
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <div key={hit?.key ?? 0} className={`h-full w-full ${hit ? 'animate-boss-hit' : ''}`}>
+      {/* both keys follow the hit so its animations restart, with distinct prefixes: siblings must not share a key */}
+      <div key={`art-${hit?.key ?? 0}`} className={`h-full w-full ${hit ? 'animate-boss-hit' : ''}`}>
         <img
           src={bossImage(code)}
           alt={name}
@@ -24,7 +25,7 @@ export function BossArt({ code, name, size, defeated, hit = null }: BossArtProps
         />
       </div>
       {hit && (
-        <div key={hit.key} className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div key={`fx-${hit.key}`} className="pointer-events-none absolute inset-0" aria-hidden="true">
           <span
             className="animate-slash absolute top-1/2 left-[8%] h-[3px] w-[84%] origin-left rounded-full bg-system"
             style={{ boxShadow: '0 0 12px 3px rgb(77 163 255 / 0.9)' }}

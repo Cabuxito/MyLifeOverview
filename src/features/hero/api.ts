@@ -124,8 +124,8 @@ export interface HeroBosses {
   current: BossProgress
   /** Recent encounters, newest first, the current one included. */
   encounters: BossProgress[]
-  /** This week's hits, for the damage breakdown. */
-  hits: Array<{ stat: string; damage: number }>
+  /** This week's hits, for the damage breakdown and the "Mientras no estabas" replay. */
+  hits: Array<{ stat: string; damage: number; created_at: string }>
 }
 
 /** This week's boss (created on first visit of the week) and the recent ones. Needs a hero. */
@@ -137,7 +137,7 @@ export function useHeroBosses(enabled: boolean) {
       const currentId = unwrap(await supabase.rpc('ensure_week_boss'))
       const [encounters, hits] = await Promise.all([
         supabase.from('boss_progress').select('*').order('week_start', { ascending: false }).limit(12),
-        supabase.from('boss_hits').select('stat, damage').eq('encounter_id', currentId),
+        supabase.from('boss_hits').select('stat, damage, created_at').eq('encounter_id', currentId),
       ])
       const list = unwrap(encounters)
       const current = list.find((e) => e.id === currentId)
