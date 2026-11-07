@@ -10,6 +10,8 @@ declare
   failed boolean;
   claimed int;
 begin
+  -- throwaway users even where sign-ups are closed (see private.guard_signup)
+  perform set_config('mylife.allow_signup', 'on', true);
   -- ── schedule maths ──
   -- DST ends in Copenhagen on 2026-10-25: 08:00 local is 06:00Z before and 07:00Z after.
   assert public.reminder_next_fire('daily', '08:00', '{}', null, null, tz, '2026-10-24 06:00:00+00')

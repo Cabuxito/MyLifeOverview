@@ -9,6 +9,7 @@ import { useNow } from '../../lib/useNow'
 import { useHealthLogs } from './api'
 import { CheckInForm } from './CheckInForm'
 import { average, checkInStreak, daysInRange, movingAverage, weightChange } from './healthLogic'
+import { ProteinCard } from '../meals/ProteinCard'
 import { StepsCard } from './StepsCard'
 
 const RANGES = [7, 30, 90] as const
@@ -53,6 +54,7 @@ export function HealthPage() {
 
       <div className="space-y-4">
         <StepsCard />
+        <ProteinCard />
 
         <div className="mx-5 flex items-center justify-between rounded-2xl bg-surface p-1">
           <button

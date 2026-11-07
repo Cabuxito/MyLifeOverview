@@ -2,6 +2,7 @@ import { format } from 'date-fns'
 import { useState, type FormEvent } from 'react'
 import { BottomSheet } from '../../components/BottomSheet'
 import { WEEKDAY_SHORT } from '../../lib/dates'
+import { WEEKLY_SUMMARY_PRESET, WEEKLY_SUMMARY_URL } from '../summary/weeklyLogic'
 import { deviceTimezone, useSaveReminder, type Reminder } from './api'
 import type { ReminderKind } from './schedule'
 
@@ -24,6 +25,7 @@ const DESTINATIONS: Array<[string, string]> = [
   ['/habitos', 'Hábitos'],
   ['/habitos?vista=tareas', 'Tareas'],
   ['/salud', 'Salud'],
+  [WEEKLY_SUMMARY_URL, 'Resumen semanal'],
 ]
 
 const PRESETS: Array<{ label: string; title: string; url: string; kind: ReminderKind; time: string; days?: number[] }> = [
@@ -31,6 +33,7 @@ const PRESETS: Array<{ label: string; title: string; url: string; kind: Reminder
   { label: '🩺 Check-in', title: 'Haz tu check-in de salud', url: '/salud', kind: 'daily', time: '21:30' },
   { label: '✅ Hábitos', title: 'Revisa tus hábitos de hoy', url: '/habitos', kind: 'daily', time: '20:00' },
   { label: '💧 Agua', title: 'Bebe un vaso de agua', url: '/salud', kind: 'daily', time: '11:00' },
+  { ...WEEKLY_SUMMARY_PRESET, label: '📊 Resumen semanal' },
 ]
 
 export function ReminderSheet({ open, reminder, onClose }: ReminderSheetProps) {

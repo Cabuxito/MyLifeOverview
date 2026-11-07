@@ -13,6 +13,7 @@ const TABLES = [
   'workout_sets',
   'exercises',
   'health_logs',
+  'meals',
   'reminders',
   'achievements',
   'xp_events',
@@ -27,6 +28,12 @@ const TABLES = [
   'category_rules',
   'budgets',
   'subscriptions',
+  'savings_goals',
+  'savings_contributions',
+  'people',
+  'people_contacts',
+  // document details; the attached files stay in private Storage and are opened from the app
+  'documents',
   // which mailboxes are connected; messages and tokens are never stored where the app can read them
   'mail_accounts',
 ] as const

@@ -263,6 +263,231 @@ export type Database = {
         }
         Relationships: []
       }
+      documents: {
+        Row: {
+          created_at: string
+          expires_on: string | null
+          file_name: string | null
+          file_path: string | null
+          file_size: number | null
+          file_type: string | null
+          id: string
+          kind: string
+          name: string
+          notes: string | null
+          remind_days_before: number | null
+          reminder_id: string | null
+          user_id: string
+        }
+        Insert: {
+          expires_on?: string | null
+          file_name?: string | null
+          file_path?: string | null
+          file_size?: number | null
+          file_type?: string | null
+          id?: string
+          kind?: string
+          name: string
+          notes?: string | null
+          remind_days_before?: number | null
+        }
+        Update: {
+          expires_on?: string | null
+          file_name?: string | null
+          file_path?: string | null
+          file_size?: number | null
+          file_type?: string | null
+          kind?: string
+          name?: string
+          notes?: string | null
+          remind_days_before?: number | null
+        }
+        Relationships: []
+      }
+      meals: {
+        Row: {
+          amount_g: number | null
+          barcode: string | null
+          brand: string | null
+          carbs_100g: number | null
+          carbs_g: number | null
+          created_at: string
+          date: string
+          fat_100g: number | null
+          fat_g: number | null
+          id: string
+          kcal: number | null
+          kcal_100g: number | null
+          name: string
+          protein_100g: number | null
+          protein_g: number
+          slot: string
+          user_id: string
+        }
+        Insert: {
+          amount_g?: number | null
+          barcode?: string | null
+          brand?: string | null
+          carbs_100g?: number | null
+          carbs_g?: number | null
+          created_at?: string
+          date: string
+          fat_100g?: number | null
+          fat_g?: number | null
+          id?: string
+          kcal?: number | null
+          kcal_100g?: number | null
+          name: string
+          protein_100g?: number | null
+          protein_g?: number
+          slot: string
+          user_id?: string
+        }
+        Update: {
+          amount_g?: number | null
+          barcode?: string | null
+          brand?: string | null
+          carbs_100g?: number | null
+          carbs_g?: number | null
+          date?: string
+          fat_100g?: number | null
+          fat_g?: number | null
+          kcal?: number | null
+          kcal_100g?: number | null
+          name?: string
+          protein_100g?: number | null
+          protein_g?: number
+          slot?: string
+        }
+        Relationships: []
+      }
+      people: {
+        Row: {
+          birth_day: number | null
+          birth_month: number | null
+          birth_year: number | null
+          circle: string
+          contact_every_days: number | null
+          created_at: string
+          icon: string
+          id: string
+          name: string
+          notes: string | null
+          user_id: string
+        }
+        Insert: {
+          birth_day?: number | null
+          birth_month?: number | null
+          birth_year?: number | null
+          circle?: string
+          contact_every_days?: number | null
+          created_at?: string
+          icon?: string
+          id?: string
+          name: string
+          notes?: string | null
+          user_id?: string
+        }
+        Update: {
+          birth_day?: number | null
+          birth_month?: number | null
+          birth_year?: number | null
+          circle?: string
+          contact_every_days?: number | null
+          icon?: string
+          name?: string
+          notes?: string | null
+        }
+        Relationships: []
+      }
+      people_contacts: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          kind: string
+          note: string | null
+          person_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          person_id: string
+          user_id?: string
+        }
+        Update: {
+          date?: string
+          kind?: string
+          note?: string | null
+          person_id?: string
+        }
+        Relationships: []
+      }
+      savings_goals: {
+        Row: {
+          account_id: string | null
+          achieved_at: string | null
+          archived_at: string | null
+          created_at: string
+          icon: string
+          id: string
+          name: string
+          start_balance: number
+          target_amount: number
+          target_date: string | null
+          user_id: string
+        }
+        Insert: {
+          account_id?: string | null
+          icon?: string
+          id?: string
+          name: string
+          start_balance?: number
+          target_amount: number
+          target_date?: string | null
+        }
+        Update: {
+          account_id?: string | null
+          archived_at?: string | null
+          icon?: string
+          name?: string
+          start_balance?: number
+          target_amount?: number
+          target_date?: string | null
+        }
+        Relationships: []
+      }
+      savings_contributions: {
+        Row: {
+          amount: number
+          created_at: string
+          date: string
+          goal_id: string
+          id: string
+          note: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          date?: string
+          goal_id: string
+          id?: string
+          note?: string | null
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          date?: string
+          goal_id?: string
+          note?: string | null
+        }
+        Relationships: []
+      }
       mail_accounts: {
         Row: {
           connected_at: string
@@ -531,6 +756,7 @@ export type Database = {
           id: string
           level: number
           main_goal: string | null
+          protein_goal_g: number | null
           timezone: string
           xp_total: number
         }
@@ -540,6 +766,7 @@ export type Database = {
           id: string
           level?: number
           main_goal?: string | null
+          protein_goal_g?: number | null
           timezone?: string
           xp_total?: number
         }
@@ -549,6 +776,7 @@ export type Database = {
           id?: string
           level?: number
           main_goal?: string | null
+          protein_goal_g?: number | null
           timezone?: string
           xp_total?: number
         }
@@ -782,6 +1010,8 @@ export type Database = {
       }
     }
     Functions: {
+      capture: { Args: { p_text: string }; Returns: Json }
+      capture_token_status: { Args: never; Returns: Json }
       check_achievements: { Args: never; Returns: string[] }
       claim_boss_loot: { Args: { p_encounter: string }; Returns: string | null }
       ensure_week_boss: { Args: never; Returns: string }
@@ -794,7 +1024,9 @@ export type Database = {
       level_for_xp: { Args: { xp: number }; Returns: number }
       merchant_key: { Args: { p_counterparty: string; p_description: string }; Returns: string }
       normalize_bank_text: { Args: { p_text: string }; Returns: string }
+      quick_capture: { Args: { p_text: string; p_token: string }; Returns: Json }
       refresh_my_subscriptions: { Args: never; Returns: undefined }
+      rotate_capture_token: { Args: never; Returns: string }
       rotate_steps_token: { Args: never; Returns: string }
       set_transaction_category: {
         Args: { p_apply_to_merchant: boolean; p_category: string; p_transaction: string }
@@ -803,6 +1035,7 @@ export type Database = {
       steps_sync_status: { Args: never; Returns: Json }
       strip_bank_noise: { Args: { p_text: string }; Returns: string }
       subscribe_transaction: { Args: { p_cycle?: string; p_transaction: string }; Returns: string }
+      weekly_summary: { Args: { p_days?: number; p_week_start?: string }; Returns: Json }
     }
     Enums: { [_ in never]: never }
     CompositeTypes: { [_ in never]: never }

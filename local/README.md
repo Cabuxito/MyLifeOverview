@@ -9,6 +9,7 @@ Runs MyLife against your own PostgreSQL 18 instead of the hosted Supabase projec
 | REST API | official PostgREST binary (`local/bin/postgrest.exe`, not committed) |
 | Auth (email OTP) | `local/server.mjs` — supabase-js compatible `/auth/v1` with codes shown in the console and at `/dev/inbox` |
 | `pg_cron` / `pg_net` | recorded no-ops (no scheduled pushes locally) |
+| Storage (document files) | `local/fake-storage.mjs` — upload / signed URL / remove, files under `local/storage-data/` (gitignored), same own-folder rule as the bucket policies |
 | Edge Functions / web push | not emulated |
 
 ## One-time setup

@@ -2,13 +2,16 @@ import { format, isSameDay } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { Link } from 'react-router'
 import { useAuth } from '../../app/auth'
-import { FlameIcon } from '../../components/icons'
+import { FlameIcon, SearchIcon } from '../../components/icons'
 import { PageHeader } from '../../components/PageHeader'
 import { ProgressRing } from '../../components/ProgressRing'
 import { isoWeekday, toISODate } from '../../lib/dates'
 import { greetingFor, nameFromEmail } from '../../lib/greeting'
 import { useNow } from '../../lib/useNow'
+import { QuickCaptureCard } from '../capture/QuickCaptureCard'
+import { DocumentsTodayCard } from '../documents/DocumentsTodayCard'
 import { MoneyTodayCard } from '../finance/MoneyTodayCard'
+import { PeopleTodayCard } from '../people/PeopleTodayCard'
 import { MailTodayCard } from '../mail/MailTodayCard'
 import { LevelCard } from '../gamification/LevelCard'
 import { HeroTodayCard } from '../hero/HeroTodayCard'
@@ -25,6 +28,7 @@ import { useSetHabitDay } from '../habits/useHabitActions'
 import { useTasks } from '../tasks/api'
 import { todaysTasks } from '../tasks/taskLogic'
 import { TaskRow } from '../tasks/TaskRow'
+import { WeatherCard } from '../weather/WeatherCard'
 import { phraseOfTheDay } from './motivation'
 
 const EMPTY = new Map<string, number>()
@@ -63,7 +67,15 @@ export function TodayPage() {
 
   return (
     <>
-      <PageHeader eyebrow={date} title={name ? `${greetingFor(now)}, ${name}` : greetingFor(now)} />
+      <PageHeader
+        eyebrow={date}
+        title={name ? `${greetingFor(now)}, ${name}` : greetingFor(now)}
+        action={
+          <Link to="/buscar" aria-label="Buscar" className="mb-1 rounded-full border border-line bg-surface p-2.5 text-muted active:bg-surface-2">
+            <SearchIcon className="h-5 w-5" />
+          </Link>
+        }
+      />
 
       <div className="space-y-4">
         <p className="mx-5 -mt-2 text-sm text-muted italic">“{phraseOfTheDay(now)}”</p>
@@ -76,6 +88,10 @@ export function TodayPage() {
 
         <LevelCard />
         <HeroTodayCard />
+
+        <QuickCaptureCard />
+
+        <WeatherCard />
 
         <section aria-label="Resumen de hoy" className="mx-5 grid grid-cols-2 gap-3">
           <SummaryRing
@@ -113,6 +129,21 @@ export function TodayPage() {
             pendingLabel="Haz tu check-in"
           />
         </section>
+
+        <Link
+          to="/resumen"
+          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface px-4 py-3 active:bg-surface-2"
+        >
+          <span className="text-2xl" aria-hidden="true">📊</span>
+          <span className="flex-1">
+            <span className="block font-semibold">Tu semana</span>
+            <span className="text-xs text-muted">Hábitos, entrenos, sueño, gasto y XP de un vistazo</span>
+          </span>
+          <span className="text-muted" aria-hidden="true">›</span>
+        </Link>
+
+        <PeopleTodayCard />
+        <DocumentsTodayCard />
 
         <StepsCard />
         <MoneyTodayCard />

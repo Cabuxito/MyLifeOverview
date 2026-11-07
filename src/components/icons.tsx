@@ -21,6 +21,13 @@ function Base({ children, ...props }: IconProps) {
   )
 }
 
+export const SearchIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </Base>
+)
+
 export const HomeIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="M3 10.5 12 3l9 7.5" />

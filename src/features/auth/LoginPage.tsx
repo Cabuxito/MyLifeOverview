@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../../lib/supabase'
+import { noteSignedInWithCode } from '../lock/lockStore'
 import { authErrorMessage, OTP_MAX_LENGTH, OTP_MIN_LENGTH } from './authErrors'
 
 const RESEND_COOLDOWN_S = 60
@@ -51,10 +52,16 @@ export function LoginPage() {
     }
     setBusy(true)
     setError(null)
+    // The code proves who this is, so the app opens unlocked instead of asking for Face ID straight away. Noted before
+    // the call because onAuthStateChange may swap this screen for the app before verifyOtp returns.
+    noteSignedInWithCode(true)
     const { error: err } = await supabase.auth.verifyOtp({ email, token, type: 'email' })
     setBusy(false)
     // On success onAuthStateChange swaps this screen for the app.
-    if (err) setError(authErrorMessage(err))
+    if (err) {
+      noteSignedInWithCode(false)
+      setError(authErrorMessage(err))
+    }
   }
 
   const onSubmit = (e: FormEvent) => {

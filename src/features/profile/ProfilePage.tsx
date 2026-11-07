@@ -9,6 +9,7 @@ import { unwrap } from '../../lib/supabaseResult'
 import { levelProgress, titleForLevel } from '../gamification/levels'
 import { useProfile, type Profile } from '../gamification/useProfile'
 import { buildExport, saveExport } from '../../lib/exportData'
+import { LockSettingsCard } from '../lock/LockSettingsCard'
 import { AchievementsSection } from './AchievementsSection'
 
 export function ProfilePage() {
@@ -64,6 +65,70 @@ export function ProfilePage() {
         </Link>
 
         <Link
+          to="/descubrimientos"
+          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
+        >
+          <span className="text-2xl" aria-hidden="true">
+            💡
+          </span>
+          <span className="flex-1">
+            <span className="block font-semibold">Descubrimientos</span>
+            <span className="text-sm text-muted">Qué relación hay entre tu sueño, entrenos, hábitos y gastos</span>
+          </span>
+          <span className="text-muted" aria-hidden="true">
+            ›
+          </span>
+        </Link>
+
+        <Link
+          to="/personas"
+          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
+        >
+          <span className="text-2xl" aria-hidden="true">
+            👥
+          </span>
+          <span className="flex-1">
+            <span className="block font-semibold">Personas y cumpleaños</span>
+            <span className="text-sm text-muted">Avisos de cumpleaños y a quién hace tiempo que no llamas</span>
+          </span>
+          <span className="text-muted" aria-hidden="true">
+            ›
+          </span>
+        </Link>
+
+        <Link
+          to="/documentos"
+          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
+        >
+          <span className="text-2xl" aria-hidden="true">
+            🗂️
+          </span>
+          <span className="flex-1">
+            <span className="block font-semibold">Documentos</span>
+            <span className="text-sm text-muted">Pasaporte, carné, seguros… con aviso antes de que caduquen</span>
+          </span>
+          <span className="text-muted" aria-hidden="true">
+            ›
+          </span>
+        </Link>
+
+        <Link
+          to="/siri"
+          className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
+        >
+          <span className="text-2xl" aria-hidden="true">
+            🎙️
+          </span>
+          <span className="flex-1">
+            <span className="block font-semibold">Siri y Atajos</span>
+            <span className="text-sm text-muted">«Oye Siri, apunta en MyLife»: tareas, agua, peso, hábitos…</span>
+          </span>
+          <span className="text-muted" aria-hidden="true">
+            ›
+          </span>
+        </Link>
+
+        <Link
           to="/correo"
           className="mx-5 flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 active:bg-surface-2"
         >
@@ -80,6 +145,8 @@ export function ProfilePage() {
         </Link>
 
         {profile && <ProfileForm key={profile.id} profile={profile} />}
+
+        <LockSettingsCard />
 
         <ExportSection />
 
@@ -176,7 +243,7 @@ function ExportSection() {
   return (
     <section className="mx-5 rounded-3xl border border-line bg-surface p-5">
       <p className="font-semibold">Tus datos</p>
-      <p className="mt-1 text-sm text-muted">Descarga una copia completa (JSON) de hábitos, entrenos, salud, tareas, recordatorios y finanzas.</p>
+      <p className="mt-1 text-sm text-muted">Descarga una copia completa (JSON) de hábitos, entrenos, salud, comidas, tareas, recordatorios y finanzas.</p>
       <button
         type="button"
         onClick={() => void run()}
