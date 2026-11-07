@@ -39,6 +39,7 @@ export const queryKeys = {
   // ['hero', 'items'] is the key older builds persisted without upgrade levels, never read again
   heroItems: ['hero', 'inventory'] as const,
   heroChest: ['hero', 'chest'] as const,
+  heroTower: ['hero', 'tower'] as const,
 }
 
 export const mutationKeys = {

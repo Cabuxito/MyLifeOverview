@@ -46,6 +46,14 @@ describe('BossHitWatcher', () => {
     expect(announceHit).toHaveBeenCalledTimes(2)
   })
 
+  it('announces hits on a boss already down as tower climbs', () => {
+    damage = 262
+    const { rerender } = render(<BossHitWatcher />)
+    damage = 290
+    rerender(<BossHitWatcher />)
+    expect(announceHit).toHaveBeenLastCalledWith(28, '🏰 Torre infinita')
+  })
+
   it('stays quiet when an action is undone', () => {
     damage = 63
     const { rerender } = render(<BossHitWatcher />)

@@ -109,7 +109,7 @@ export function HeroTodayCard() {
             {state.claimable
               ? '¡Despejado! Reclama tu botín 🎁'
               : state.defeated
-                ? 'Despejado esta semana ✓'
+                ? 'Despejado ✓ · tus golpes suben la torre 🏰'
                 : `${state.hpLeft} PV · ${days === 1 ? 'último día' : `${days} días`} · débil a ${weakness.icon}`}
           </p>
         </div>

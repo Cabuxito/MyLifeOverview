@@ -98,7 +98,7 @@ export function BossCard({ catalog, bosses, todayIso, claiming, onClaim }: BossC
         <p className="mt-4 text-center text-sm text-muted">
           Botín reclamado
           {current.loot_item_code ? `: ${byCode(catalog.items, current.loot_item_code).icon} ${byCode(catalog.items, current.loot_item_code).name}` : ''}.
-          El próximo portal se abre el lunes.
+          Tus golpes suben ahora la torre; el próximo portal se abre el lunes.
         </p>
       )}
 

@@ -65,6 +65,12 @@ become XP, so the level keeps measuring real life. Nothing ticks on the server: 
 opened and until when the hunter has energy, the app fills the bar from that, and `open_hero_chest()` recomputes it.
 `supabase/tests/hero_chest_logic.sql` covers energy, the cap, opening once, upgrades and RLS.
 
+The endless tower (`supabase/migrations/20261107192231_hero_tower.sql`): hits keep landing on a weekly boss after it
+falls, so the damage past each boss's health is already in `boss_hits`. That overflow, summed over every week and never
+reset, climbs a tower where floor *n* has 100 × *n* HP and pays 50 × *n* shards (`claim_tower_rewards()`). Undoing an
+action can lower the tower; floors already paid are never paid again. `hero_tower()` does all the maths and the app only
+displays it. `supabase/tests/hero_tower_logic.sql` covers overflow, floors, rewards, undo, several weeks and RLS.
+
 ## Reminders and push
 
 Postgres decides *when*: `public.reminder_next_fire` computes the next occurrence in the reminder's timezone
