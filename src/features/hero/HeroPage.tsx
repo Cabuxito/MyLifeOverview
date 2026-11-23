@@ -25,6 +25,7 @@ import {
   useUpdateHero,
   useUpgradeItem,
 } from './api'
+import { AchievementsSection } from './AchievementsSection'
 import { BossCard } from './BossCard'
 import { ChestCard } from './ChestCard'
 import { DungeonCard } from './DungeonCard'
@@ -93,6 +94,7 @@ function CreateHero({ catalog, level }: { catalog: GameCatalog; level: number })
           onSubmit={(v) => create.mutate({ name: v.name, avatar_code: v.avatar_code, aura_code: v.aura_code })}
         />
       </div>
+      <AchievementsSection />
     </div>
   )
 }
@@ -271,6 +273,8 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
           opening={openChest.isPending}
           collected={collected}
           onOpen={() => openChest.mutate(undefined, { onSuccess: (shards) => setCollected(shards) })}
+          notify={hero.chest_push}
+          onNotifyChange={(on) => update.mutate({ userId: hero.user_id, changes: { chest_push: on } })}
         />
       ) : (
         <div className="mx-5 h-52 animate-pulse rounded-3xl bg-surface" />
@@ -352,6 +356,8 @@ function HeroSheet({ catalog, hero, level, xp }: { catalog: GameCatalog; hero: H
           </ul>
         )}
       </section>
+
+      <AchievementsSection />
 
       {editing && (
         <BottomSheet open title="Editar cazador" onClose={() => setEditing(false)}>

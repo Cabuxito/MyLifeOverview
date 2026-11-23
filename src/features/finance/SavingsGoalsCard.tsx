@@ -1,7 +1,6 @@
 import { Link, useNavigate } from 'react-router'
 import { useGoalsWithProgress } from './savingsApi'
 import { GoalRow } from './savingsUi'
-import { GOAL_XP } from './savingsLogic'
 
 /** "Dinero" card: the three most urgent open goals, or an invitation to create the first one. */
 export function SavingsGoalsCard() {
@@ -21,7 +20,7 @@ export function SavingsGoalsCard() {
       </div>
       {data.items.length === 0 ? (
         <p className="mt-1 text-sm text-muted">
-          Ahorra para algo concreto (un viaje, un colchón…) y gana +{GOAL_XP} XP al conseguirlo.
+          Ahorra para algo concreto (un viaje, un colchón…) y mira cuánto te falta.
         </p>
       ) : open.length === 0 ? (
         <p className="mt-1 text-sm text-lime">🏆 ¡Todas cumplidas! Crea la siguiente.</p>

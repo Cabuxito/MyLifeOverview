@@ -13,7 +13,6 @@ import { DocumentsTodayCard } from '../documents/DocumentsTodayCard'
 import { MoneyTodayCard } from '../finance/MoneyTodayCard'
 import { PeopleTodayCard } from '../people/PeopleTodayCard'
 import { MailTodayCard } from '../mail/MailTodayCard'
-import { HeroTodayCard } from '../hero/HeroTodayCard'
 import { useProfile } from '../gamification/useProfile'
 import { useRoutines, useWorkouts } from '../gym/api'
 import { useHealthLogs } from '../health/api'
@@ -27,7 +26,6 @@ import { useTasks } from '../tasks/api'
 import { todaysTasks } from '../tasks/taskLogic'
 import { TaskRow } from '../tasks/TaskRow'
 import { WeatherCard } from '../weather/WeatherCard'
-import { phraseOfTheDay } from './motivation'
 
 const EMPTY = new Map<string, number>()
 const VISIBLE_TASKS = 3
@@ -78,27 +76,23 @@ export function TodayPage() {
       />
 
       <div className="space-y-4">
-        {profile?.main_goal ? (
+        {profile?.main_goal && (
           <p className="mx-5 -mt-2 text-sm">
             <span className="font-semibold text-cyan">🎯 Tu objetivo:</span> {profile.main_goal}
           </p>
-        ) : (
-          <p className="mx-5 -mt-2 text-sm text-muted italic">“{phraseOfTheDay(now)}”</p>
         )}
 
-        <HeroTodayCard />
-
         <section aria-label="Resumen de hoy" className="mx-5 grid grid-cols-4 gap-2">
-          <SummaryRing label="Misiones" done={habitsDone} total={scheduled.length} color="var(--color-lime)" to="/habitos" loading={loading} />
-          <SummaryRing label="Encargos" done={doneToday.length} total={tasksTotal} color="var(--color-cyan)" to="/habitos?vista=tareas" loading={loading} />
-          <SummaryRing label="Forja" done={trainedToday ? 1 : 0} total={gymTotal} color="var(--color-flame)" to="/gym" loading={workouts.isPending} />
-          <SummaryRing label="Vitalidad" done={checkedIn ? 1 : 0} total={1} color="var(--color-pink)" to="/salud" loading={health.isPending} />
+          <SummaryRing label="Hábitos" done={habitsDone} total={scheduled.length} color="var(--color-lime)" to="/habitos" loading={loading} />
+          <SummaryRing label="Tareas" done={doneToday.length} total={tasksTotal} color="var(--color-cyan)" to="/habitos?vista=tareas" loading={loading} />
+          <SummaryRing label="Gym" done={trainedToday ? 1 : 0} total={gymTotal} color="var(--color-flame)" to="/gym" loading={workouts.isPending} />
+          <SummaryRing label="Salud" done={checkedIn ? 1 : 0} total={1} color="var(--color-pink)" to="/salud" loading={health.isPending} />
         </section>
 
         {!loading && (
           <>
             <section className="mx-5 rounded-3xl border border-line bg-surface p-4">
-              <SectionTitle title="Misiones de hoy" to="/habitos" />
+              <SectionTitle title="Hábitos de hoy" to="/habitos" />
               {scheduled.length === 0 ? (
                 <p className="py-2 text-sm text-muted">
                   {habits.data?.length ? 'Hoy no toca ningún hábito. ¡Día libre!' : 'Aún no tienes hábitos. '}
@@ -133,7 +127,7 @@ export function TodayPage() {
                           habit={h}
                           count={c.get(todayIso) ?? 0}
                           size={36}
-                          onChange={(next) => setDay(h, c, todayIso, next)}
+                          onChange={(next) => setDay(h, todayIso, next)}
                         />
                       </li>
                     )
@@ -143,7 +137,7 @@ export function TodayPage() {
             </section>
 
             <section className="mx-5 rounded-3xl border border-line bg-surface p-4">
-              <SectionTitle title="Encargos para hoy" to="/habitos?vista=tareas" />
+              <SectionTitle title="Tareas para hoy" to="/habitos?vista=tareas" />
               {openTasks.length === 0 ? (
                 <p className="py-2 text-sm text-muted">
                   {doneToday.length ? '¡Todo hecho por hoy! 🎉' : 'Nada para hoy.'}{' '}

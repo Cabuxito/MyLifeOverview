@@ -10,7 +10,6 @@ import {
   CIRCLES,
   CONTACT_EVERY,
   CONTACT_KINDS,
-  CONTACT_XP,
   contactLine,
   MONTH_DAYS,
   MONTHS,
@@ -84,7 +83,7 @@ function PersonDetail({ view, contacts, onClose }: { view: PersonView; contacts:
       </section>
 
       <section aria-label="Apuntar contacto" className="space-y-2 rounded-2xl bg-bg p-3">
-        <p className="font-semibold">¿Habéis hablado hoy? <span className="font-normal text-muted">+{CONTACT_XP} XP</span></p>
+        <p className="font-semibold">¿Habéis hablado hoy?</p>
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}

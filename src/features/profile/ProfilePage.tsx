@@ -5,11 +5,9 @@ import { PageHeader } from '../../components/PageHeader'
 import { queryKeys } from '../../lib/queryKeys'
 import { supabase } from '../../lib/supabase'
 import { unwrap } from '../../lib/supabaseResult'
-import { levelProgress, titleForLevel } from '../gamification/levels'
 import { useProfile, type Profile } from '../gamification/useProfile'
 import { buildExport, saveExport } from '../../lib/exportData'
 import { LockSettingsCard } from '../lock/LockSettingsCard'
-import { AchievementsSection } from './AchievementsSection'
 
 export function ProfilePage() {
   const { session, signOut } = useAuth()
@@ -17,20 +15,8 @@ export function ProfilePage() {
 
   return (
     <>
-      <PageHeader title="Estado" />
+      <PageHeader title="Perfil" />
       <div className="space-y-4">
-        {profile && (
-          <section className="system-window mx-5 flex items-center gap-4 rounded-3xl p-5">
-            <div className="text-gradient font-display text-5xl font-black">{levelProgress(profile.xp_total).level}</div>
-            <div>
-              <p className="font-semibold">{titleForLevel(profile.level)}</p>
-              <p className="text-sm text-muted">{profile.xp_total.toLocaleString('es-ES')} XP en total</p>
-            </div>
-          </section>
-        )}
-
-        <AchievementsSection />
-
         {profile && <ProfileForm key={profile.id} profile={profile} />}
 
         <LockSettingsCard />
@@ -95,7 +81,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
           placeholder="Press banca 100 kg antes de verano"
           className="mt-1.5 w-full rounded-2xl border border-line bg-bg px-4 py-3 focus:border-cyan focus:outline-none"
         />
-        <span className="mt-1 block text-xs text-muted">Se muestra cada día en Base.</span>
+        <span className="mt-1 block text-xs text-muted">Se muestra cada día en Hoy.</span>
       </label>
       {save.isError && (
         <p role="alert" className="text-sm text-danger">

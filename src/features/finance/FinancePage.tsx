@@ -34,7 +34,7 @@ export function FinancePage() {
   if (data.isPending) {
     return (
       <>
-        <PageHeader title="Tesoro" />
+        <PageHeader title="Dinero" />
         <ListSkeleton />
       </>
     )
@@ -42,7 +42,7 @@ export function FinancePage() {
   if (data.isError) {
     return (
       <>
-        <PageHeader title="Tesoro" />
+        <PageHeader title="Dinero" />
         <LoadError onRetry={data.refetch} />
       </>
     )
@@ -52,7 +52,7 @@ export function FinancePage() {
   if (!connection) {
     return (
       <>
-        <PageHeader title="Tesoro" />
+        <PageHeader title="Dinero" />
         <div className="space-y-4">
           <ConnectBankCard />
           <SavingsGoalsCard />
@@ -74,7 +74,7 @@ export function FinancePage() {
 
   return (
     <>
-      <PageHeader title="Tesoro" eyebrow={monthLabel(key)} />
+      <PageHeader title="Dinero" eyebrow={monthLabel(key)} />
 
       <div className="space-y-4 pb-4">
         {(connection.status !== 'active' || (daysLeft !== null && daysLeft <= 7)) && <ConnectBankCard renew />}
@@ -131,8 +131,7 @@ export function FinancePage() {
         </section>
 
         <p className="mx-5 -mt-1 text-xs text-muted">
-          Al cerrar el mes: <b className="text-ink">+100 XP</b> si no pasas del presupuesto y <b className="text-ink">+50 XP</b> si
-          ahorras.{' '}
+          {data.budgets.length ? 'Tu límite para cada categoría este mes.' : 'Ponte un límite al mes y verás cuánto te queda.'}{' '}
           <Link to="/dinero/presupuesto" className="font-semibold text-cyan">
             {data.budgets.length ? 'Editar presupuesto' : 'Crear presupuesto'}
           </Link>

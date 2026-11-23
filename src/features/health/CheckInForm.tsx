@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { NumberStepper } from '../../components/NumberStepper'
-import { useXp } from '../gamification/XpProvider'
 import { useSaveCheckIn, type CheckInFields, type HealthLog } from './api'
 import { ENERGY_FACES, ENERGY_LABELS, isCompleteCheckIn, MOOD_FACES, MOOD_LABELS, WATER_TARGET } from './healthLogic'
 
@@ -63,7 +62,6 @@ const parseDecimal = (s: string): number | null => {
 
 export function CheckInForm({ date, log }: CheckInFormProps) {
   const save = useSaveCheckIn()
-  const { celebrate } = useXp()
   const [fields, setFields] = useState<CheckInFields>(() => fromLog(log))
   const [initialSteps] = useState(log?.steps ?? null)
   const [weightText, setWeightText] = useState(log?.weight_kg != null ? String(log.weight_kg).replace('.', ',') : '')
@@ -80,11 +78,9 @@ export function CheckInForm({ date, log }: CheckInFormProps) {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (weightInvalid) return
-    const wasComplete = isCompleteCheckIn(log)
     // steps are usually synced by the iOS Shortcut while this form is open; send them only when edited here
     const { steps, ...rest } = fields
     save.mutate({ date, ...rest, ...(steps !== initialSteps && { steps }), weight_kg: weight, note: fields.note?.trim() || null })
-    if (complete && !wasComplete) celebrate(10, 'Check-in completo')
     setSaved(true)
   }
 
@@ -190,7 +186,7 @@ export function CheckInForm({ date, log }: CheckInFormProps) {
         {saved ? 'Guardado ✓' : 'Guardar check-in'}
       </button>
       <p className="text-center text-xs text-muted">
-        {complete ? 'Check-in completo: +10 XP al guardarlo (una vez al día).' : 'Ánimo, energía y sueño completan el check-in (+10 XP).'}
+        {complete ? 'Check-in completo.' : 'Ánimo, energía y sueño completan el check-in.'}
       </p>
     </form>
   )

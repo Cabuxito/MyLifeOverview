@@ -8,8 +8,6 @@ export type Contact = Tables<'people_contacts'>
 export type Circle = 'partner' | 'family' | 'friends' | 'work' | 'other'
 export type ContactKind = 'call' | 'message' | 'meet' | 'other'
 
-/** XP for logging a contact (once per person and day, private.after_contact_write). */
-export const CONTACT_XP = 10
 
 export const CIRCLES: Array<{ value: Circle; label: string }> = [
   { value: 'partner', label: '💞 Pareja' },

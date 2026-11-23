@@ -58,13 +58,6 @@
   }
 }
 
-@keyframes xp-float {
-  0% { opacity: 0; transform: translateY(8px) scale(0.9); }
-  15% { opacity: 1; transform: translateY(0) scale(1); }
-  80% { opacity: 1; transform: translateY(-6px); }
-  100% { opacity: 0; transform: translateY(-14px); }
-}
-
 @keyframes pop-in {
   0% { opacity: 0; transform: scale(0.8); }
   60% { opacity: 1; transform: scale(1.05); }
@@ -159,10 +152,6 @@
   background: linear-gradient(180deg, rgb(10 22 44 / 0.92), rgb(6 12 26 / 0.94));
   border: 1px solid rgb(77 163 255 / 0.6);
   box-shadow: var(--shadow-glow-system), inset 0 0 18px -8px rgb(77 163 255 / 0.6);
-}
-
-@utility animate-xp-float {
-  animation: xp-float 1.8s ease-out forwards;
 }
 
 @utility animate-pop-in {

@@ -24,7 +24,7 @@ export function HealthPage() {
   if (logs.isPending) {
     return (
       <>
-        <PageHeader title="Vitalidad" />
+        <PageHeader title="Salud" />
         <ListSkeleton />
       </>
     )
@@ -32,7 +32,7 @@ export function HealthPage() {
   if (logs.isError) {
     return (
       <>
-        <PageHeader title="Vitalidad" />
+        <PageHeader title="Salud" />
         <LoadError onRetry={() => void logs.refetch()} />
       </>
     )
@@ -50,7 +50,7 @@ export function HealthPage() {
 
   return (
     <>
-      <PageHeader title="Vitalidad" eyebrow={streak > 1 ? `🔥 ${streak} días seguidos haciendo check-in` : undefined} />
+      <PageHeader title="Salud" eyebrow={streak > 1 ? `🔥 ${streak} días seguidos haciendo check-in` : undefined} />
 
       <div className="space-y-4">
         <StepsCard />

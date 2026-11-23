@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import { ListSkeleton, LoadError } from '../../components/LoadStates'
 import { useGoalsWithProgress } from './savingsApi'
 import { SavingsGoalSheet } from './SavingsGoalSheet'
-import { GOAL_XP } from './savingsLogic'
 import { GoalRow } from './savingsUi'
 
 export function SavingsPage() {
@@ -19,7 +18,7 @@ export function SavingsPage() {
       <header className="flex items-end justify-between gap-4 px-5 pt-6 pb-4">
         <div>
           <Link to="/dinero" className="text-xs font-semibold tracking-wider text-muted uppercase">
-            ‹ Tesoro
+            ‹ Dinero
           </Link>
           <h1 className="font-display text-3xl font-bold tracking-tight">Metas de ahorro</h1>
         </div>
@@ -40,7 +39,7 @@ export function SavingsPage() {
             </p>
             <p className="mt-2 font-semibold">Aún no tienes metas</p>
             <p className="mt-1 text-sm text-muted">
-              Ponle nombre y cifra a lo que quieres conseguir. Al cumplir cada meta ganas +{GOAL_XP} XP.
+              Ponle nombre y cifra a lo que quieres conseguir y te diremos cuánto apartar cada mes.
             </p>
             <button type="button" onClick={() => setSelected('new')} className="mt-4 w-full rounded-2xl bg-lime py-3 font-semibold text-bg">
               Crear mi primera meta

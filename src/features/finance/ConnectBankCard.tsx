@@ -35,8 +35,8 @@ export function ConnectBankCard({ renew = false }: { renew?: boolean }) {
           </p>
           <h2 className="mt-3 font-display text-xl font-bold">Conecta tu cuenta de Nordea</h2>
           <p className="mt-2 text-sm text-muted">
-            MyLife leerá tu saldo y tus movimientos (solo lectura) para mostrarte en qué gastas, ayudarte con un presupuesto
-            mensual y darte XP cuando ahorras.
+            MyLife leerá tu saldo y tus movimientos (solo lectura) para mostrarte en qué gastas y ayudarte con un presupuesto
+            mensual.
           </p>
           <ol className="mt-4 space-y-2 text-sm">
             <li className="flex gap-3">

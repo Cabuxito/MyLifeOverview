@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ListSkeleton, LoadError } from '../../components/LoadStates'
 import { usePeopleView } from './api'
-import { birthdayLine, CIRCLES, CONTACT_XP, contactLine, overdueContacts, upcomingBirthdays, type PersonView } from './peopleLogic'
+import { birthdayLine, CIRCLES, contactLine, overdueContacts, upcomingBirthdays, type PersonView } from './peopleLogic'
 import { PersonSheet } from './PersonSheet'
 
 export function PersonRow({ view, detail, onSelect }: { view: PersonView; detail: string; onSelect: () => void }) {
@@ -59,7 +59,7 @@ export function PeoplePage() {
             </p>
             <p className="mt-2 font-semibold">Las personas que te importan</p>
             <p className="mt-1 text-sm text-muted">
-              Apunta sus cumpleaños para que te avisemos a tiempo, y cada cuánto quieres hablar con ellas. Cada contacto apuntado da +{CONTACT_XP} XP.
+              Apunta sus cumpleaños para que te avisemos a tiempo, y cada cuánto quieres hablar con ellas.
             </p>
             <button type="button" onClick={() => open('nueva')} className="mt-4 w-full rounded-2xl bg-lime py-3 font-semibold text-bg">
               Añadir a alguien

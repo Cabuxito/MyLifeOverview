@@ -191,6 +191,7 @@ describe('EquipmentCard', () => {
     created_at: '2026-11-01T00:00:00Z',
     shards: 0,
     chest_opened_at: '2026-11-07T08:00:00Z',
+    chest_push: false,
     tower_claimed: 0,
     dungeon_started_at: '2026-11-07T08:00:00Z',
     dungeon_damage: 0,

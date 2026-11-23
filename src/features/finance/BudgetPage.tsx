@@ -52,8 +52,7 @@ export function BudgetPage() {
           </p>
           {data.budgets.length > 0 && <BudgetBar spent={progress.totalSpent} budget={progress.totalBudget} />}
           <p className="mt-3 text-sm text-muted">
-            Si terminas el mes sin pasarte del total: <b className="text-lime">+100 XP</b>. Si además entra más de lo que sale:{' '}
-            <b className="text-lime">+50 XP</b>.
+            Pon un límite a cada categoría y verás cuánto te queda en Hoy y en Dinero.
           </p>
         </section>
 

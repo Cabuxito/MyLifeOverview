@@ -1,21 +1,15 @@
-import type { ReactNode } from 'react'
 import { NavLink } from 'react-router'
 import { TABS, type Tab } from './tabs'
 
-/** Bottom navigation: three tabs, a raised centre action, three tabs. */
-export function TabBar({ center }: { center: ReactNode }) {
-  const half = Math.ceil(TABS.length / 2)
+/** Bottom navigation: one tab per daily section, then Menú with every other screen. */
+export function TabBar() {
   return (
     <nav
       aria-label="Navegación principal"
       className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-bg/85 backdrop-blur-xl"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-7">
-        {TABS.slice(0, half).map((tab) => (
-          <TabLink key={tab.to} tab={tab} />
-        ))}
-        <li>{center}</li>
-        {TABS.slice(half).map((tab) => (
+      <ul className="mx-auto grid max-w-lg grid-cols-6">
+        {TABS.map((tab) => (
           <TabLink key={tab.to} tab={tab} />
         ))}
       </ul>

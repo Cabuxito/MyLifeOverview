@@ -34,7 +34,7 @@ export function HabitsPage() {
   return (
     <>
       <PageHeader
-        title={view === 'tasks' ? 'Encargos' : 'Misiones diarias'}
+        title={view === 'tasks' ? 'Tareas' : 'Hábitos'}
         action={
           view === 'habits' && (
             <button
@@ -48,8 +48,8 @@ export function HabitsPage() {
         }
       />
       <div role="tablist" aria-label="Vista" className="mx-5 mb-4 flex gap-1 rounded-2xl bg-surface p-1">
-        {tab('habits', 'Diarias')}
-        {tab('tasks', 'Encargos')}
+        {tab('habits', 'Hábitos')}
+        {tab('tasks', 'Tareas')}
       </div>
 
       {view === 'tasks' ? (
@@ -89,7 +89,7 @@ function HabitsList({ todayIso, onEdit, onCreate }: { todayIso: string; onEdit: 
       <div className="mx-5 rounded-3xl border border-dashed border-line p-8 text-center">
         <p className="text-4xl" aria-hidden="true">🌱</p>
         <p className="mt-3 font-semibold">Empieza con un hábito pequeño</p>
-        <p className="mt-1 text-sm text-muted">Cada vez que lo cumplas ganarás XP y alargarás tu racha.</p>
+        <p className="mt-1 text-sm text-muted">Cada vez que lo cumplas alargarás tu racha.</p>
         <button type="button" onClick={onCreate} className="mt-5 rounded-2xl bg-lime px-5 py-3 font-semibold text-bg">
           Crear mi primer hábito
         </button>
