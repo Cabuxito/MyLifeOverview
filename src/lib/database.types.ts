@@ -706,13 +706,17 @@ export type Database = {
       }
       health_logs: {
         Row: {
+          active_kcal: number | null
           date: string
           energy: number | null
+          hrv_ms: number | null
           id: string
           mood: number | null
           note: string | null
+          resting_hr: number | null
           sleep_hours: number | null
           sleep_quality: number | null
+          sleep_source: 'manual' | 'watch' | null
           steps: number | null
           updated_at: string
           user_id: string

@@ -18,7 +18,9 @@ export function StepsCard() {
   const status = useStepsSyncStatus()
   const [setupOpen, setSetupOpen] = useState(false)
 
-  const steps = health.data?.find((l) => l.date === todayIso)?.steps ?? null
+  const today = health.data?.find((l) => l.date === todayIso)
+  const steps = today?.steps ?? null
+  const kcal = today?.active_kcal ?? null
   const connected = status.data?.connected === true
   const lastSync = status.data?.last_sync_at ?? null
 
@@ -40,6 +42,7 @@ export function StepsCard() {
       <p className="mt-1 font-display text-2xl font-bold tabular-nums">
         {(steps ?? 0).toLocaleString('es-ES')}
         <span className="text-base font-medium text-muted"> / {STEPS_GOAL.toLocaleString('es-ES')}</span>
+        {kcal !== null && <span className="ml-2 text-sm font-medium text-muted">· 🔥 {kcal.toLocaleString('es-ES')} kcal activas</span>}
       </p>
       <div className="mt-2 h-2 rounded-full bg-bg" aria-hidden="true">
         <div className="h-2 rounded-full bg-lime" style={{ width: `${stepsProgress(steps) * 100}%` }} />
@@ -58,7 +61,7 @@ export function StepsCard() {
           </a>
         </div>
       ) : (
-        <p className="mt-3 text-xs text-muted">Conecta Apple Salud con un Atajo de iOS para contar tus pasos solos.</p>
+        <p className="mt-3 text-xs text-muted">Conecta Apple Salud con un Atajo de iOS: pasos y, con Apple Watch, sueño y pulso sin apuntarlos.</p>
       )}
       <StepsSetupSheet open={setupOpen} connected={connected} onClose={() => setSetupOpen(false)} />
     </section>

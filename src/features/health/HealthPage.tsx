@@ -42,6 +42,8 @@ export function HealthPage() {
   const weights = days.map((d) => d.log?.weight_kg ?? null)
   const sleep = days.map((d) => d.log?.sleep_hours ?? null)
   const steps = days.map((d) => d.log?.steps ?? null)
+  const restingHr = days.map((d) => d.log?.resting_hr ?? null)
+  const hrv = days.map((d) => d.log?.hrv_ms ?? null)
   const trend = movingAverage(weights, 7)
   const change = weightChange(weights)
   const streak = checkInStreak(logs.data, todayIso)
@@ -131,6 +133,19 @@ export function HealthPage() {
           data={sleep.some((s) => s !== null) ? days.map((d, i) => ({ label: d.date, sueno: sleep[i] })) : []}
           series={[{ key: 'sueno', label: 'Sueño', color: 'var(--color-chart-1)' }]}
         />
+        {/* Only with an Apple Watch: hidden until the Shortcut has sent heart data. */}
+        {(restingHr.some((v) => v !== null) || hrv.some((v) => v !== null)) && (
+          <ChartCard
+            title="Pulso en reposo y VFC"
+            unit=""
+            formatX={fmtDay}
+            data={days.map((d, i) => ({ label: d.date, pulso: restingHr[i], vfc: hrv[i] }))}
+            series={[
+              { key: 'pulso', label: 'Pulso en reposo (lpm)', color: 'var(--color-chart-2)' },
+              { key: 'vfc', label: 'VFC (ms)', color: 'var(--color-chart-1)' },
+            ]}
+          />
+        )}
         <ChartCard
           title="Ánimo y energía"
           unit="/5"

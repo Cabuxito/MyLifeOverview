@@ -104,6 +104,10 @@ export function SiriPage() {
             «Oye Siri, {SIRI_PHRASE}» y dicta. También puedes ponerlo en el <b className="text-ink">botón de Acción</b>, en{' '}
             <b className="text-ink">Tocar atrás</b> (Ajustes → Accesibilidad → Tocar) o como widget en la pantalla de inicio.
           </p>
+          <p className="text-muted">
+            ⌚ Con Apple Watch: en los detalles del Atajo activa <b className="text-ink">Mostrar en el Apple Watch</b> y podrás decirle
+            «Oye Siri, {SIRI_PHRASE}» al reloj.
+          </p>
           <a href={runShortcutUrl(CAPTURE_SHORTCUT_NAME)} className="block w-full rounded-2xl bg-surface-2 py-3 text-center font-semibold text-cyan">
             Probar el Atajo
           </a>

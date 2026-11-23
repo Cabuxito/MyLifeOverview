@@ -2,7 +2,7 @@ import { BottomSheet } from '../../components/BottomSheet'
 import { CopyRow } from '../../components/CopyRow'
 import { supabasePublishableKey, supabaseUrl } from '../../lib/supabase'
 import { useRotateStepsToken } from './stepsApi'
-import { ingestStepsUrl, runShortcutUrl, STEPS_SHORTCUT_NAME } from './stepsLogic'
+import { ingestHealthUrl, runShortcutUrl, STEPS_SHORTCUT_NAME } from './stepsLogic'
 
 interface StepsSetupSheetProps {
   open: boolean
@@ -10,7 +10,12 @@ interface StepsSetupSheetProps {
   onClose: () => void
 }
 
-/** How to build the iOS Shortcut that reads today's steps from Apple Health and sends them to MyLife. */
+const b = (text: string) => <b className="text-ink">{text}</b>
+
+/**
+ * How to build the iOS Shortcut that reads Apple Health and sends it to MyLife: today's steps, and with an Apple Watch
+ * also last night's sleep, resting heart rate, HRV and active calories (public.ingest_health).
+ */
 export function StepsSetupSheet({ open, connected, onClose }: StepsSetupSheetProps) {
   const rotate = useRotateStepsToken()
   const token = rotate.data
@@ -18,10 +23,11 @@ export function StepsSetupSheet({ open, connected, onClose }: StepsSetupSheetPro
   if (!supabaseUrl || !supabasePublishableKey) throw new Error('Supabase is not configured')
 
   return (
-    <BottomSheet open={open} title="Pasos desde Apple Salud" onClose={onClose}>
+    <BottomSheet open={open} title="Apple Salud y Apple Watch" onClose={onClose}>
       <div className="space-y-4 text-sm">
         <p className="text-muted">
-          Una app web no puede leer Apple Salud. Un Atajo de iOS lee tus pasos de hoy y se los envía a MyLife con una clave solo tuya.
+          Una app web no puede leer Apple Salud. Un Atajo de iOS lee tus datos de hoy y se los envía a MyLife con una clave solo tuya.
+          Con Apple Watch también manda tu sueño, tu pulso en reposo, la VFC y las calorías activas, y en Hoy verás «Cómo estás hoy».
         </p>
 
         <section className="space-y-2">
@@ -30,7 +36,11 @@ export function StepsSetupSheet({ open, connected, onClose }: StepsSetupSheetPro
             <p className="text-xs text-flame">Cópiala ahora: solo se muestra una vez.</p>
           ) : (
             <>
-              {connected && <p className="text-xs text-muted">Ya tienes una clave. Si generas otra, la anterior deja de funcionar.</p>}
+              {connected && (
+                <p className="text-xs text-muted">
+                  Ya tienes una clave y sirve también para el reloj. Si generas otra, la anterior deja de funcionar.
+                </p>
+              )}
               <button
                 type="button"
                 onClick={() => rotate.mutate()}
@@ -45,35 +55,66 @@ export function StepsSetupSheet({ open, connected, onClose }: StepsSetupSheetPro
         </section>
 
         <section className="space-y-2">
-          <h3 className="font-semibold">2. Crea el Atajo «{STEPS_SHORTCUT_NAME}»</h3>
+          <h3 className="font-semibold">2. El Atajo «{STEPS_SHORTCUT_NAME}»</h3>
+          <p className="text-muted">
+            Si ya lo tienes para los pasos, no lo crees de nuevo: añade lo del reloj y cambia la URL por la de abajo.
+          </p>
           <ol className="list-decimal space-y-1.5 pl-5 text-muted">
             <li>
-              En la app <b className="text-ink">Atajos</b>, pulsa <b className="text-ink">+</b> y llámalo exactamente <b className="text-ink">{STEPS_SHORTCUT_NAME}</b>.
+              En la app {b('Atajos')}, pulsa {b('+')} y llámalo exactamente {b(STEPS_SHORTCUT_NAME)}.
             </li>
             <li>
-              Añade <b className="text-ink">Buscar muestras de salud</b>: tipo <b className="text-ink">Pasos</b>, fecha de inicio <b className="text-ink">es hoy</b>,
-              agrupar por <b className="text-ink">Día</b>. Si llevas Apple Watch y te salen el doble, añade el filtro <b className="text-ink">Origen</b> = tu reloj.
-            </li>
-            <li>
-              Añade <b className="text-ink">Calcular estadísticas</b>: <b className="text-ink">Suma</b> de las muestras de salud.
-            </li>
-            <li>
-              Añade <b className="text-ink">Obtener contenido de URL</b> con la URL de abajo, método <b className="text-ink">POST</b>, una cabecera{' '}
-              <b className="text-ink">apikey</b> y un cuerpo <b className="text-ink">JSON</b> con <b className="text-ink">p_token</b> (texto: tu clave) y{' '}
-              <b className="text-ink">p_steps</b> (número: Estadísticas).
+              {b('Pasos')}: {b('Buscar muestras de salud')}, tipo {b('Pasos')}, fecha de inicio {b('es hoy')}, agrupar por {b('Día')} →{' '}
+              {b('Calcular estadísticas')} {b('Suma')}. Con Apple Watch añade el filtro {b('Origen')} = tu iPhone si te salen el doble.
             </li>
           </ol>
-          <CopyRow label="URL" value={ingestStepsUrl(supabaseUrl)} />
+        </section>
+
+        <section className="space-y-2">
+          <h3 className="font-semibold">3. Con Apple Watch (cada uno es opcional)</h3>
+          <ol className="list-decimal space-y-1.5 pl-5 text-muted">
+            <li>
+              {b('Calorías activas')}: tipo {b('Energía activa')}, {b('es hoy')}, agrupar por {b('Día')} → {b('Calcular estadísticas')}{' '}
+              {b('Suma')}.
+            </li>
+            <li>
+              {b('Pulso en reposo')}: tipo {b('Frecuencia cardiaca en reposo')}, ordenar por {b('Fecha de inicio')} (la más reciente
+              primero), límite {b('1')}.
+            </li>
+            <li>
+              {b('VFC')}: tipo {b('Variabilidad de la frecuencia cardiaca')}, fecha de inicio {b('en los últimos 1 días')} →{' '}
+              {b('Calcular estadísticas')} {b('Media')}.
+            </li>
+            <li>
+              {b('Sueño')}: tipo {b('Análisis del sueño')}, fecha de inicio {b('en las últimas 18 horas')}, con los filtros Valor{' '}
+              {b('no es En cama')} y {b('no es Despierto')} → {b('Obtener detalles de muestras de salud')}: {b('Duración')} →{' '}
+              {b('Calcular estadísticas')} {b('Suma')}. Da igual si sale en horas, minutos o segundos: MyLife lo entiende.
+            </li>
+          </ol>
+        </section>
+
+        <section className="space-y-2">
+          <h3 className="font-semibold">4. Enviar a MyLife</h3>
+          <p className="text-muted">
+            Añade {b('Obtener contenido de URL')} con la URL de abajo, método {b('POST')}, una cabecera {b('apikey')} y un cuerpo{' '}
+            {b('JSON')} con {b('p_token')} (texto: tu clave) y los campos que tengas, cada uno con su resultado:{' '}
+            {b('p_steps')}, {b('p_active_kcal')}, {b('p_resting_hr')}, {b('p_hrv_ms')} y {b('p_sleep')}. Los que no uses, déjalos fuera.
+            La primera vez añade {b('Mostrar resultado')} al final para ver lo que se ha guardado.
+          </p>
+          <CopyRow label="URL" value={ingestHealthUrl(supabaseUrl)} />
           <CopyRow label="Cabecera apikey" value={supabasePublishableKey} />
           {token && <CopyRow label="p_token (tu clave)" value={token} />}
         </section>
 
         <section className="space-y-2">
-          <h3 className="font-semibold">3. Automático (opcional)</h3>
+          <h3 className="font-semibold">5. Automático (opcional)</h3>
           <p className="text-muted">
-            En Atajos → <b className="text-ink">Automatización</b> → <b className="text-ink">Hora del día</b>, crea varias (p. ej. 12:00, 18:00 y 22:00) con{' '}
-            <b className="text-ink">Ejecutar inmediatamente</b>. iOS solo deja leer Salud con el iPhone desbloqueado, así que si está bloqueado a esa hora esa vez no se
-            envía; el botón «Actualizar» siempre funciona.
+            En Atajos → {b('Automatización')} → {b('Hora del día')}, crea varias (p. ej. 8:00, 12:00, 18:00 y 22:00) con{' '}
+            {b('Ejecutar inmediatamente')}. La de la mañana trae el sueño de la noche. iOS solo deja leer Salud con el iPhone
+            desbloqueado, así que si está bloqueado a esa hora esa vez no se envía; el botón «Actualizar» siempre funciona.
+          </p>
+          <p className="text-muted">
+            El sueño que mande el reloj rellena el check-in. Si lo escribes tú a mano, se queda el tuyo.
           </p>
         </section>
 
