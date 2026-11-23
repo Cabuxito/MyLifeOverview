@@ -17,6 +17,7 @@ import { useProfile } from '../gamification/useProfile'
 import { useRoutines, useWorkouts } from '../gym/api'
 import { useHealthLogs } from '../health/api'
 import { isCompleteCheckIn } from '../health/healthLogic'
+import { ReadinessCard } from '../health/ReadinessCard'
 import { countsByHabit, useHabitLogs, useHabits } from '../habits/api'
 import { habitColor } from '../habits/colors'
 import { HabitCheckButton } from '../habits/HabitCheckButton'
@@ -88,6 +89,8 @@ export function TodayPage() {
           <SummaryRing label="Gym" done={trainedToday ? 1 : 0} total={gymTotal} color="var(--color-flame)" to="/gym" loading={workouts.isPending} />
           <SummaryRing label="Salud" done={checkedIn ? 1 : 0} total={1} color="var(--color-pink)" to="/salud" loading={health.isPending} />
         </section>
+
+        <ReadinessCard />
 
         {!loading && (
           <>

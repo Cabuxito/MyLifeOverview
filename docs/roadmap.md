@@ -41,10 +41,10 @@ lo aprueba, y el merge solo con "Mergealo".
 - [x] 7 Correlaciones — PR #24 (en producción)
 - [x] 8 El tiempo (DMI) en Hoy — PR #25 (en producción)
 - [x] 9 Bloqueo con Face ID — PR #26 (en producción; sin migración, la passkey y su clave pública se guardan solo en el dispositivo)
-- [ ] 10 Más Apple Health por Atajos — siguiente: llega un Apple Watch en diciembre de 2026 (sueño, pulso en reposo, HRV, calorías activas y una tarjeta «Cómo estás hoy»)
+- [ ] 10 Más Apple Health por Atajos — `feat/apple-watch-health`: el mismo Atajo envía sueño, pulso en reposo, VFC y calorías activas (`ingest_health`); el sueño del reloj rellena el check-in salvo que lo escribas tú; tarjeta «Cómo estás hoy» en Hoy. Falta probarlo con el reloj real (llega en diciembre de 2026)
 - [x] 11 Proteína y comidas — PR #27 (en producción)
 
 ## Calma (noviembre de 2026)
 
 Brian se sentía abrumado y veía el juego mal metido en el día a día. Decisión: el juego queda aparte y opcional.
-- [ ] Juego aparte — `feat/game-apart`: nombres normales (Hoy, Gym, Hábitos, Salud, Dinero), sin tarjeta del Cazador en Hoy ni botón Portal, sin avisos «+XP», «⚔️ −N» ni ventana de nivel, sin frase del día; el Cazador, el nivel y los logros viven en Menú → Juego; el aviso del cofre lleno pasa a ser opcional (apagado por defecto) y el resumen del domingo deja de hablar de XP. No se borra nada de la base de datos.
+- [x] Juego aparte — PR #40 (en producción): nombres normales (Hoy, Gym, Hábitos, Salud, Dinero), sin tarjeta del Cazador en Hoy ni botón Portal, sin avisos «+XP», «⚔️ −N» ni ventana de nivel, sin frase del día; el Cazador, el nivel y los logros viven en Menú → Juego; el aviso del cofre lleno pasa a ser opcional (apagado por defecto) y el resumen del domingo deja de hablar de XP. No se borra nada de la base de datos.

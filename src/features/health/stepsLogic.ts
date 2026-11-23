@@ -6,8 +6,11 @@ export const STEPS_SHORTCUT_NAME = 'MyLife Pasos'
 
 export const runShortcutUrl = (name: string) => `shortcuts://run-shortcut?name=${encodeURIComponent(name)}`
 
-/** Endpoint the Shortcut posts to (PostgREST RPC public.ingest_steps). */
-export const ingestStepsUrl = (supabaseUrl: string) => `${supabaseUrl.replace(/\/+$/, '')}/rest/v1/rpc/ingest_steps`
+/**
+ * Endpoint the Shortcut posts to (PostgREST RPC public.ingest_health): steps plus, with an Apple Watch, sleep, resting
+ * heart rate, HRV and active calories. The older steps-only ingest_steps keeps working for Shortcuts built before.
+ */
+export const ingestHealthUrl = (supabaseUrl: string) => `${supabaseUrl.replace(/\/+$/, '')}/rest/v1/rpc/ingest_health`
 
 /** 0..1 progress towards the goal. */
 export const stepsProgress = (steps: number | null, goal = STEPS_GOAL) => Math.min(1, (steps ?? 0) / goal)

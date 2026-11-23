@@ -64,6 +64,11 @@ export function CheckInForm({ date, log }: CheckInFormProps) {
   const save = useSaveCheckIn()
   const [fields, setFields] = useState<CheckInFields>(() => fromLog(log))
   const [initialSteps] = useState(log?.steps ?? null)
+  // The Apple Watch Shortcut may send last night's sleep while this form is open: until it is touched here, show the
+  // latest synced value and leave it out of the save, so a stale empty field never wipes it.
+  const [sleepTouched, setSleepTouched] = useState(false)
+  const sleep = sleepTouched ? fields.sleep_hours : (log?.sleep_hours ?? null)
+  const sleepFromWatch = !sleepTouched && log?.sleep_source === 'watch' && sleep !== null
   const [weightText, setWeightText] = useState(log?.weight_kg != null ? String(log.weight_kg).replace('.', ',') : '')
   const [saved, setSaved] = useState(false)
   const set = <K extends keyof CheckInFields>(key: K, value: CheckInFields[K]) => {
@@ -73,14 +78,21 @@ export function CheckInForm({ date, log }: CheckInFormProps) {
 
   const weight = parseDecimal(weightText)
   const weightInvalid = weight !== null && (weight < 20 || weight > 400)
-  const complete = isCompleteCheckIn(fields)
+  const complete = isCompleteCheckIn({ ...fields, sleep_hours: sleep })
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (weightInvalid) return
-    // steps are usually synced by the iOS Shortcut while this form is open; send them only when edited here
-    const { steps, ...rest } = fields
-    save.mutate({ date, ...rest, ...(steps !== initialSteps && { steps }), weight_kg: weight, note: fields.note?.trim() || null })
+    // steps and sleep are usually synced by the iOS Shortcut while this form is open; send them only when edited here
+    const { steps, sleep_hours, ...rest } = fields
+    save.mutate({
+      date,
+      ...rest,
+      ...(steps !== initialSteps && { steps }),
+      ...(sleepTouched && { sleep_hours }),
+      weight_kg: weight,
+      note: fields.note?.trim() || null,
+    })
     setSaved(true)
   }
 
@@ -93,13 +105,17 @@ export function CheckInForm({ date, log }: CheckInFormProps) {
         <NumberStepper
           label="Sueño"
           unit="h"
-          value={fields.sleep_hours}
-          onChange={(v) => set('sleep_hours', v)}
+          value={sleep}
+          onChange={(v) => {
+            setSleepTouched(true)
+            set('sleep_hours', v)
+          }}
           step={0.5}
           min={0}
           max={24}
           start={7.5}
         />
+        {sleepFromWatch && <p className="-mt-1 text-xs text-muted">⌚ Del Apple Watch. Si lo cambias, se queda el tuyo.</p>}
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-muted">Calidad</span>
           <div className="flex gap-1" role="radiogroup" aria-label="Calidad del sueño">

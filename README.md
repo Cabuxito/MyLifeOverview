@@ -114,6 +114,17 @@ generated in the app (**Salud → Pasos hoy → Conectar**); only its SHA-256 is
 `shortcuts://run-shortcut`; iOS only lets Shortcuts read Health while the iPhone is unlocked, so scheduled automations can miss
 a run. `supabase/tests/steps_logic.sql` covers the token, the ingest and RLS.
 
+With an Apple Watch the same Shortcut (same token) also posts last night's sleep, resting heart rate, HRV (SDNN) and active
+calories to `/rest/v1/rpc/ingest_health` (`supabase/migrations/20261123220000_watch_health.sql`): `p_steps`, `p_sleep`,
+`p_resting_hr`, `p_hrv_ms`, `p_active_kcal`, all optional. Every value arrives as text, so a JSON number, `"7,5"` and
+`"7.5"` all work, while blanks and out-of-range values (a day without samples often sends 0) are ignored and keep what the day
+had. Sleep may come in hours, minutes or seconds. Sleep lands in the check-in's own `sleep_hours`, and `sleep_source`
+(`manual` / `watch`, set by a trigger, never by the client) makes a value typed by hand win: the watch never overwrites it.
+The check-in form sends sleep only when it was edited there, so a stale form never wipes the watch's value.
+**Cómo estás hoy** on Hoy (`src/features/health/readinessLogic.ts`) compares today's sleep, resting heart rate and HRV with
+your own average of the previous 30 days (at least 7 days per metric). It suggests a hard, normal or easy day and stays hidden
+without heart data. `supabase/tests/watch_health_logic.sql` covers parsing, partial syncs, the manual-wins rule and RLS.
+
 ## Supabase auth setup
 
 Login uses a typed 6-digit email code, not a magic link — an installed iOS PWA does not share storage with Safari, so a link would sign in Safari instead of the app. In the Supabase dashboard, **Authentication → Emails**, set the body of both **Confirm signup** (first login) and **Magic Link** (later logins) to show the code:
