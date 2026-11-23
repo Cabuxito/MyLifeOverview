@@ -54,7 +54,7 @@ export function HabitCard({ habit, counts, todayIso, onEdit }: HabitCardProps) {
           </span>
         </button>
         <div className={scheduled ? '' : 'opacity-50'}>
-          <HabitCheckButton habit={habit} count={count} onChange={(next) => setDay(habit, counts, todayIso, next)} />
+          <HabitCheckButton habit={habit} count={count} onChange={(next) => setDay(habit, todayIso, next)} />
         </div>
       </div>
 

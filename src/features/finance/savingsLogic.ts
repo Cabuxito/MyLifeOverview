@@ -5,9 +5,6 @@ import { fromISODate } from '../../lib/dates'
 export type SavingsGoal = Tables<'savings_goals'>
 export type SavingsContribution = Tables<'savings_contributions'>
 
-/** XP for reaching a goal (private.check_savings_goal). */
-export const GOAL_XP = 150
-
 export const GOAL_ICONS = ['🎯', '✈️', '🏠', '🚗', '💻', '🎁', '🛟', '🎓', '💍', '🏖️', '📱', '🚲'] as const
 
 /** goal id → sum of its contributions (withdrawals are negative). */

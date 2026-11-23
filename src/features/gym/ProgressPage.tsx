@@ -32,7 +32,7 @@ export function ProgressPage() {
   const header = (
     <header className="px-5 pt-6 pb-4">
       <Link to="/gym" className="text-xs font-semibold tracking-wider text-muted uppercase">
-        ‹ Forja
+        ‹ Gimnasio
       </Link>
       <h1 className="font-display text-3xl font-bold tracking-tight">Progreso</h1>
     </header>
@@ -110,7 +110,7 @@ export function ProgressPage() {
         <section className="mx-5 rounded-3xl border border-line bg-surface p-4">
           <h2 className="text-xs font-semibold tracking-wider text-muted uppercase">Récords</h2>
           {records.length === 0 ? (
-            <p className="py-2 text-sm text-muted">Supera tu mejor marca para conseguir tu primer récord (+25 XP).</p>
+            <p className="py-2 text-sm text-muted">Supera tu mejor marca para conseguir tu primer récord.</p>
           ) : (
             <ul className="mt-1 divide-y divide-line">
               {records.map((w) => (

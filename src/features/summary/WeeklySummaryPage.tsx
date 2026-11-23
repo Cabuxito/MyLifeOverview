@@ -45,7 +45,7 @@ export function WeeklySummaryPage() {
     <>
       <header className="px-5 pt-6 pb-4">
         <Link to="/" className="text-xs font-semibold tracking-wider text-muted uppercase">
-          ‹ Base
+          ‹ Hoy
         </Link>
         <h1 className="font-display text-3xl font-bold tracking-tight">{weekTitle(weekStart, todayIso)}</h1>
       </header>
@@ -102,12 +102,6 @@ function SummaryCards({ s, p }: { s: WeeklySummary; p: WeeklySummary | undefined
           : 'Las cifras de color comparan con la semana anterior.'}
       </p>
 
-      <section aria-label="XP de la semana" className="mx-5 rounded-3xl border border-lime/30 bg-lime/5 p-4">
-        <p className="text-xs font-semibold tracking-wider text-muted uppercase">XP ganado</p>
-        <p className="font-display text-4xl font-bold text-lime tabular-nums">+{formatWhole(s.xp)}</p>
-        <DeltaText d={delta(s.xp, p?.xp)} good="up" />
-      </section>
-
       <div className="mx-5 grid grid-cols-2 gap-3">
         <Stat label="Hábitos" icon="✅" value={rate == null ? '—' : `${rate} %`} sub={`${s.habits.done} de ${s.habits.scheduled} días`}
           d={delta(rate, prevRate, { unit: 'pts' })} good="up" />
@@ -120,14 +114,14 @@ function SummaryCards({ s, p }: { s: WeeklySummary; p: WeeklySummary | undefined
       </div>
 
       {s.gym.workouts > 0 && (
-        <Card title="Forja" to="/gym/progreso">
+        <Card title="Gimnasio" to="/gym/progreso">
           <Row label="Volumen" value={`${formatWhole(s.gym.volume_kg)} kg`} d={delta(s.gym.volume_kg, p?.gym.volume_kg, { percent: true })} good="up" />
           <Row label="Series" value={formatWhole(s.gym.sets)} />
           <Row label="Récords" value={s.gym.prs ? `🏆 ${s.gym.prs}` : '0'} />
         </Card>
       )}
 
-      <Card title="Vitalidad" to="/salud">
+      <Card title="Salud" to="/salud">
         <Row label="Ánimo medio" value={h.mood_avg == null ? '—' : `${formatDecimal(h.mood_avg)} / 5`}
           d={delta(h.mood_avg, p?.health.mood_avg, { decimals: true })} good="up" />
         <Row label="Energía media" value={h.energy_avg == null ? '—' : `${formatDecimal(h.energy_avg)} / 5`}
@@ -144,7 +138,7 @@ function SummaryCards({ s, p }: { s: WeeklySummary; p: WeeklySummary | undefined
       </Card>
 
       {s.money.connected && (
-        <Card title="Tesoro" to="/dinero/movimientos">
+        <Card title="Dinero" to="/dinero/movimientos">
           <Row label="Gastado" value={formatMoney(s.money.spent, { whole: true })}
             d={delta(s.money.spent, p?.money.spent, { percent: true })} good="down" />
           <Row label="Ingresos" value={formatMoney(s.money.income, { whole: true })} />
@@ -242,7 +236,7 @@ function NotifyCard() {
       ) : (
         <>
           <p className="mt-1 text-sm text-muted">
-            Recibe una notificación los domingos a las 19:00 con tus entrenos, hábitos, sueño, gasto y XP.
+            Recibe una notificación los domingos a las 19:00 con tus entrenos, hábitos, sueño y gasto.
           </p>
           <button
             type="button"

@@ -953,6 +953,7 @@ export type Database = {
           aura_code: string
           avatar_code: string
           chest_opened_at: string
+          chest_push: boolean
           class_code: string | null
           created_at: string
           dungeon_claimed: number
@@ -971,6 +972,7 @@ export type Database = {
           armor_code?: string | null
           aura_code?: string
           avatar_code?: string
+          chest_push?: boolean
           class_code?: string | null
           name?: string
           weapon_code?: string | null

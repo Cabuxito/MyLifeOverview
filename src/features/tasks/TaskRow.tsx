@@ -1,5 +1,4 @@
-import { useXp } from '../gamification/XpProvider'
-import { taskXp, useDeleteTask, useUpdateTask, type Task } from './api'
+import { useDeleteTask, useUpdateTask, type Task } from './api'
 import { PRIORITY_COLOR } from './priority'
 import { formatDue } from './taskLogic'
 
@@ -12,13 +11,11 @@ interface TaskRowProps {
 export function TaskRow({ task, todayIso, showDelete = true }: TaskRowProps) {
   const update = useUpdateTask()
   const remove = useDeleteTask()
-  const { celebrate } = useXp()
   const done = task.done_at !== null
   const overdue = !done && task.due_date !== null && task.due_date < todayIso
 
   const toggle = () => {
     update.mutate({ id: task.id, patch: { done_at: done ? null : new Date().toISOString() } })
-    if (!done) celebrate(taskXp(task.priority), task.title)
   }
 
   return (

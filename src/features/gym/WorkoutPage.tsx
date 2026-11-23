@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ListSkeleton, LoadError } from '../../components/LoadStates'
 import { useNow } from '../../lib/useNow'
-import { useXp } from '../gamification/XpProvider'
 import {
   useDeleteWorkout,
   useExercises,
@@ -39,7 +38,7 @@ export function WorkoutPage() {
       <div className="mx-5 mt-10 text-center">
         <p className="font-semibold">Este entreno no existe o se borró.</p>
         <Link to="/gym" className="mt-3 inline-block font-semibold text-cyan">
-          Volver a la forja
+          Volver al gimnasio
         </Link>
       </div>
     )
@@ -68,7 +67,6 @@ function WorkoutView({ workout, workouts, sets, exercises, routine }: WorkoutVie
   const navigate = useNavigate()
   const saveWorkout = useSaveWorkout()
   const deleteWorkout = useDeleteWorkout()
-  const { celebrate } = useXp()
   const timer = useRestTimer()
   const now = useNow(1000)
   const [picking, setPicking] = useState(false)
@@ -85,8 +83,6 @@ function WorkoutView({ workout, workouts, sets, exercises, routine }: WorkoutVie
     if (summary.sets === 0) return
     saveWorkout.mutate({ id: workout.id, ended_at: new Date().toISOString() })
     timer.stop()
-    // Record XP was already shown when each record set was logged.
-    celebrate(50, '¡Entreno completado!')
   }
 
   const remove = () => {
@@ -103,7 +99,7 @@ function WorkoutView({ workout, workouts, sets, exercises, routine }: WorkoutVie
       <header className="flex items-end justify-between gap-3 px-5 pt-6 pb-4">
         <div className="min-w-0">
           <Link to="/gym" className="text-xs font-semibold tracking-wider text-muted uppercase">
-            ‹ Forja
+            ‹ Gimnasio
           </Link>
           <h1 className="font-display truncate text-3xl font-bold tracking-tight">{workout.name}</h1>
           <p className="text-sm text-muted">
@@ -153,9 +149,8 @@ function WorkoutView({ workout, workouts, sets, exercises, routine }: WorkoutVie
               target={routine?.items.find((it) => it.exercise_id === exId)}
               allSets={sets}
               workoutsById={byId}
-              onSetLogged={(rest, newRecord) => {
+              onSetLogged={(rest) => {
                 if (active) timer.start(rest)
-                if (newRecord) celebrate(25, `Récord en ${exercise.name} 🏆`)
               }}
               onRemove={() => setExercises(workout.exercise_ids.filter((_, j) => j !== i))}
             />
@@ -177,7 +172,7 @@ function WorkoutView({ workout, workouts, sets, exercises, routine }: WorkoutVie
         </button>
 
         {active && summary.sets === 0 && (
-          <p className="text-center text-xs text-muted">Registra al menos una serie para poder terminar y ganar XP.</p>
+          <p className="text-center text-xs text-muted">Registra al menos una serie para poder terminar.</p>
         )}
 
         <button type="button" onClick={remove} className="w-full py-3 text-sm font-medium text-danger">

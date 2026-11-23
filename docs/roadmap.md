@@ -41,5 +41,10 @@ lo aprueba, y el merge solo con "Mergealo".
 - [x] 7 Correlaciones — PR #24 (en producción)
 - [x] 8 El tiempo (DMI) en Hoy — PR #25 (en producción)
 - [x] 9 Bloqueo con Face ID — PR #26 (en producción; sin migración, la passkey y su clave pública se guardan solo en el dispositivo)
-- [ ] 10 Más Apple Health por Atajos — aplazado: sin Apple Watch el iPhone no registra sueño, pulso, HRV ni minutos de ejercicio
-- [ ] 11 Proteína y comidas — PR abierto (migración `meals` + `profiles.protein_goal_g`; CSP a Open Food Facts y cámara para el propio sitio)
+- [ ] 10 Más Apple Health por Atajos — siguiente: llega un Apple Watch en diciembre de 2026 (sueño, pulso en reposo, HRV, calorías activas y una tarjeta «Cómo estás hoy»)
+- [x] 11 Proteína y comidas — PR #27 (en producción)
+
+## Calma (noviembre de 2026)
+
+Brian se sentía abrumado y veía el juego mal metido en el día a día. Decisión: el juego queda aparte y opcional.
+- [ ] Juego aparte — `feat/game-apart`: nombres normales (Hoy, Gym, Hábitos, Salud, Dinero), sin tarjeta del Cazador en Hoy ni botón Portal, sin avisos «+XP», «⚔️ −N» ni ventana de nivel, sin frase del día; el Cazador, el nivel y los logros viven en Menú → Juego; el aviso del cofre lleno pasa a ser opcional (apagado por defecto) y el resumen del domingo deja de hablar de XP. No se borra nada de la base de datos.

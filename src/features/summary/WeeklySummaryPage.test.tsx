@@ -78,7 +78,7 @@ describe('WeeklySummaryPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Esta semana' })).toBeInTheDocument()
     expect(api.requested).toContain('2026-11-02')
     expect(api.requested).toContain('2026-10-26')
-    expect(screen.getByText('+320')).toBeInTheDocument()
+    expect(screen.queryByText(/XP/)).not.toBeInTheDocument() // the game lives on its own screen
     expect(screen.getByText(/Llevas 4 de 7 días/)).toBeInTheDocument()
     expect(api.requested).toContain('2026-10-26:4') // same four days of last week
     expect(screen.getByText('80 %')).toBeInTheDocument()

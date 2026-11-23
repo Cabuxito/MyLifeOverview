@@ -1,6 +1,6 @@
 # MyLife
 
-A personal "life overview" Progressive Web App for iPhone: gym logging, daily health check-ins, habits and tasks, and push reminders — wrapped in XP, levels, streaks and achievements to stay motivated.
+A personal "life overview" Progressive Web App for iPhone: gym logging, daily health check-ins, habits and tasks, money, and push reminders. An optional hunter game grows from the same real activity on a screen of its own, out of the way of the daily screens.
 
 Installed from Safari via **Share → Add to Home Screen**; runs full-screen, works offline and receives web push (iOS 16.4+).
 
@@ -39,13 +39,13 @@ XP rules and RLS isolation between two users and rolls everything back.
 
 ## Navigation
 
-The tab bar holds the daily sections (Base, Forja, Misiones, Vitalidad, Tesoro), the Portal and **Menú** (`/menu`), which lists every
-screen grouped. The menu is built from the search index (`PAGES` in `src/features/search/searchLogic.ts`), and a test fails if a
+The tab bar holds the daily sections (Hoy, Gym, Hábitos, Salud, Dinero) and **Menú** (`/menu`), which lists every
+screen grouped, with the game last under «Juego». The menu is built from the search index (`PAGES` in `src/features/search/searchLogic.ts`), and a test fails if a
 screen is missing from it, so a new screen needs a `PAGES` entry and a menu group.
 
 ## Hero mode
 
-`/cazador` (the raised **Portal** button in the tab bar) turns the XP ledger into a hunter-themed RPG character (`supabase/migrations/20261107004610_hero.sql`). Stats are not stored:
+`/cazador` (**Menú → Juego → Cazador**) turns the XP ledger into a hunter-themed RPG character (`supabase/migrations/20261107004610_hero.sql`). Stats are not stored:
 each one is the lifetime XP of its life area (`game_stats.sources`: gym → Fuerza, habits → Disciplina, tasks → Enfoque,
 check-ins → Vitalidad, finance months and savings goals → Fortuna, contacts → Carisma), levelled with the profile curve; each stat level adds +5% damage.
 Every XP event hits the boss of the current ISO week (user timezone). The damage is snapshotted in `boss_hits` with the
@@ -55,7 +55,7 @@ unlock equipment slots, a class, harder boss tiers and cosmetics. Bosses, items,
 catalog tables, so new content ships as a migration. Original artwork generated with Higgsfield lives in `public/hero/`:
 `bosses/`, `avatars/` (hunter portraits), `items/` and `classes/` (emblems), one `<code>.webp` per catalog row,
 plus `gate.webp`, the chest (`chest.webp`, `chest_full.webp`) and the tower (`tower.webp`);
-a test checks every boss, avatar, item and class seeded by the migration has its image, so new content needs its art. Portal and hunter ranks E→S map to boss tiers 1–6. The hunter theme reaches the rest of the app too: level titles (Despertado → Leyenda), achievement names and the level card on Today and Profile use the same System look. `supabase/tests/hero_logic.sql` covers damage, undo, loot, locks
+a test checks every boss, avatar, item and class seeded by the migration has its image, so new content needs its art. Portal and hunter ranks E→S map to boss tiers 1–6. The game stays on its own screen (`supabase/migrations/20261123200000_game_apart.sql` and the app around it): the daily screens use plain names and show no XP, hits or level-ups, while the level, the hunter titles (Despertado → Leyenda) and the achievements live on `/cazador`. `GameSync` keeps it current in the background (achievement checks and hero refreshes on every XP change). `supabase/tests/hero_logic.sql` covers damage, undo, loot, locks
 and RLS.
 
 The idle half (`supabase/migrations/20261107183108_hero_chest.sql`): while the hunter has energy they hunt on their own
@@ -65,7 +65,8 @@ bonus / 20, and shards only buy gear upgrades (+1 … +5, 100 × the next level;
 become XP, so the level keeps measuring real life. Nothing ticks on the server: `hero_chest()` returns when the chest was
 opened and until when the hunter has energy, the app fills the bar from that, and `open_hero_chest()` recomputes it.
 `supabase/tests/hero_chest_logic.sql` covers energy, the cap, opening once, upgrades and RLS.
-When the chest fills, the same every-minute cron that sends reminders sends one "Cofre lleno" push
+When the chest fills and the hunter switched the notice on (`heroes.chest_push`, off by default, on the chest card), the same
+every-minute cron that sends reminders sends one "Cofre lleno" push
 (`supabase/migrations/20261107193144_chest_push.sql`): `claim_full_chests()` returns full chests not announced yet and marks
 them in the same statement, never between 22:00 and 08:00 in the user's timezone (a chest full at night is announced at 8).
 A chest that stopped for lack of energy is not full and is not announced. `supabase/tests/chest_push_logic.sql` covers it.
@@ -108,7 +109,7 @@ pipeline against a sink endpoint.
 An installed iPhone web app cannot read Apple Health, so steps arrive through an iOS Shortcut named **MyLife Pasos**:
 *Find Health Samples* (steps, today, grouped by day) → *Calculate Statistics* (sum) → *Get Contents of URL* POSTing
 `{ "p_token", "p_steps" }` to `/rest/v1/rpc/ingest_steps` with the publishable key in the `apikey` header. The token is
-generated in the app (**Vitalidad → Pasos hoy → Conectar**); only its SHA-256 is stored, in `private.steps_tokens`.
+generated in the app (**Salud → Pasos hoy → Conectar**); only its SHA-256 is stored, in `private.steps_tokens`.
 `ingest_steps` writes `health_logs.steps` for today in the user's timezone. The **Actualizar** button runs the Shortcut via
 `shortcuts://run-shortcut`; iOS only lets Shortcuts read Health while the iPhone is unlocked, so scheduled automations can miss
 a run. `supabase/tests/steps_logic.sql` covers the token, the ingest and RLS.

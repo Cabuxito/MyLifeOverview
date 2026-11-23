@@ -60,7 +60,7 @@ export function MailPage() {
           </p>
           <h2 className="mt-3 font-display text-xl font-bold">Tu correo, dentro de MyLife</h2>
           <p className="mt-2 text-sm text-muted">
-            Gmail y Hotmail juntos: los no leídos en «Base», una bandeja común y cualquier correo convertido en tarea con un
+            Gmail y Hotmail juntos: los no leídos en «Hoy», una bandeja común y cualquier correo convertido en tarea con un
             toque. MyLife puede leer, marcar como leído y archivar; nunca envía ni borra correos.
           </p>
           <ol className="mt-4 space-y-2 text-sm">

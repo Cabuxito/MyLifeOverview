@@ -14,7 +14,7 @@ const chest = (over: Partial<HeroChest> = {}): HeroChest => ({
   ...over,
 })
 
-const props = { avatarCode: 'avatar_mage', aura: 'lime', opening: false, collected: null }
+const props = { avatarCode: 'avatar_mage', aura: 'lime', opening: false, collected: null, notify: false, onNotifyChange: vi.fn() }
 
 describe('ChestCard', () => {
   it('fills while hunting and opens with what is ready', async () => {
@@ -37,6 +37,20 @@ describe('ChestCard', () => {
     render(<ChestCard {...props} chest={chest({ energy_until: null })} now={new Date('2026-11-07T13:00:00Z')} onOpen={vi.fn()} />)
     expect(screen.getByText(/Sin energía/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Cofre vacío' })).toBeDisabled()
+  })
+
+  it('leaves the full-chest notice off until it is switched on', async () => {
+    const onNotifyChange = vi.fn()
+    const { rerender } = render(
+      <ChestCard {...props} onNotifyChange={onNotifyChange} chest={chest()} now={new Date('2026-11-07T13:00:00Z')} onOpen={vi.fn()} />,
+    )
+    const toggle = screen.getByRole('switch', { name: 'Avisarme cuando el cofre se llene' })
+    expect(toggle).toHaveAttribute('aria-checked', 'false')
+    await userEvent.click(toggle)
+    expect(onNotifyChange).toHaveBeenCalledWith(true)
+    rerender(<ChestCard {...props} notify onNotifyChange={onNotifyChange} chest={chest()} now={new Date('2026-11-07T13:00:00Z')} onOpen={vi.fn()} />)
+    await userEvent.click(toggle)
+    expect(onNotifyChange).toHaveBeenLastCalledWith(false)
   })
 
   it('shows what the last opening collected', () => {

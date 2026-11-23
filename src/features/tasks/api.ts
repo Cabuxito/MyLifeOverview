@@ -8,9 +8,6 @@ import { unwrap } from '../../lib/supabaseResult'
 export type Task = Tables<'tasks'>
 export type TaskPriority = 1 | 2 | 3
 
-/** XP the server awards for completing a task (see private.on_task_change). */
-export const taskXp = (priority: number) => 5 * priority
-
 const DONE_HISTORY_DAYS = 14
 
 export function useTasks() {

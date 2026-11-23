@@ -10,6 +10,9 @@ interface ChestCardProps {
   /** Shards collected by the last opening, shown until the next one. */
   collected: number | null
   onOpen: () => void
+  /** Push when the chest fills (heroes.chest_push). Off by default: the game stays out of the daily notifications. */
+  notify: boolean
+  onNotifyChange: (on: boolean) => void
 }
 
 /** Hours until `at`, rounded up, as the card says it. */
@@ -19,7 +22,7 @@ function hoursUntil(at: Date, now: Date): string {
 }
 
 /** The idle half of hero mode: the hunter fills a chest with shards on their own while real actions give energy. */
-export function ChestCard({ chest, now, avatarCode, aura, opening, collected, onOpen }: ChestCardProps) {
+export function ChestCard({ chest, now, avatarCode, aura, opening, collected, onOpen, notify, onNotifyChange }: ChestCardProps) {
   const state = chestState(chest, now)
 
   const status = state.hunting
@@ -98,10 +101,24 @@ export function ChestCard({ chest, now, avatarCode, aura, opening, collected, on
       >
         {opening ? 'Abriendo…' : state.ready > 0 ? `Abrir cofre (+${state.ready} 💠)` : 'Cofre vacío'}
       </button>
-      <p className="mt-2 text-xs text-muted">
-        Los 💠 mejoran tu equipo. Tu nivel solo sube con lo que haces de verdad. Con las notificaciones activadas te aviso
-        cuando el cofre se llene (nunca entre las 22:00 y las 8:00).
-      </p>
+      <p className="mt-2 text-xs text-muted">Los 💠 mejoran tu equipo. Tu nivel solo sube con lo que haces de verdad.</p>
+
+      <div className="mt-4 flex items-center gap-3 border-t border-system/30 pt-4">
+        <p className="flex-1 text-sm">
+          <span className="block font-semibold">Avisarme cuando se llene</span>
+          <span className="text-xs text-muted">Una notificación, nunca entre las 22:00 y las 8:00.</span>
+        </p>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={notify}
+          aria-label="Avisarme cuando el cofre se llene"
+          onClick={() => onNotifyChange(!notify)}
+          className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${notify ? 'bg-system' : 'bg-surface-2'}`}
+        >
+          <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-ink shadow transition-all ${notify ? 'left-[22px]' : 'left-0.5'}`} />
+        </button>
+      </div>
     </section>
   )
 }

@@ -45,6 +45,19 @@ begin
   insert into public.habit_logs (habit_id, date, count) values (h, (now() at time zone day_zone)::date, 1);
   execute 'reset role';
 
+  -- Off by default (the game lives apart): a full chest is not announced until the hunter turns the notice on
+  assert not (select chest_push from public.heroes where user_id = a), 'chest_push starts off';
+  update public.heroes set chest_opened_at = now() - interval '13 hours' where user_id = a;
+  execute 'set local role service_role';
+  select count(*) into n from public.claim_full_chests();
+  execute 'reset role';
+  assert n = 0, 'no push while chest_push is off';
+  assert (select chest_notified_for from public.heroes where user_id = a) is null, 'nothing marked while off';
+  execute 'set local role authenticated';
+  update public.heroes set chest_push = true;
+  execute 'reset role';
+  assert (select chest_push from public.heroes where user_id = a), 'the hunter can turn the chest notice on';
+
   -- 11 h of hunting: not full yet
   update public.heroes set chest_opened_at = now() - interval '11 hours' where user_id = a;
   execute 'set local role service_role';
@@ -81,6 +94,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
   insert into public.heroes (name, avatar_code, aura_code) values ('Bo', 'avatar_mage', 'aura_lime');
+  update public.heroes set chest_push = true;
   insert into public.habits (name) values ('Leer') returning id into h;
   insert into public.habit_logs (habit_id, date, count) values (h, (now() at time zone night_zone)::date, 1);
   execute 'reset role';

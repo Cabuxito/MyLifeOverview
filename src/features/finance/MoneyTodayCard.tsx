@@ -39,7 +39,7 @@ export function MoneyTodayCard() {
           </p>
         </>
       ) : (
-        <p className="mt-1 text-sm text-muted">Gastado hasta hoy. Crea un presupuesto para ganar XP al cerrar el mes.</p>
+        <p className="mt-1 text-sm text-muted">Gastado hasta hoy. Crea un presupuesto para ver cuánto te queda.</p>
       )}
       {subTotals.count > 0 && (
         <p className="mt-2 border-t border-line pt-2 text-sm text-muted">

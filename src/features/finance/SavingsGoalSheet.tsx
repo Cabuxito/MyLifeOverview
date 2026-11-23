@@ -7,7 +7,7 @@ import { useNow } from '../../lib/useNow'
 import { useBankAccounts } from './api'
 import { formatMoney, parseAmount } from './financeLogic'
 import { useAddContribution, useArchiveGoal, useDeleteContribution, useDeleteGoal, useSaveGoal, useSavingsContributions } from './savingsApi'
-import { GOAL_ICONS, GOAL_XP, goalProgress, goalSaved, type SavingsGoal } from './savingsLogic'
+import { GOAL_ICONS, goalProgress, goalSaved, type SavingsGoal } from './savingsLogic'
 import { GoalBar } from './savingsUi'
 
 interface SavingsGoalSheetProps {
@@ -73,7 +73,7 @@ function GoalDetail({ goal, onClose }: { goal: SavingsGoal; onClose: () => void 
         <GoalBar ratio={progress.ratio} reached={progress.reached} />
         <p className={`mt-2 text-sm ${progress.reached ? 'font-semibold text-lime' : progress.late ? 'text-pink' : 'text-muted'}`}>
           {progress.reached
-            ? `🎉 ¡Meta cumplida! +${GOAL_XP} XP`
+            ? '🎉 ¡Meta cumplida!'
             : progress.late
               ? `La fecha ya pasó; te faltan ${formatMoney(progress.remaining, { whole: true })}.`
               : progress.perMonth != null
@@ -300,7 +300,7 @@ function GoalForm({ goal, onDone }: { goal: SavingsGoal | null; onDone: () => vo
             Saldo de una cuenta
           </button>
         </div>
-        {accountList.length === 0 && <p className="mt-1 text-xs text-muted">Conecta tu banco en «Tesoro» para usar el saldo de una cuenta.</p>}
+        {accountList.length === 0 && <p className="mt-1 text-xs text-muted">Conecta tu banco en «Dinero» para usar el saldo de una cuenta.</p>}
       </fieldset>
 
       {accountId !== null && (
@@ -337,10 +337,6 @@ function GoalForm({ goal, onDone }: { goal: SavingsGoal | null; onDone: () => vo
           </p>
         </div>
       )}
-
-      <p className="text-xs text-muted">
-        Al cumplirla ganas <b className="text-ink">+{GOAL_XP} XP</b>.
-      </p>
 
       {error && (
         <p role="alert" className="text-sm text-danger">

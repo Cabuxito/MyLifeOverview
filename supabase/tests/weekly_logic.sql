@@ -120,7 +120,7 @@ begin
 
   -- notification text, delivered through a reminder that opens /resumen
   txt := private.weekly_summary_text(a);
-  assert txt like '🏋️ %' and txt like '%XP', 'summary text: ' || coalesce(txt, 'null');
+  assert txt like '🏋️ %' and txt not like '%XP%', 'summary text, without XP: ' || coalesce(txt, 'null');
   assert txt like '%kr%', 'money shown when a bank is connected';
   assert private.weekly_summary_text(b) not like '%kr%', 'no money line without a bank';
   insert into public.reminders (user_id, title, body, url, kind, time_of_day, days_of_week)

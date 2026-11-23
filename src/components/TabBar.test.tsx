@@ -5,28 +5,25 @@ import { TabBar } from './TabBar'
 import { TABS } from './tabs'
 
 describe('TabBar', () => {
-  it('renders one link per section', () => {
+  it('renders one link per section, with plain names', () => {
     render(
       <MemoryRouter>
-        <TabBar center={<span>Centro</span>} />
+        <TabBar />
       </MemoryRouter>,
     )
     const links = screen.getAllByRole('link')
     expect(links.map((l) => l.textContent)).toEqual(TABS.map((t) => t.label))
+    expect(links.map((l) => l.textContent)).toEqual(['Hoy', 'Gym', 'Hábitos', 'Salud', 'Dinero', 'Menú'])
     expect(links.map((l) => l.getAttribute('href'))).toEqual(['/', '/gym', '/habitos', '/salud', '/dinero', '/menu'])
-    // the centre action sits in the middle of the bar
-    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      'Base', 'Forja', 'Misiones', 'Centro', 'Vitalidad', 'Tesoro', 'Menú',
-    ])
   })
 
   it('marks only the current section as active', () => {
     render(
       <MemoryRouter initialEntries={['/gym']}>
-        <TabBar center={null} />
+        <TabBar />
       </MemoryRouter>,
     )
-    expect(screen.getByRole('link', { name: 'Forja' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('link', { name: 'Base' })).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('link', { name: 'Gym' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Hoy' })).not.toHaveAttribute('aria-current')
   })
 })
