@@ -55,7 +55,7 @@ unlock equipment slots, a class, harder boss tiers and cosmetics. Bosses, items,
 catalog tables, so new content ships as a migration. Original artwork generated with Higgsfield lives in `public/hero/`:
 `bosses/`, `avatars/` (hunter portraits), `items/` and `classes/` (emblems), one `<code>.webp` per catalog row,
 plus `gate.webp`, the chest (`chest.webp`, `chest_full.webp`) and the tower (`tower.webp`);
-a test checks every boss, avatar, item and class seeded by the migration has its image, so new content needs its art. Portal and hunter ranks E→S map to boss tiers 1–6. The game stays on its own screen (`supabase/migrations/20261123200000_game_apart.sql` and the app around it): the daily screens use plain names and show no XP, hits or level-ups, while the level, the hunter titles (Despertado → Leyenda) and the achievements live on `/cazador`. `GameSync` keeps it current in the background (achievement checks and hero refreshes on every XP change). `supabase/tests/hero_logic.sql` covers damage, undo, loot, locks
+a test checks every boss, avatar, item and class seeded by the migration has its image, so new content needs its art. Portal and hunter ranks E→S map to boss tiers 1–6. The game stays on its own screen (`supabase/migrations/20261123213404_game_apart.sql` and the app around it): the daily screens use plain names and show no XP, hits or level-ups, while the level, the hunter titles (Despertado → Leyenda) and the achievements live on `/cazador`. `GameSync` keeps it current in the background (achievement checks and hero refreshes on every XP change). `supabase/tests/hero_logic.sql` covers damage, undo, loot, locks
 and RLS.
 
 The idle half (`supabase/migrations/20261107183108_hero_chest.sql`): while the hunter has energy they hunt on their own
