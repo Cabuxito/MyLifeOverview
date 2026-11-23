@@ -115,7 +115,7 @@ generated in the app (**Salud → Pasos hoy → Conectar**); only its SHA-256 is
 a run. `supabase/tests/steps_logic.sql` covers the token, the ingest and RLS.
 
 With an Apple Watch the same Shortcut (same token) also posts last night's sleep, resting heart rate, HRV (SDNN) and active
-calories to `/rest/v1/rpc/ingest_health` (`supabase/migrations/20261123220000_watch_health.sql`): `p_steps`, `p_sleep`,
+calories to `/rest/v1/rpc/ingest_health` (`supabase/migrations/20261123220228_watch_health.sql`): `p_steps`, `p_sleep`,
 `p_resting_hr`, `p_hrv_ms`, `p_active_kcal`, all optional. Every value arrives as text, so a JSON number, `"7,5"` and
 `"7.5"` all work, while blanks and out-of-range values (a day without samples often sends 0) are ignored and keep what the day
 had. Sleep may come in hours, minutes or seconds. Sleep lands in the check-in's own `sleep_hours`, and `sleep_source`
