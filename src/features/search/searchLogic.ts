@@ -73,6 +73,7 @@ export const PAGES: SearchItem[] = [
   item({ kind: 'page', id: 'hoy', title: 'Hoy', icon: '🏠', to: '/' }, 'inicio base resumen del dia'),
   item({ kind: 'page', id: 'resumen', title: 'Resumen semanal', icon: '📊', to: '/resumen' }, 'semana estadisticas'),
   item({ kind: 'page', id: 'descubrimientos', title: 'Descubrimientos', icon: '💡', to: '/descubrimientos' }, 'patrones correlaciones datos insights'),
+  item({ kind: 'page', id: 'preguntar', title: 'Pregúntale a tu vida', icon: '💬', to: '/preguntar' }, 'chat ia claude preguntar asistente'),
   item({ kind: 'page', id: 'gym', title: 'Gimnasio', icon: '🏋️', to: '/gym' }, 'gym forja entrenar entreno rutina'),
   item({ kind: 'page', id: 'progreso', title: 'Progreso del gimnasio', icon: '📈', to: '/gym/progreso' }, 'records pesos 1rm'),
   item({ kind: 'page', id: 'guia', title: 'Guía de ejercicios', icon: '📘', to: '/gym/guia' }, 'como se hace tecnica'),

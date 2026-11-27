@@ -125,6 +125,23 @@ The check-in form sends sleep only when it was edited there, so a stale form nev
 your own average of the previous 30 days (at least 7 days per metric). It suggests a hard, normal or easy day and stays hidden
 without heart data. `supabase/tests/watch_health_logic.sql` covers parsing, partial syncs, the manual-wins rule and RLS.
 
+## Pregúntale a tu vida (chat with Claude)
+
+**Menú → Tu progreso → Pregúntale a tu vida** (`/preguntar`) answers questions about your own data with Claude
+(`claude-opus-5-5`, adaptive thinking, effort `medium`). The app sends the conversation to the `ask` Edge Function
+(`supabase/functions/ask`), which runs the Anthropic SDK tool runner with two read-only tools:
+
+- `consultar_datos` reads one table with filters, a date range, an order and a limit, or groups rows and adds up columns
+  server-side for totals. Only the tables and columns listed in `TABLES` (`supabase/functions/ask/lib.ts`) can be read: tasks,
+  habits, gym, health, meals, money, people and documents (name, type and expiry only, never the files). Mail, reminders,
+  the game and ids from other systems stay out.
+- `resumen_semanal` calls `public.weekly_summary`.
+
+Both run with the user's JWT, so RLS keeps every query to their own rows. The conversation lives only on the screen
+(at most 10 questions) and nothing is stored. Today's date goes into the question, not the system prompt, so the prompt
+cache holds. Each request logs its token usage (`ask usage`) in the function logs. The API key is the Edge Function secret
+`ANTHROPIC_API_KEY`; without it the screen says the AI is not set up yet. No migration.
+
 ## Supabase auth setup
 
 Login uses a typed 6-digit email code, not a magic link — an installed iOS PWA does not share storage with Safari, so a link would sign in Safari instead of the app. In the Supabase dashboard, **Authentication → Emails**, set the body of both **Confirm signup** (first login) and **Magic Link** (later logins) to show the code:

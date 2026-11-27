@@ -5,7 +5,7 @@ const GROUPS: Array<{ title: string; ids: string[] }> = [
   { title: 'Cuerpo', ids: ['gym', 'progreso', 'guia', 'salud', 'comidas'] },
   { title: 'Día a día', ids: ['habitos', 'tareas', 'recordatorios', 'correo', 'personas', 'documentos'] },
   { title: 'Dinero', ids: ['dinero', 'movimientos', 'presupuesto', 'suscripciones', 'metas'] },
-  { title: 'Tu progreso', ids: ['resumen', 'descubrimientos'] },
+  { title: 'Tu progreso', ids: ['resumen', 'descubrimientos', 'preguntar'] },
   { title: 'Ajustes', ids: ['perfil', 'siri'] },
   // The game lives apart from the day-to-day screens: last, for when you feel like it.
   { title: 'Juego', ids: ['cazador'] },

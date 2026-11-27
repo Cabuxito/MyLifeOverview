@@ -43,6 +43,7 @@ lo aprueba, y el merge solo con "Mergealo".
 - [x] 9 Bloqueo con Face ID — PR #26 (en producción; sin migración, la passkey y su clave pública se guardan solo en el dispositivo)
 - [ ] 10 Más Apple Health por Atajos — `feat/apple-watch-health`: el mismo Atajo envía sueño, pulso en reposo, VFC y calorías activas (`ingest_health`); el sueño del reloj rellena el check-in salvo que lo escribas tú; tarjeta «Cómo estás hoy» en Hoy. Falta probarlo con el reloj real (llega en diciembre de 2026)
 - [x] 11 Proteína y comidas — PR #27 (en producción)
+- [ ] 16 «Pregúntale a tu vida» — Opus 5.5 con dos herramientas de solo lectura (tareas, hábitos, gym, salud, comidas, dinero, personas y documentos sin archivos), con el JWT del usuario (RLS), conversación solo en pantalla. Falta guardar `ANTHROPIC_API_KEY` como secreto de las Edge Functions y desplegar `ask`
 
 ## Calma (noviembre de 2026)
 

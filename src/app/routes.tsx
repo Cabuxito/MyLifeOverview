@@ -2,6 +2,7 @@ import { Navigate, type RouteObject } from 'react-router'
 import { TodayPage } from '../features/today/TodayPage'
 import { Layout } from './Layout'
 import {
+  AskPage,
   BudgetPage,
   DocumentsPage,
   FinancePage,
@@ -55,6 +56,7 @@ export const routes: RouteObject[] = [
       { path: 'buscar', element: <SearchPage /> },
       { path: 'menu', element: <MenuPage /> },
       { path: 'descubrimientos', element: <InsightsPage /> },
+      { path: 'preguntar', element: <AskPage /> },
       { path: 'comidas', element: <MealsPage /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
