@@ -46,7 +46,7 @@ beforeAll(() => {
 afterAll(() => vi.useRealTimers())
 
 const gmail: MailAccount = { id: 'g', provider: 'google', email: 'brian@gmail.com', status: 'active', last_error: null, connected_at: '' }
-const hotmail: MailAccount = { id: 'h', provider: 'microsoft', email: 'briandigangi@hotmail.com', status: 'active', last_error: null, connected_at: '' }
+const hotmail: MailAccount = { id: 'h', provider: 'microsoft', email: 'brian@hotmail.example', status: 'active', last_error: null, connected_at: '' }
 const mail = (over: Partial<MailItem>): MailItem => ({
   id: 'm1',
   account_id: 'g',
@@ -142,7 +142,7 @@ describe('MailPage', () => {
       fetched_at: '',
     }
     renderPage()
-    expect(screen.getByRole('alert')).toHaveTextContent('briandigangi@hotmail.com')
+    expect(screen.getByRole('alert')).toHaveTextContent('brian@hotmail.example')
     expect(screen.getByRole('button', { name: /Reconectar Hotmail/ })).toBeInTheDocument()
 
     const accounts = screen.getByRole('heading', { name: 'Cuentas' }).parentElement!

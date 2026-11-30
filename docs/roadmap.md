@@ -46,5 +46,5 @@ lo aprueba, y el merge solo con "Mergealo".
 
 ## Calma (noviembre de 2026)
 
-Brian se sentía abrumado y veía el juego mal metido en el día a día. Decisión: el juego queda aparte y opcional.
+El juego estaba demasiado metido en el día a día. Decisión: el juego queda aparte y opcional.
 - [x] Juego aparte — PR #40 (en producción): nombres normales (Hoy, Gym, Hábitos, Salud, Dinero), sin tarjeta del Cazador en Hoy ni botón Portal, sin avisos «+XP», «⚔️ −N» ni ventana de nivel, sin frase del día; el Cazador, el nivel y los logros viven en Menú → Juego; el aviso del cofre lleno pasa a ser opcional (apagado por defecto) y el resumen del domingo deja de hablar de XP. No se borra nada de la base de datos.
