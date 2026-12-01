@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EXERCISE_GUIDE } from '../gym/exerciseGuide'
-import { bestMatch, buildIndex, fold, search, type SearchSources } from './searchLogic'
+import { bestMatch, buildIndex, search, type SearchSources } from './searchLogic'
 
 const sources: SearchSources = {
   tasks: [
@@ -30,12 +30,6 @@ const sources: SearchSources = {
   healthNotes: [{ id: 'n1', date: '2026-11-03', note: 'Dormí fatal, mucho café' }],
   guide: EXERCISE_GUIDE,
 }
-
-describe('fold', () => {
-  it('ignores case and accents', () => {
-    expect(fold('  Mañana  PASÓ ')).toBe('manana paso')
-  })
-})
 
 describe('search', () => {
   const index = buildIndex(sources)

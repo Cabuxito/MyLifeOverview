@@ -1,6 +1,7 @@
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { fromISODate } from '../../lib/dates'
+import { fold } from '../../lib/text'
 import type { DocumentRow } from '../documents/documentsLogic'
 import { kindInfo } from '../documents/documentsLogic'
 import type { FinanceTransaction, Subscription } from '../finance/api'
@@ -8,16 +9,6 @@ import { formatMoney, merchantLabel } from '../finance/financeLogic'
 import type { SavingsGoal } from '../finance/savingsLogic'
 import type { GuideGroup } from '../gym/exerciseGuide'
 import type { Person } from '../people/peopleLogic'
-
-/** Lower case, no accents, single spaces: "Mañana  Pasó" → "manana paso". */
-export function fold(text: string | null | undefined): string {
-  return (text ?? '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim()
-}
 
 export type SearchKind =
   | 'page'

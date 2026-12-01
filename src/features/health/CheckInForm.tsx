@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { NumberStepper } from '../../components/NumberStepper'
+import { parseDecimal } from '../../lib/text'
 import { useSaveCheckIn, type CheckInFields, type HealthLog } from './api'
 import { ENERGY_FACES, ENERGY_LABELS, isCompleteCheckIn, MOOD_FACES, MOOD_LABELS, WATER_TARGET } from './healthLogic'
 
@@ -53,11 +54,6 @@ function Scale(props: {
       </div>
     </fieldset>
   )
-}
-
-const parseDecimal = (s: string): number | null => {
-  const n = Number(s.replace(',', '.'))
-  return s.trim() === '' || !Number.isFinite(n) ? null : n
 }
 
 export function CheckInForm({ date, log }: CheckInFormProps) {

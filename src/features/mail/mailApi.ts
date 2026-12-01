@@ -1,4 +1,5 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
+import { safeExternalUrl } from '../../lib/safeUrl'
 import { supabase } from '../../lib/supabase'
 import type { Inbox, MailMessage, MailProvider } from './mailLogic'
 
@@ -38,7 +39,12 @@ async function call<T>(action: string, body: Record<string, unknown> = {}): Prom
 }
 
 /** Google / Microsoft authorization URL to open in Safari. */
-export const startMailConnection = (provider: MailProvider) => call<{ url: string }>('connect', { provider }).then((r) => r.url)
+export async function startMailConnection(provider: MailProvider): Promise<string> {
+  const url = safeExternalUrl((await call<{ url?: unknown }>('connect', { provider })).url)
+  // only a real web address is ever handed to the link
+  if (!url) throw new MailError('No se pudo preparar la conexión.', 'invalid_url')
+  return url
+}
 export const fetchInbox = () => call<Inbox>('inbox')
 export const fetchMessage = (accountId: string, messageId: string) =>
   call<MailMessage>('message', { account_id: accountId, message_id: messageId })

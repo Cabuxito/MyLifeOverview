@@ -88,7 +88,7 @@ describe('Gmail', () => {
   }
 
   it('maps the metadata', () => {
-    expect(mapGmailMessage(message, 'acc-1', 'brian@gmail.com')).toEqual({
+    expect(mapGmailMessage(message, 'acc-1', 'brian@gmail.example')).toEqual({
       id: '18c2a1f0e9b7d6a5',
       account_id: 'acc-1',
       provider: 'google',
@@ -99,7 +99,7 @@ describe('Gmail', () => {
       received_at: '2026-11-03T09:30:00.000Z',
       unread: true,
       important: true,
-      web_url: 'https://mail.google.com/mail/?authuser=brian%40gmail.com#all/18c2a1f0e9b7d6a4',
+      web_url: 'https://mail.google.com/mail/?authuser=brian%40gmail.example#all/18c2a1f0e9b7d6a4',
     })
     expect(mapGmailMessage({ id: 'x', threadId: 'y', labelIds: ['INBOX'] }, 'a', 'b@gmail.com')).toMatchObject({
       subject: '(sin asunto)',

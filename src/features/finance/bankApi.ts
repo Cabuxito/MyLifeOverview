@@ -1,4 +1,5 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
+import { safeExternalUrl } from '../../lib/safeUrl'
 import { supabase } from '../../lib/supabase'
 
 /** Error codes returned by the `bank` Edge Function, in Spanish for the UI. */
@@ -26,7 +27,11 @@ async function call<T>(action: string): Promise<T> {
   return data as T
 }
 
-/** Bank authorization URL to open in Safari (MitID). */
-export const startBankConnection = () => call<{ url: string }>('connect').then((r) => r.url)
+/** Bank authorization URL to open in Safari (MitID). Only a real web address is ever handed to the link. */
+export async function startBankConnection(): Promise<string> {
+  const url = safeExternalUrl((await call<{ url?: unknown }>('connect')).url)
+  if (!url) throw new BankError('No se pudo preparar la conexión.')
+  return url
+}
 export const syncBank = () => call<{ ok?: boolean; skipped?: boolean }>('sync')
 export const disconnectBank = () => call<{ ok: boolean }>('disconnect')

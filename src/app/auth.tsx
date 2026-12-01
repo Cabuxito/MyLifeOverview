@@ -1,7 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { disablePush } from '../lib/push'
-import { queryClient } from '../lib/queryClient'
+import { forgetCachedData } from '../lib/queryClient'
 import { supabase } from '../lib/supabase'
 
 interface AuthState {
@@ -23,9 +23,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(data.session)
       setLoading(false)
     })
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next)
       setLoading(false)
+      // However the session ended (the sign-out button, or a refresh token revoked or expired while the app was
+      // closed), the cached data belongs to that user: nothing of it stays on the device.
+      if (event === 'SIGNED_OUT') void forgetCachedData()
     })
     return () => {
       active = false
@@ -40,9 +43,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut: async () => {
         // Stop this device receiving the signed-out user's reminders (needs the session, so before signOut).
         await disablePush().catch(() => {})
+        // Even offline the local session is removed; SIGNED_OUT then wipes the cache (see above).
         await supabase.auth.signOut()
-        // Cached data belongs to the signed-out user; drop it from memory and IndexedDB.
-        queryClient.clear()
       },
     }),
     [session, loading],

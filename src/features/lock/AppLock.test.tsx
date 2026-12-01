@@ -28,7 +28,7 @@ vi.mock('./webauthn', async (importOriginal) => {
 vi.mock('../../lib/supabase', () => ({ supabase: { auth: { signInWithOtp: mocks.signInWithOtp, verifyOtp: mocks.verifyOtp } } }))
 
 const USER = 'user-1'
-const EMAIL = 'brian@hotmail.com'
+const EMAIL = 'brian@hotmail.example'
 const credential = { credentialId: 'AQID', publicKey: 'MFkw', alg: -7, transports: ['internal'] }
 const config = (graceSeconds = 60): LockConfig => ({ ...credential, graceSeconds, createdAt: '2026-11-06T10:00:00Z' })
 
@@ -164,7 +164,7 @@ describe('AppLock', () => {
     const user = userEvent.setup()
     renderApp()
     await user.click(screen.getByRole('button', { name: /Entra con un código del correo/ }))
-    expect(screen.getByText('b•••@hotmail.com')).toBeInTheDocument()
+    expect(screen.getByText('b•••@hotmail.example')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Enviar código' }))
     expect(mocks.signInWithOtp).toHaveBeenCalledWith({ email: EMAIL, options: { shouldCreateUser: false } })
 
@@ -249,7 +249,7 @@ describe('LockSettingsCard', () => {
 
 describe('maskEmail', () => {
   it('keeps the first letter and the domain', () => {
-    expect(maskEmail('brian@hotmail.com')).toBe('b•••@hotmail.com')
+    expect(maskEmail('brian@hotmail.example')).toBe('b•••@hotmail.example')
     expect(maskEmail('weird')).toBe('weird')
   })
 })

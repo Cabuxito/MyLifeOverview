@@ -9,14 +9,14 @@ const SAMPLES = {
   google: [
     ['Norlys', 'kundeservice@norlys.dk', 'Din regning for oktober', 'Beløb 323,60 kr trækkes den 1. december.', true, true],
     ['Netflix', 'info@mailer.netflix.com', 'Novedades de esta semana', 'Nuevas series y películas que te pueden gustar.', true, false],
-    ['Mikkel Hansen', 'mikkel.h@gmail.com', '¿Fútbol el sábado?', 'Hola Brian, ¿te apuntas el sábado a las 10 en Fælledparken?', true, true],
+    ['Mikkel Hansen', 'mikkel@amigos.example','¿Fútbol el sábado?', 'Hola Brian, ¿te apuntas el sábado a las 10 en Fælledparken?', true, true],
     ['GitHub', 'noreply@github.com', '[Cabuxito/MyLifeOverview] PR #12 merged', 'Your pull request was merged into main.', false, false],
     ['SAS', 'no-reply@flysas.com', 'Tu viaje a Madrid: check-in abierto', 'Ya puedes hacer el check-in del vuelo SK1567.', false, true],
     ['Amazon', 'pedidos@amazon.es', 'Tu pedido ha sido enviado', 'Llega el jueves. Sigue tu paquete en la app.', false, false],
   ],
   microsoft: [
     ['Fitness World', 'info@fitnessworld.com', 'Nueva clase de spinning', 'Reserva tu plaza para los martes a las 18:00.', true, false],
-    ['Mamá', 'mama.digangi@hotmail.com', 'Fotos de la cena', 'Te mando las fotos del domingo, ¡salimos todos genial!', true, true],
+    ['Mamá', 'mama@familia.example','Fotos de la cena', 'Te mando las fotos del domingo, ¡salimos todos genial!', true, true],
     ['Microsoft', 'account-security-noreply@accountprotection.microsoft.com', 'Nuevo inicio de sesión', 'Se ha iniciado sesión en tu cuenta desde un iPhone.', false, true],
     ['Skat', 'noreply@skat.dk', 'Din årsopgørelse er klar', 'Log ind på skat.dk for at se din årsopgørelse.', false, false],
   ],
@@ -64,7 +64,8 @@ export async function handleFakeMail(db, userId, body) {
   switch (body.action) {
     case 'connect': {
       if (body.provider !== 'google' && body.provider !== 'microsoft') return [400, { error: 'invalid_provider' }]
-      const email = body.provider === 'google' ? 'demo.mylife@gmail.com' : 'demo.mylife@hotmail.com'
+      // reserved .example addresses: the local stack never names a real mailbox
+      const email = body.provider === 'google' ? 'demo@gmail.example' : 'demo@hotmail.example'
       // same path as the real OAuth callback, so the tokens end up in Vault like in production
       await db.query(`select public.mail_save_account($1, $2, $3, 'local-fake', null, null)`, [userId, body.provider, email])
       return [200, { url: `${APP}/correo-conectado.html?ok=1&provider=${body.provider}` }]

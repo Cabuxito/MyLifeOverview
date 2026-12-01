@@ -45,7 +45,7 @@ beforeAll(() => {
 })
 afterAll(() => vi.useRealTimers())
 
-const gmail: MailAccount = { id: 'g', provider: 'google', email: 'brian@gmail.com', status: 'active', last_error: null, connected_at: '' }
+const gmail: MailAccount = { id: 'g', provider: 'google', email: 'brian@gmail.example', status: 'active', last_error: null, connected_at: '' }
 const hotmail: MailAccount = { id: 'h', provider: 'microsoft', email: 'brian@hotmail.example', status: 'active', last_error: null, connected_at: '' }
 const mail = (over: Partial<MailItem>): MailItem => ({
   id: 'm1',
@@ -129,6 +129,25 @@ describe('MailPage', () => {
 
     await userEvent.click(within(dialog).getByRole('button', { name: /Archivar/ }))
     expect(api.archive).toHaveBeenCalledWith({ accountId: 'g', messageId: 'm1' })
+  })
+
+  it('links to the provider only with a real web address', async () => {
+    api.accounts = [gmail]
+    api.inbox = {
+      accounts: [{ account_id: 'g', unread: 0, error: null }],
+      messages: [mail({ unread: false }), mail({ id: 'm2', subject: 'Raro', unread: false, web_url: 'javascript:alert(1)' })],
+      fetched_at: '',
+    }
+    renderPage()
+    await userEvent.click(screen.getByRole('button', { name: /Norlys: Din regning/ }))
+    expect(within(screen.getByRole('dialog')).getByRole('link', { name: /Abrir en Gmail/ })).toHaveAttribute(
+      'href',
+      'https://mail.google.com/mail/#all/t1',
+    )
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Marcar no leído/ }))
+
+    await userEvent.click(screen.getByRole('button', { name: /Norlys: Raro/ }))
+    expect(within(screen.getByRole('dialog')).queryByRole('link', { name: /Abrir en Gmail/ })).not.toBeInTheDocument()
   })
 
   it('asks to reconnect an expired account and confirms before disconnecting', async () => {
