@@ -99,7 +99,7 @@ export const MAX_BODY_CHARS = 20_000
 export function tidyText(text: string): string {
   const tidy = text
     .replace(/\r\n?/g, '\n')
-    .replace(/[ \t ]+/g, ' ')
+    .replace(/[ \t\xa0]+/g, ' ')
     .replace(/ *\n */g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()

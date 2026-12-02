@@ -12,6 +12,7 @@ import {
   MAX_BODY_CHARS,
   parseAddress,
   signState,
+  tidyText,
   verifyState,
 } from './lib'
 
@@ -60,6 +61,11 @@ describe('htmlToText', () => {
 
   it('caps very long mail', () => {
     expect(htmlToText(`<p>${'a'.repeat(MAX_BODY_CHARS + 50)}</p>`)).toHaveLength(MAX_BODY_CHARS + 1)
+  })
+
+  it('treats no-break spaces like spaces', () => {
+    const nbsp = String.fromCharCode(0xa0)
+    expect(tidyText(`Hola${nbsp}${nbsp} Brian \t${nbsp}\n${nbsp}adiós`)).toBe('Hola Brian\nadiós')
   })
 
   it('leaves unknown entities alone', () => {
