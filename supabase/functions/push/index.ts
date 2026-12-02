@@ -6,20 +6,8 @@
 //   POST ?sink=1                                 → 201, used as a fake push endpoint by the self-test
 // The VAPID key pair is generated here on first use and stored in private.app_config; it never leaves the server.
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
-import { createClient } from 'npm:@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
-
-const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
-const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? Deno.env.get('SUPABASE_SECRET_KEY')!
-const SUBJECT = 'https://mylife-nine-lake.vercel.app'
-
-const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
-
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-}
+import { admin, APP_URL, hasCronSecret, json, preflight, SUPABASE_URL, userFrom } from '../_shared/server.ts'
 
 // Only real push services (plus our own sink for the self-test) — a stored endpoint can't make us call anything else.
 const PUSH_HOSTS = [/(^|\.)push\.apple\.com$/, /^fcm\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /\.notify\.windows\.com$/]
@@ -64,7 +52,8 @@ async function config(): Promise<ServerConfig> {
   }
   if (!cfg.vapid_public_key || !cfg.vapid_private_key || !cfg.cron_secret) throw new Error('push config incomplete')
   cached = cfg as ServerConfig
-  webpush.setVapidDetails(SUBJECT, cached.vapid_public_key, cached.vapid_private_key)
+  // the VAPID subject: how a push service can reach whoever runs this sender
+  webpush.setVapidDetails(APP_URL, cached.vapid_public_key, cached.vapid_private_key)
   return cached
 }
 
@@ -77,13 +66,6 @@ function allowedEndpoint(endpoint: string): boolean {
   } catch {
     return false
   }
-}
-
-function safeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false
-  let diff = 0
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
-  return diff === 0
 }
 
 interface SendResult {
@@ -124,9 +106,6 @@ async function send(subs: Subscription[], payloadFor: (sub: Subscription) => Pay
   }
   return result
 }
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } })
 
 interface CronResult extends SendResult {
   claimed: number
@@ -177,16 +156,14 @@ async function sendFullChests(): Promise<CronResult> {
 }
 
 async function sendTest(req: Request): Promise<Response> {
-  const token = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '')
-  if (!token) return json({ error: 'unauthorized' }, 401)
-  const { data, error } = await admin.auth.getUser(token)
-  if (error || !data.user) return json({ error: 'unauthorized' }, 401)
+  const userId = await userFrom(req)
+  if (!userId) return json({ error: 'unauthorized' }, 401)
 
-  const { data: subs, error: subsError } = await admin
+  const { data: subs, error } = await admin
     .from('push_subscriptions')
     .select('id, user_id, endpoint, p256dh, auth')
-    .eq('user_id', data.user.id)
-  if (subsError) throw subsError
+    .eq('user_id', userId)
+  if (error) throw error
   if (!subs?.length) return json({ error: 'no_subscriptions' }, 400)
 
   const res = await send(subs, () => ({ title: 'MyLife', body: '¡Las notificaciones funcionan! 🎉', url: '/perfil', tag: 'test' }))
@@ -194,7 +171,7 @@ async function sendTest(req: Request): Promise<Response> {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
+  if (req.method === 'OPTIONS') return preflight()
   if (new URL(req.url).searchParams.get('sink') === '1') return new Response(null, { status: 201 })
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
 
@@ -205,7 +182,7 @@ Deno.serve(async (req) => {
     if (action === 'public-key') return json({ publicKey: cfg.vapid_public_key })
     if (action === 'test') return await sendTest(req)
     if (action === 'cron') {
-      if (!safeEqual(req.headers.get('x-cron-secret') ?? '', cfg.cron_secret)) return json({ error: 'unauthorized' }, 401)
+      if (!hasCronSecret(req, cfg.cron_secret)) return json({ error: 'unauthorized' }, 401)
       return json({ reminders: await sendDueReminders(), chests: await sendFullChests() })
     }
     return json({ error: 'unknown_action' }, 400)

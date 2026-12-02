@@ -10,7 +10,7 @@
 // Client ids and secrets are Edge Function secrets: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, MS_CLIENT_ID,
 // MS_CLIENT_SECRET. Without them a provider answers `provider_not_configured`.
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
-import { createClient } from 'npm:@supabase/supabase-js@2'
+import { admin, appRedirect, json, preflight, SUPABASE_URL, userFrom } from '../_shared/server.ts'
 import {
   authUrl,
   byNewest,
@@ -29,9 +29,6 @@ import {
   type Provider,
 } from './lib.ts'
 
-const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
-const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? Deno.env.get('SUPABASE_SECRET_KEY')!
-const APP_URL = 'https://mylife-nine-lake.vercel.app'
 const CALLBACK_URL = `${SUPABASE_URL}/functions/v1/mail/callback`
 const GMAIL = 'https://gmail.googleapis.com/gmail/v1/users/me'
 const GRAPH = 'https://graph.microsoft.com/v1.0/me'
@@ -43,17 +40,7 @@ const CLIENTS: Record<Provider, { id?: string; secret?: string }> = {
 }
 const configured = (p: Provider) => Boolean(CLIENTS[p].id && CLIENTS[p].secret)
 
-const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
-
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-}
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } })
-const redirect = (query: string) =>
-  new Response(null, { status: 302, headers: { Location: `${APP_URL}/correo-conectado.html?${query}` } })
+const redirect = (query: string) => appRedirect('correo-conectado.html', query)
 
 class MailError extends Error {
   constructor(readonly code: string, readonly status = 502) {
@@ -67,13 +54,6 @@ async function stateSecret(): Promise<string> {
   const secret = (data as { mail_state_secret?: string }).mail_state_secret
   if (!secret) throw new Error('mail config incomplete')
   return secret
-}
-
-async function userFrom(req: Request): Promise<string | null> {
-  const token = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '')
-  if (!token) return null
-  const { data, error } = await admin.auth.getUser(token)
-  return error || !data.user ? null : data.user.id
 }
 
 // ───────────── tokens ─────────────
@@ -361,7 +341,7 @@ interface Body {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
+  if (req.method === 'OPTIONS') return preflight()
   try {
     if (req.method === 'GET' && new URL(req.url).pathname.endsWith('/callback')) return await callback(req)
     if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
