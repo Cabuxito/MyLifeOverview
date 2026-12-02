@@ -10,8 +10,8 @@
 //   POST { action: "check" }      + x-cron-secret → signs a request to Enable Banking and reports the application
 //                                                   and the Nordea DK entry (a health check, no user data)
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
-import { createClient } from 'npm:@supabase/supabase-js@2'
 import * as x509 from 'npm:@peculiar/x509@1.14.3'
+import { admin, appRedirect, hasCronSecret, json, preflight, SUPABASE_URL, userFrom } from '../_shared/server.ts'
 import {
   apiJwt,
   consentValidUntil,
@@ -26,10 +26,7 @@ import {
   type EbTransaction,
 } from './lib.ts'
 
-const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
-const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? Deno.env.get('SUPABASE_SECRET_KEY')!
 const EB_API = 'https://api.enablebanking.com'
-const APP_URL = 'https://mylife-nine-lake.vercel.app'
 const CALLBACK_URL = `${SUPABASE_URL}/functions/v1/bank/callback`
 const ASPSP = { name: 'Nordea', country: 'DK' }
 const FIRST_SYNC_DAYS = 90
@@ -37,17 +34,7 @@ const OVERLAP_DAYS = 5
 const USER_SYNC_MIN_INTERVAL_MS = 10 * 60 * 1000
 const MAX_PAGES = 30
 
-const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
-
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-}
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } })
-const redirect = (query: string) =>
-  new Response(null, { status: 302, headers: { Location: `${APP_URL}/banco-conectado.html?${query}` } })
+const redirect = (query: string) => appRedirect('banco-conectado.html', query)
 
 interface Config {
   eb_app_id?: string
@@ -63,20 +50,6 @@ async function config(): Promise<Config> {
   const cfg = data as Partial<Config>
   if (!cfg.bank_state_secret || !cfg.cron_secret) throw new Error('bank config incomplete')
   return cfg as Config
-}
-
-function safeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false
-  let diff = 0
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
-  return diff === 0
-}
-
-async function userFrom(req: Request): Promise<string | null> {
-  const token = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '')
-  if (!token) return null
-  const { data, error } = await admin.auth.getUser(token)
-  return error || !data.user ? null : data.user.id
 }
 
 // ───────────── Enable Banking API ─────────────
@@ -367,7 +340,7 @@ async function disconnect(cfg: Config, userId: string): Promise<Response> {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
+  if (req.method === 'OPTIONS') return preflight()
   try {
     const cfg = await config()
     if (req.method === 'GET' && new URL(req.url).pathname.endsWith('/callback')) return await callback(req, cfg)
@@ -375,7 +348,7 @@ Deno.serve(async (req) => {
 
     const body = (await req.json().catch(() => ({}))) as { action?: string; app_id?: unknown }
     if (body.action === 'setup' || body.action === 'cron' || body.action === 'check') {
-      if (!safeEqual(req.headers.get('x-cron-secret') ?? '', cfg.cron_secret)) return json({ error: 'unauthorized' }, 401)
+      if (!hasCronSecret(req, cfg.cron_secret)) return json({ error: 'unauthorized' }, 401)
       if (body.action === 'setup') return await setup(cfg, body.app_id)
       return body.action === 'check' ? await check(cfg) : await cronSync(cfg)
     }

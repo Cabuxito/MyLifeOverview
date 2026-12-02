@@ -1,6 +1,7 @@
 // Pure helpers for the `mail` Edge Function: OAuth URLs and the signed redirect `state`, and the mapping of
 // Gmail / Microsoft Graph messages to one shape. No Deno APIs here, so the app's Vitest suite can test them
 // (lib.test.ts).
+import { fromB64url, signClaims, verifyClaims } from '../_shared/crypto.ts'
 
 export type Provider = 'google' | 'microsoft'
 
@@ -106,10 +107,7 @@ export function tidyText(text: string): string {
 }
 
 /** Gmail's base64url body data → UTF-8 text. */
-export function decodeBase64Url(data: string): string {
-  const bin = atob(data.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (data.length % 4)) % 4))
-  return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))
-}
+export const decodeBase64Url = (data: string): string => new TextDecoder().decode(fromB64url(data))
 
 /** Provider message ids are base64-ish; anything else is refused before it reaches a URL. */
 export const isValidMessageId = (id: unknown): id is string =>
@@ -218,50 +216,21 @@ export function graphBodyText(m: GraphMessage): string {
 /** Newest first across accounts. */
 export const byNewest = (a: MailItem, b: MailItem) => b.received_at.localeCompare(a.received_at)
 
-// ───────────── signed `state` (HMAC, Web Crypto: works in Deno and Node) ─────────────
-const enc = new TextEncoder()
-
-function b64url(bytes: Uint8Array | string): string {
-  const data = typeof bytes === 'string' ? enc.encode(bytes) : bytes
-  let bin = ''
-  for (const b of data) bin += String.fromCharCode(b)
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-}
-
-async function hmac(secret: string, data: string): Promise<string> {
-  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-  return b64url(new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(data))))
-}
-
-function safeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false
-  let diff = 0
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
-  return diff === 0
-}
-
-const STATE_TTL_MS = 30 * 60 * 1000
+// ───────────── signed `state` ─────────────
 
 /** Redirect state binding the authorization to the user and provider that started it, valid 30 minutes. */
-export async function signState(userId: string, provider: Provider, secret: string, now = Date.now()): Promise<string> {
-  const nonce = b64url(crypto.getRandomValues(new Uint8Array(12)))
-  const body = b64url(JSON.stringify({ u: userId, p: provider, n: nonce, e: now + STATE_TTL_MS }))
-  return `${body}.${await hmac(secret, body)}`
-}
+export const signState = (userId: string, provider: Provider, secret: string, now = Date.now()) =>
+  signClaims({ u: userId, p: provider }, secret, now)
 
+/** Who started the authorization and with which provider, or null for a forged or expired state. */
 export async function verifyState(
   state: string,
   secret: string,
   now = Date.now(),
 ): Promise<{ userId: string; provider: Provider } | null> {
-  const [body, sig] = state.split('.')
-  if (!body || !sig || !safeEqual(sig, await hmac(secret, body))) return null
-  try {
-    const json = atob(body.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (body.length % 4)) % 4))
-    const { u, p, e } = JSON.parse(json) as { u?: string; p?: string; e?: number }
-    if (typeof u !== 'string' || (p !== 'google' && p !== 'microsoft') || typeof e !== 'number' || e < now) return null
-    return { userId: u, provider: p }
-  } catch {
-    return null
-  }
+  const claims = await verifyClaims(state, secret, now)
+  const u = claims?.u
+  const p = claims?.p
+  if (typeof u !== 'string' || (p !== 'google' && p !== 'microsoft')) return null
+  return { userId: u, provider: p }
 }

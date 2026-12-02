@@ -1,5 +1,6 @@
 // Pure helpers for the `bank` Edge Function: Enable Banking → MyLife mapping, the signed redirect `state`
 // and the RS256 API JWT. No Deno APIs here, so the app's Vitest suite can test them (lib.test.ts).
+import { b64url, fromB64url, signClaims, verifyClaims } from '../_shared/crypto.ts'
 
 export interface EbAccount {
   uid: string
@@ -131,55 +132,18 @@ export function consentValidUntil(maxSeconds: number | null | undefined, now: Da
   return new Date(now.getTime() + (seconds - 60) * 1000)
 }
 
-// ───────────── base64url / HMAC state / RS256 JWT (Web Crypto, works in Deno and Node) ─────────────
-const enc = new TextEncoder()
-
-export function b64url(bytes: Uint8Array | string): string {
-  const data = typeof bytes === 'string' ? enc.encode(bytes) : bytes
-  let bin = ''
-  for (const b of data) bin += String.fromCharCode(b)
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-}
-
-function fromB64url(text: string): Uint8Array {
-  const bin = atob(text.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (text.length % 4)) % 4))
-  return Uint8Array.from(bin, (c) => c.charCodeAt(0))
-}
-
-async function hmac(secret: string, data: string): Promise<string> {
-  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-  return b64url(new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(data))))
-}
-
-function safeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false
-  let diff = 0
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
-  return diff === 0
-}
-
-const STATE_TTL_MS = 30 * 60 * 1000
+// ───────────── signed state / RS256 JWT (Web Crypto, works in Deno and Node) ─────────────
 
 /** Redirect state binding the bank authorization to the user who started it, valid 30 minutes. */
-export async function signState(userId: string, secret: string, now = Date.now()): Promise<string> {
-  const nonce = b64url(crypto.getRandomValues(new Uint8Array(12)))
-  const body = b64url(JSON.stringify({ u: userId, n: nonce, e: now + STATE_TTL_MS }))
-  return `${body}.${await hmac(secret, body)}`
-}
+export const signState = (userId: string, secret: string, now = Date.now()) => signClaims({ u: userId }, secret, now)
 
+/** The user who started the authorization, or null for a forged or expired state. */
 export async function verifyState(state: string, secret: string, now = Date.now()): Promise<string | null> {
-  const [body, sig] = state.split('.')
-  if (!body || !sig || !safeEqual(sig, await hmac(secret, body))) return null
-  try {
-    const { u, e } = JSON.parse(new TextDecoder().decode(fromB64url(body))) as { u?: string; e?: number }
-    if (typeof u !== 'string' || typeof e !== 'number' || e < now) return null
-    return u
-  } catch {
-    return null
-  }
+  const claims = await verifyClaims(state, secret, now)
+  return typeof claims?.u === 'string' ? claims.u : null
 }
 
-export function pemToDer(pem: string): Uint8Array {
+export function pemToDer(pem: string) {
   return fromB64url(pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '').replace(/\+/g, '-').replace(/\//g, '_'))
 }
 
@@ -201,6 +165,6 @@ export async function apiJwt(appId: string, privateKeyPem: string, now = Date.no
   const iat = Math.floor(now / 1000)
   const head = b64url(JSON.stringify({ typ: 'JWT', alg: 'RS256', kid: appId }))
   const body = b64url(JSON.stringify({ iss: 'enablebanking.com', aud: 'api.enablebanking.com', iat, exp: iat + 3600 }))
-  const sig = new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, enc.encode(`${head}.${body}`)))
+  const sig = new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(`${head}.${body}`)))
   return `${head}.${body}.${b64url(sig)}`
 }
