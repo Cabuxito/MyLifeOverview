@@ -1,6 +1,7 @@
 // Static exercise guide: the most effective exercises per muscle group, ranked, with how to do them.
 // Names match the built-in catalog (supabase/migrations/*_gym.sql) where the exercise exists, so the
 // workout screen can show the same instructions next to a logged exercise.
+import { fold } from '../../lib/text'
 
 export type GuideLevel = 'Principiante' | 'Intermedio' | 'Avanzado'
 
@@ -600,19 +601,12 @@ export const EXERCISE_GUIDE: GuideGroup[] = [
   },
 ]
 
-const normalize = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .trim()
-
 const byName = new Map<string, GuideExercise>()
 for (const group of EXERCISE_GUIDE) {
-  for (const ex of group.exercises) if (!byName.has(normalize(ex.name))) byName.set(normalize(ex.name), ex)
+  for (const ex of group.exercises) if (!byName.has(fold(ex.name))) byName.set(fold(ex.name), ex)
 }
 
 /** The guide entry for a catalog exercise name (accent/case-insensitive), if there is one. */
 export function findGuide(name: string): GuideExercise | undefined {
-  return byName.get(normalize(name))
+  return byName.get(fold(name))
 }

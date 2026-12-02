@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { BottomSheet } from '../../components/BottomSheet'
+import { fold } from '../../lib/text'
 import { useAddExercise, useExercises, type Exercise } from './api'
 import { MUSCLE_GROUPS } from './gymLogic'
 
@@ -9,12 +10,6 @@ interface ExercisePickerProps {
   onPick: (exercise: Pick<Exercise, 'id' | 'name' | 'muscle_group'>) => void
   exclude?: readonly string[]
 }
-
-const normalize = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
 
 export function ExercisePicker({ open, onClose, onPick, exclude = [] }: ExercisePickerProps) {
   return (
@@ -32,13 +27,13 @@ function PickerBody({ onPick, exclude }: Pick<ExercisePickerProps, 'onPick' | 'e
   const [newGroup, setNewGroup] = useState('otros')
 
   const results = useMemo(() => {
-    const q = normalize(query.trim())
+    const q = fold(query)
     return exercises.filter(
-      (e) => !exclude?.includes(e.id) && (!group || e.muscle_group === group) && (!q || normalize(e.name).includes(q)),
+      (e) => !exclude?.includes(e.id) && (!group || e.muscle_group === group) && (!q || fold(e.name).includes(q)),
     )
   }, [exercises, query, group, exclude])
 
-  const exactMatch = exercises.some((e) => normalize(e.name) === normalize(query.trim()))
+  const exactMatch = exercises.some((e) => fold(e.name) === fold(query))
 
   const create = () => {
     const name = query.trim().slice(0, 60)

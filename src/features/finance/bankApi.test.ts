@@ -16,6 +16,13 @@ describe('bankApi', () => {
     await expect(startBankConnection()).resolves.toBe('https://bank.example/auth')
   })
 
+  it('never hands anything but a web address to the link', async () => {
+    for (const url of ['javascript:alert(1)', 'data:text/html,hola', 'http://bank.example/auth', undefined]) {
+      bank.result = { data: { url }, error: null }
+      await expect(startBankConnection()).rejects.toThrow(new BankError('No se pudo preparar la conexión.'))
+    }
+  })
+
   it('turns server error codes into Spanish messages', async () => {
     bank.result = { data: null, error: httpError(503, { error: 'bank_not_configured' }) }
     await expect(startBankConnection()).rejects.toThrow(new BankError('La conexión con el banco aún no está activada.'))

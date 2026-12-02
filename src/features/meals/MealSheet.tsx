@@ -1,11 +1,11 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { BottomSheet } from '../../components/BottomSheet'
+import { parseDecimal } from '../../lib/text'
 import { useAddMeal, useDeleteMeal, useUpdateMeal } from './api'
 import { BarcodeScanner } from './BarcodeScanner'
 import {
   formatGrams,
   mealRow,
-  parseDecimal,
   recentFoods,
   round1,
   scaleTotals,

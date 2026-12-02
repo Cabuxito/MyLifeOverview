@@ -31,3 +31,9 @@ export const PERSIST_MAX_AGE = WEEK
 export function shouldPersistQuery(query: Query): boolean {
   return defaultShouldDehydrateQuery(query) && query.meta?.persist !== false
 }
+
+/** Drops every cached query and queued write, from memory and from IndexedDB. */
+export async function forgetCachedData(): Promise<void> {
+  queryClient.clear()
+  await queryPersister.removeClient()
+}

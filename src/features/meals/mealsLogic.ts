@@ -47,14 +47,6 @@ export interface Totals {
 
 export const round1 = (n: number) => Math.round(n * 10) / 10
 
-/** "30,5" or "30.5" → 30.5; empty or not a number → null. */
-export function parseDecimal(text: string): number | null {
-  const trimmed = text.trim()
-  if (trimmed === '') return null
-  const n = Number(trimmed.replace(',', '.'))
-  return Number.isFinite(n) ? n : null
-}
-
 /** Totals for `grams` of a product. */
 export function scaleTotals(per100: Per100, grams: number): Totals {
   const part = (v: number | null) => (v === null ? null : round1((v * grams) / 100))

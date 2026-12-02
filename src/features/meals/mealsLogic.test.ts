@@ -3,7 +3,6 @@ import {
   dayTotals,
   mealRow,
   mealsBySlot,
-  parseDecimal,
   recentFoods,
   scaleTotals,
   slotForHour,
@@ -37,15 +36,6 @@ describe('slotForHour', () => {
     expect(slotForHour(13)).toBe('comida')
     expect(slotForHour(17)).toBe('picoteo')
     expect(slotForHour(21)).toBe('cena')
-  })
-})
-
-describe('parseDecimal', () => {
-  it('accepts a decimal comma', () => {
-    expect(parseDecimal('30,5')).toBe(30.5)
-    expect(parseDecimal(' 12 ')).toBe(12)
-    expect(parseDecimal('')).toBeNull()
-    expect(parseDecimal('abc')).toBeNull()
   })
 })
 

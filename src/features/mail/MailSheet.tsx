@@ -2,6 +2,7 @@ import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { useEffect, useState } from 'react'
 import { BottomSheet } from '../../components/BottomSheet'
+import { safeExternalUrl } from '../../lib/safeUrl'
 import { useAddTask } from '../tasks/api'
 import { useArchiveMail, useMailMessage, useMarkRead } from './api'
 import { providerLabel, senderLabel, taskFromMail, type MailItem } from './mailLogic'
@@ -25,6 +26,8 @@ function MailView({ item, onDone }: { item: MailItem; onDone: () => void }) {
   const archive = useArchiveMail()
   const addTask = useAddTask()
   const [taskCreated, setTaskCreated] = useState(false)
+  // the link comes from the provider: open it only if it is a real web address
+  const webUrl = safeExternalUrl(item.web_url)
 
   // opening a message reads it, as in the provider's own app
   const { mutate: markAsRead } = markRead
@@ -92,14 +95,16 @@ function MailView({ item, onDone }: { item: MailItem; onDone: () => void }) {
         >
           Marcar no leído
         </button>
-        <a
-          href={item.web_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-2xl py-2.5 text-center text-sm font-semibold text-cyan"
-        >
-          Abrir en {item.provider === 'google' ? 'Gmail' : 'Outlook'} ↗
-        </a>
+        {webUrl && (
+          <a
+            href={webUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-2xl py-2.5 text-center text-sm font-semibold text-cyan"
+          >
+            Abrir en {item.provider === 'google' ? 'Gmail' : 'Outlook'} ↗
+          </a>
+        )}
       </div>
     </div>
   )
